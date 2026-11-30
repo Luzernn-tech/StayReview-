@@ -1,0 +1,20 @@
+/* StayReview — Reviewer Dashboard styles */
+@import url("certification.css");
+
+.dash-nav a { display: flex; align-items: center; gap: .6rem; padding: .65rem .85rem; border-radius: .75rem; font-size: .8125rem; font-weight: 600; color: #696E66; white-space: nowrap; transition: background .15s, color .15s; }
+.dash-nav a:hover { background: #EFECE4; color: #1D231E; }
+.dash-nav a[aria-current="page"] { background: #1D231E; color: #fff; }
+.badge { display: inline-block; padding: .125rem .6rem; border-radius: 9999px; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+
+/* Print / save as PDF: only the certificate */
+@media print {
+  @page { size: A4 landscape; margin: 8mm; }
+  body * { visibility: hidden !important; }
+  #certPrintArea, #certPrintArea * { visibility: visible !important; }
+  #certPrintArea { position: absolute; left: 0; top: 0; width: 100%; border: 0 !important; box-shadow: none !important; }
+}
+
+/* star rating buttons in the report form */
+.star { background: none; border: 0; padding: 0; color: #D9D2C2; cursor: pointer; transition: color .12s, transform .12s; }
+.star:hover { transform: scale(1.12); }
+.star.on { color: #9E825C; }

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1D231E" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Admin — StayReview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: {
+        colors: { alabaster: '#F7F5F0', ivory: '#FFFFFF', parchment: '#EFECE4', sand: '#E4DFD3', forest: '#1D231E', charcoal: '#283029', brass: '#9E825C', 'brass-dark': '#7D6443', 'brass-light': '#C7AE8B', sage: '#6E7D70', muted: '#696E66' },
+        fontFamily: { serif: ['"Playfair Display"', 'Georgia', 'serif'], sans: ['"DM Sans"', 'system-ui', 'sans-serif'] },
+        boxShadow: { editorial: '0 18px 45px -15px rgba(29, 35, 30, 0.08)', floating: '0 24px 60px rgba(20, 26, 21, 0.24)' }
+      } }
+    };
+  </script>
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body class="selection:bg-brass/20 selection:text-forest">
+  <noscript><div style="padding:24px;text-align:center;font-family:sans-serif;background:#EFECE4;">The admin panel needs JavaScript. Please enable it and reload the page.</div></noscript>
+
+  <!-- Sign-in / first-time setup -->
+  <div id="gate" class="min-h-screen flex items-center justify-center px-4 py-10" hidden></div>
+
+  <!-- Admin app -->
+  <div id="app" class="adm-shell" hidden>
+    <div id="scrim" class="adm-scrim" data-act="menu-close"></div>
+    <aside id="side" class="adm-side" aria-label="Admin navigation">
+      <a href="admin.html#overview" class="adm-brand">
+        <span class="adm-mark">S</span>
+        <span class="adm-word">Stay<span>Review</span></span>
+      </a>
+      <div class="adm-label">ADMIN</div>
+      <nav id="nav" class="adm-nav" aria-label="Admin sections"></nav>
+      <div class="adm-me">
+        <div id="meName" class="font-bold text-white"></div>
+        <div>Admin · signed in</div>
+        <div class="adm-me-links"><a href="index.html">View site</a><button type="button" data-act="logout">Log out</button></div>
+      </div>
+    </aside>
+
+    <div class="adm-col">
+      <header class="adm-top">
+        <button type="button" class="adm-menu" data-act="menu-open" aria-label="Open menu"><span></span><span></span><span></span></button>
+        <input id="q" type="search" class="adm-search" placeholder="Search…" autocomplete="off" aria-label="Search" />
+        <div class="adm-live"><span class="adm-dot"></span><span id="liveText">Live</span></div>
+      </header>
+      <main id="view" class="adm-main" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <div id="toastNotification" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[80] pointer-events-none opacity-0 translate-y-3 max-w-[92vw] transition-all duration-300">
+    <div class="bg-forest text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-floating flex items-center gap-2.5">
+      <span class="w-2 h-2 rounded-full bg-brass-light shrink-0"></span><span id="toastMessage"></span>
+    </div>
+  </div>
+
+  <script src="js/briefs.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/backend.js"></script>
+  <script src="js/admin.js"></script>
+  <script>
+  window.addEventListener("error", function (e) { try { console.warn("StayReview script warning:", e.message, e.filename, e.lineno); } catch (x) {} window.__srErr = e.message; });
+  setTimeout(function () { var v = document.getElementById("view"), g = document.getElementById("gate"); if (v && !v.innerHTML.trim() && g && g.hidden) v.innerHTML = '<div style="padding:24px;font-family:sans-serif"><b>The admin panel is taking too long to load.</b><br>Check your connection and refresh the page.</div>'; }, 12000);
+  </script>
+</body>
+</html>

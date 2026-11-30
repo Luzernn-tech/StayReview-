@@ -1,0 +1,607 @@
+/* StayReview — Admin panel (admin.html).
+   Sections: Overview, Payments, Certifications, Reports, Briefs & slots, Reviewers, Support, Settings.
+   All data comes from SR.Admin / SR.Api in core.js. BACKEND SWAP POINT: those become server calls guarded by
+   an admin role; this file does not change. */
+(function () {
+  "use strict";
+  const { Api, Admin, Payments, CERT_CONFIG, Opportunities } = window.SR;
+  const SR = window.SR;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const money = (n) => "$" + Number(n || 0).toFixed(2);
+  const VIEWS = [["overview", "Overview"], ["payments", "Payments"], ["certifications", "Certifications"], ["reports", "Reports"], ["payouts", "Payouts"], ["briefs", "Briefs & slots"], ["reviewers", "Reviewers"], ["support", "Support"], ["settings", "Settings"]];
+  const CATEGORIES = [["interiors", "Luxury Interiors"], ["experience", "Guest Experience"], ["culinary", "Culinary & Lounges"], ["wellness", "Wellness & Spa"], ["digital", "Digital & Research"]];
+
+  const state = {
+    admin: null, all: [], taken: {}, view: "overview", q: "",
+    sel: {}, filter: { payments: "waiting", certifications: "all", reports: "review", payouts: "pending", support: "open" }, wd: [],
+    notes: {}, reqOpen: null, editing: null, updatedAt: null, busy: false
+  };
+  let toastTimer = null;
+
+  /* ---------- helpers ---------- */
+  function toast(msg) {
+    const t = $("toastNotification"); $("toastMessage").textContent = msg;
+    t.classList.remove("opacity-0", "translate-y-3"); t.classList.add("opacity-100", "translate-y-0");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.classList.add("opacity-0", "translate-y-3"); t.classList.remove("opacity-100", "translate-y-0"); }, 3200);
+  }
+  const mins = (iso) => iso ? Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60000)) : 0;
+  function ago(iso) {
+    if (!iso) return "";
+    const m = mins(iso);
+    if (m < 1) return "just now"; if (m < 60) return m + " min ago";
+    const h = Math.floor(m / 60); if (h < 24) return h + " h ago";
+    const d = Math.floor(h / 24); return d + (d === 1 ? " day ago" : " days ago");
+  }
+  function short(iso) {
+    const m = mins(iso); if (m < 60) return m + " min"; const h = Math.floor(m / 60); if (h < 24) return h + " h"; const d = Math.floor(h / 24); return d + (d === 1 ? " day" : " days");
+  }
+  const clock = (iso) => { try { return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; } };
+  const dayTime = (iso) => { try { const d = new Date(iso); return (isToday(iso) ? "today " : d.toLocaleDateString([], { day: "numeric", month: "short" }) + " ") + clock(iso); } catch (e) { return ""; } };
+  const isToday = (iso) => { if (!iso) return false; const d = new Date(iso), n = new Date(); return d.toDateString() === n.toDateString(); };
+  const words = (t) => (String(t || "").trim().match(/\S+/g) || []).length;
+  const first = (name) => String(name || "").split(" ")[0];
+  const brief = (id) => (window.SR_BRIEFS || []).find(b => b.id === Number(id));
+  const chip = (txt, kind) => `<span class="chip chip-${kind}">${esc(txt)}</span>`;
+  const waitChip = (iso) => { const m = mins(iso); if (m >= 60) return chip(short(iso) + " · late", "red"); return chip(m + " min" + (m > 10 ? " · late" : ""), m > 10 ? "red" : m >= 5 ? "amber" : "green"); };
+  const match = (q, ...fields) => !q || fields.some(f => String(f || "").toLowerCase().includes(q));
+
+  /* ---------- data ---------- */
+  async function load() {
+    const all = await Admin.all();
+    const taken = await Api.slotsTaken();
+    state.all = all.map(({ user, data }) => ({
+      user, data, cert: data.cert || null,
+      res: Object.entries(data.reservations || {}).map(([id, r]) => ({ id: Number(id), r })),
+      tickets: data.tickets || [], cap: Opportunities.capacity(data)
+    }));
+    try { state.wd = await Admin.withdrawals(); } catch (e) { state.wd = []; }
+    state.taken = taken; state.updatedAt = new Date();
+    $("liveText").textContent = "Live · updated " + clock(state.updatedAt.toISOString());
+  }
+
+  function lists() {
+    const P = state.all, waiting = [], verified = [], notFound = [], reports = [], tickets = [];
+    P.forEach(p => {
+      const c = p.cert;
+      if (c && c.payment && c.status === "pending_review") waiting.push(p);
+      if (c && c.payment && c.payment.status === "verified") verified.push(p);
+      if (c && c.lastNotFound && !c.payment && c.status === "in_progress") notFound.push(p);
+      p.res.forEach(x => { if (x.r.report) reports.push({ p, id: x.id, r: x.r }); });
+      p.tickets.forEach(t => tickets.push({ p, t }));
+    });
+    waiting.sort((a, b) => new Date(a.cert.submittedAt) - new Date(b.cert.submittedAt));
+    verified.sort((a, b) => new Date(b.cert.payment.verifiedAt) - new Date(a.cert.payment.verifiedAt));
+    reports.sort((a, b) => new Date(b.r.report.submittedAt) - new Date(a.r.report.submittedAt));
+    tickets.sort((a, b) => new Date(b.t.createdAt) - new Date(a.t.createdAt));
+    const openT = tickets.filter(x => x.t.status !== "answered");
+    return {
+      waiting, verified, verifiedToday: verified.filter(p => isToday(p.cert.payment.verifiedAt)), notFound,
+      toReview: reports.filter(x => x.r.status === "submitted").reverse(),
+      approved: reports.filter(x => x.r.status === "approved"),
+      changes: reports.filter(x => x.r.status === "rejected"),
+      wdPending: state.wd.filter(w => w.status === "pending"), wdPaid: state.wd.filter(w => w.status === "paid"), wdRejected: state.wd.filter(w => w.status === "rejected"),
+      tickets, openT, answered: tickets.filter(x => x.t.status === "answered")
+    };
+  }
+  const repKey = (p, id) => p.user.id + "|" + id;
+  const rewardOf = (x) => x.r.reward != null ? x.r.reward : ((brief(x.id) || {}).reward || 0);
+  const repTitle = (x) => x.r.title || (brief(x.id) || {}).title || "Brief " + x.id;
+  const repCode = (x) => x.r.code || (brief(x.id) || {}).code || "";
+
+  /* ---------- shell ---------- */
+  function renderNav(L) {
+    const counts = { payments: L.waiting.length, reports: L.toReview.length, payouts: L.wdPending.length, support: L.openT.length };
+    $("nav").innerHTML = VIEWS.map(([id, label]) => {
+      const n = counts[id];
+      return `<a href="#${id}" ${state.view === id ? 'aria-current="page"' : ""}>${esc(label)}${n ? `<span class="adm-count">${n}</span>` : ""}</a>`;
+    }).join("");
+    const placeholders = { overview: "Search…", payments: "Search applicants or references…", certifications: "Search certifications…", reports: "Search reports by reviewer or brief…", payouts: "Search payouts by reviewer…", briefs: "Search briefs…", reviewers: "Search reviewers…", support: "Search requests…", settings: "Search…" };
+    $("q").placeholder = placeholders[state.view] || "Search…";
+    $("q").disabled = state.view === "overview" || state.view === "settings";
+  }
+  function head(eyebrow, title, sub, right) {
+    return `<div class="adm-between"><div><div class="adm-eyebrow">${esc(eyebrow)}</div><h1 class="adm-h1">${esc(title)}</h1>${sub ? `<p class="adm-sub">${sub}</p>` : ""}</div>${right || ""}</div>`;
+  }
+  const pills = (kind, items) => `<div class="adm-pills">${items.map(([k, label, n]) => `<button type="button" class="adm-pill ${state.filter[kind] === k ? "on" : ""}" data-act="filter" data-kind="${kind}" data-val="${k}">${esc(label)}${n != null ? " " + n : ""}</button>`).join("")}</div>`;
+  const empty = (msg) => `<div class="empty">${msg}</div>`;
+
+  function render() {
+    const L = lists();
+    renderNav(L);
+    const fn = { overview, payments, certifications, reports, payouts, briefs, reviewers, support, settings }[state.view] || overview;
+    $("view").innerHTML = fn(L);
+  }
+
+  /* ---------- OVERVIEW ---------- */
+  function overview(L) {
+    const today = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }).toUpperCase();
+    const oldest = L.waiting[0];
+    const certified = state.all.filter(p => p.cert && p.cert.status === "certified");
+    const issuedToday = certified.filter(p => isToday(p.cert.issuedAt)).length;
+    const rewardsDue = L.toReview.reduce((t, x) => t + rewardOf(x), 0);
+    const oldT = L.openT.filter(x => mins(x.t.createdAt) > 1440).length;
+    const stat = (k, n, sub) => `<div class="adm-stat"><div class="adm-kicker" style="color:#4A5048">${k}</div><div class="n">${n}</div><div class="adm-muted" style="margin-top:2px">${sub}</div></div>`;
+
+    const items = [];
+    L.waiting.forEach(p => items.push({ chip: waitChip(p.cert.submittedAt), t: p.user.name, s: `Payment · ${p.cert.payment.ref} · ${money(p.cert.payment.amount)}`, btn: "Verify", go: ["payments", p.user.id] }));
+    L.toReview.forEach(x => items.push({ chip: chip("Report", "mute"), t: repTitle(x), s: `${repCode(x)} · ${first(x.p.user.name)} · ${money(rewardOf(x))}`, btn: "Review", go: ["reports", repKey(x.p, x.id)] }));
+    L.wdPending.forEach(w => items.push({ chip: chip("Payout", "amber"), t: w.user.name, s: `Withdrawal · ${money(w.amount)} · waiting ${short(w.created_at)}`, btn: "Pay", go: ["payouts", String(w.id)] }));
+    L.openT.forEach(x => items.push({ chip: chip("Ticket", "mute"), t: x.t.topic, s: `${first(x.p.user.name)} · waiting ${short(x.t.createdAt)}`, btn: "Reply", go: ["support", x.p.user.id + "|" + x.t.id] }));
+
+    const active = Opportunities.active(state.taken);
+    const filling = active.map(b => ({ b, n: state.taken[b.id] || 0 })).filter(x => x.n > 0).sort((a, b) => b.n / b.b.slots - a.n / a.b.slots).slice(0, 4);
+    const queue = window.SR_BRIEFS || [];
+    const fullCount = queue.filter(b => (state.taken[b.id] || 0) >= b.slots).length;
+    const nextIn = queue.filter(b => !b.paused && (state.taken[b.id] || 0) < b.slots)[Opportunities.rules().activeCount - 1];
+    const committed = active.reduce((t, b) => t + (state.taken[b.id] || 0) * b.reward, 0), maxPay = active.reduce((t, b) => t + b.slots * b.reward, 0);
+
+    return `
+      ${head(today, "Overview")}
+      <div class="adm-stats">
+        ${stat("Payments to verify", L.waiting.length, oldest ? `Oldest waiting ${short(oldest.cert.submittedAt)}` : "All clear")}
+        ${stat("Certified reviewers", certified.length, issuedToday + " issued today")}
+        ${stat("Reports to review", L.toReview.length, money(rewardsDue) + " in rewards")}
+        ${stat("Open tickets", L.openT.length, oldT ? oldT + " older than a day" : "None older than a day")}
+      </div>
+      <div class="adm-split">
+        <div class="r adm-card" style="flex:2 1 420px">
+          <div class="adm-between" style="align-items:center"><h2 class="adm-h2">Needs attention</h2><a href="#payments" class="adm-muted" style="font-weight:600;color:#7D6443">Open payments →</a></div>
+          <div style="margin-top:8px">${items.length ? items.slice(0, 7).map(i => `<div class="att">${i.chip}<div class="m"><b>${esc(i.t)}</b><span>${esc(i.s)}</span></div><button type="button" class="abtn sm" data-act="go" data-view="${i.go[0]}" data-id="${esc(i.go[1])}">${i.btn}</button></div>`).join("") + (items.length > 7 ? `<div class="adm-muted" style="padding-top:10px">+ ${items.length - 7} more in the sections</div>` : "") : `<div class="adm-muted" style="padding:18px 0">Nothing is waiting. New payments, reports and tickets appear here.</div>`}</div>
+        </div>
+        <div class="side adm-stack" style="flex:1 1 300px">
+          <div class="adm-card">
+            <div class="adm-between" style="align-items:center"><h2 class="adm-h2">Briefs filling up</h2><a href="#briefs" class="adm-muted" style="font-weight:600;color:#7D6443">Manage →</a></div>
+            <div class="adm-stack" style="margin-top:14px;gap:14px">${filling.length ? filling.map(({ b, n }) => `<div><div class="adm-between" style="flex-wrap:nowrap;font-size:12px;font-weight:600"><span style="min-width:0;overflow-wrap:anywhere">${esc(b.code)} · ${esc(b.title)}</span><span style="white-space:nowrap">${n} of ${b.slots}</span></div><div class="bar" style="margin-top:6px"><i style="width:${Math.min(100, n / b.slots * 100)}%"></i></div></div>`).join("") : `<div class="adm-muted">No reservations yet. Slots fill as reviewers reserve briefs.</div>`}</div>
+            <div class="adm-muted" style="margin-top:14px">${fullCount} ${fullCount === 1 ? "brief is" : "briefs are"} full${nextIn && fullCount ? " · " + esc(nextIn.code) + " moved in from the queue" : ""}</div>
+          </div>
+          <div class="adm-card dark">
+            <div class="adm-kicker" style="color:#C7AE8B">Reward exposure · active briefs</div>
+            <div style="margin-top:8px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><span style="font-family:'Playfair Display',Georgia,serif;font-size:32px">${"$" + Math.round(committed)}</span><span style="font-size:12px;color:#C9CDC3">reserved of ${"$" + Math.round(maxPay)} maximum</span></div>
+            <div class="bar" style="margin-top:12px;background:#283029"><i style="width:${maxPay ? Math.min(100, committed / maxPay * 100) : 0}%;background:#C7AE8B"></i></div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  /* ---------- PAYMENTS ---------- */
+  function payments(L) {
+    const f = state.filter.payments, q = state.q;
+    const src = f === "waiting" ? L.waiting : f === "verified" ? L.verifiedToday : L.notFound;
+    const rows = src.filter(p => match(q, p.user.name, p.user.email, p.cert.payment && p.cert.payment.ref, p.cert.lastNotFound && p.cert.lastNotFound.ref));
+    const sel = rows.find(p => p.user.id === state.sel.payments) || rows[0];
+    const dash = (window.SR.Admin.config().cert || {}).dashboardUrl;
+    const rowHtml = (p) => {
+      const c = p.cert, pay = c.payment || {}, ref = pay.ref || (c.lastNotFound && c.lastNotFound.ref) || "";
+      const at = c.submittedAt || (c.lastNotFound && c.lastNotFound.at);
+      const wait = f === "waiting" ? waitChip(c.submittedAt) : f === "verified" ? chip("Verified " + clock(pay.verifiedAt), "green") : chip("Not found", "red");
+      return `<div class="tr ${sel && sel.user.id === p.user.id ? "on" : ""}" data-act="sel" data-kind="payments" data-id="${esc(p.user.id)}">
+        <div class="cell full"><b>${esc(p.user.name)}</b><small>${esc(p.user.email)}</small></div>
+        <div class="cell mono"><span class="lbl">Reference</span>${esc(ref)}</div>
+        <div class="cell"><span class="lbl">Amount</span>${money(pay.amount != null ? pay.amount : CERT_CONFIG.price)}</div>
+        <div class="cell"><span class="lbl">Submitted</span>${clock(at)}</div>
+        <div class="cell"><span class="lbl">Waiting</span>${wait}</div>
+        <div class="cell full" style="display:flex;gap:8px;flex-wrap:wrap">${f === "waiting" ? `<button type="button" class="abtn pri sm" data-act="verify" data-id="${esc(p.user.id)}">Verify</button><button type="button" class="abtn sm" data-act="notfound" data-id="${esc(p.user.id)}">Not found</button>` : ""}<button type="button" class="abtn sm hide-d" data-act="sel" data-kind="payments" data-id="${esc(p.user.id)}">Details</button></div>
+      </div>`;
+    };
+    const detail = sel ? paymentDetail(sel, f) : "";
+    return `
+      ${head("Payments", "Verify payments", "Match each reference to a receipt from the payment provider. Target: verified within 10 minutes.", dash ? `<a class="abtn" href="${esc(dash)}" target="_blank" rel="noopener">Open payment dashboard ↗</a>` : "")}
+      ${pills("payments", [["waiting", "Waiting", L.waiting.length], ["verified", "Verified today", L.verifiedToday.length], ["notfound", "Not found", L.notFound.length]])}
+      ${rows.length ? `<div class="tbl tbl-pay"><div class="tr head"><span>Applicant</span><span>Reference</span><span>Amount</span><span>Submitted</span><span>Waiting</span><span>Action</span></div>${rows.map(rowHtml).join("")}</div>` : empty(f === "waiting" ? "No payments are waiting. New ones appear here as soon as an applicant submits." : f === "verified" ? "Nothing verified yet today." : "No payments are marked not found.")}
+      <div class="adm-split">
+        <div class="r">${detail}</div>
+        <div class="side adm-card tint"><div class="adm-kicker">Automatic verification</div><h2 class="adm-h2" style="margin-top:6px">Payment webhook</h2><p class="adm-sub">Once connected, matching payments verify on their own and appear here as Verified. Manual checks stay available as a fallback.</p><div style="margin-top:12px">${chip("Set up with the backend", "amber")}</div></div>
+      </div>`;
+  }
+  function paymentDetail(p, f) {
+    const c = p.cert, a = c.application || {}, pay = c.payment || {};
+    const sample = (c.sample && c.sample.text) || "";
+    const key = "cert:" + p.user.id;
+    const status = f === "waiting" ? chip("Awaiting verification", "amber") : f === "verified" ? chip("Verified", "green") : chip("Not found", "red");
+    const appLines = Object.keys(a).filter(k => a[k] && typeof a[k] !== "object").map(k => `<div class="rule"><span>${esc(k.replace(/([A-Z])/g, " $1").replace(/^./, s => s.toUpperCase()))}</span><span>${esc(a[k])}</span></div>`).join("");
+    return `<div class="adm-card adm-stack" style="gap:16px">
+      <div class="adm-between" style="align-items:center"><h2 class="adm-h2">${esc(p.user.name)}</h2>${status}</div>
+      <div class="kv">
+        <div><div class="k">Knowledge test</div><div class="v">${c.test && c.test.score != null ? c.test.score + " / " + c.test.total : "—"}</div></div>
+        <div><div class="k">Sample review</div><div class="v">${sample.length} chars</div></div>
+        <div><div class="k">Email at checkout</div><div class="v" style="font-size:13px">${esc(pay.email || p.user.email)}</div></div>
+      </div>
+      ${f === "notfound" ? `<div class="quote">${esc(c.paymentNote || "")}</div>` : ""}
+      ${sample ? `<div><div class="adm-kicker" style="margin-bottom:8px">Sample review</div><div class="quote">“${esc(sample.length > 700 ? sample.slice(0, 700) + "…" : sample)}”</div></div>` : ""}
+      ${appLines ? `<details><summary class="adm-kicker" style="cursor:pointer">Application details</summary><div style="margin-top:8px">${appLines}</div></details>` : ""}
+      ${f === "waiting" ? `<div class="adm-actions"><button type="button" class="abtn pri" data-act="verify" data-id="${esc(p.user.id)}">Verify &amp; issue certificate</button><button type="button" class="abtn" data-act="req-open" data-id="${esc(p.user.id)}">Request changes</button></div>
+        ${state.reqOpen === p.user.id ? `<div><label class="alabel" for="n-${esc(key)}">Note to the applicant (shown on their certification page)</label><textarea id="n-${esc(key)}" class="afield" data-note="${esc(key)}" placeholder="What should they change?">${esc(state.notes[key] || "")}</textarea><div class="adm-actions" style="margin-top:10px"><button type="button" class="abtn pri" data-act="req-send" data-id="${esc(p.user.id)}">Send note</button><button type="button" class="abtn" data-act="req-cancel">Cancel</button></div></div>` : ""}` : ""}
+      ${f === "verified" ? `<div class="adm-muted">Certificate ${esc(c.certificateId || "")} issued ${esc(dayTime(c.issuedAt))}.</div>` : ""}
+    </div>`;
+  }
+
+  /* ---------- CERTIFICATIONS ---------- */
+  function certifications(L) {
+    const f = state.filter.certifications, q = state.q;
+    const all = state.all.filter(p => p.cert);
+    const by = { all: all, progress: all.filter(p => p.cert.status === "in_progress"), pending: all.filter(p => p.cert.status === "pending_review"), certified: all.filter(p => p.cert.status === "certified"), changes: all.filter(p => p.cert.status === "rejected") };
+    const rows = (by[f] || all).filter(p => match(q, p.user.name, p.user.email, p.cert.certificateId));
+    const sel = rows.find(p => p.user.id === state.sel.certifications) || rows[0];
+    const label = { in_progress: ["In progress", "mute"], pending_review: ["Verifying", "amber"], certified: ["Certified", "green"], rejected: ["Needs changes", "red"] };
+    const stepOf = (c) => !c.application ? "Application" : !c.test.passed ? "Test" : !c.sample ? "Sample" : "Pay & submit";
+    const row = (p) => { const c = p.cert, l = label[c.status] || label.in_progress; return `<div class="tr ${sel && sel.user.id === p.user.id ? "on" : ""}">
+      <div class="cell full"><b>${esc(p.user.name)}</b><small>${esc(p.user.email)}</small></div>
+      <div class="cell"><span class="lbl">Status</span>${chip(l[0], l[1])}</div>
+      <div class="cell"><span class="lbl">Test</span>${c.test.attempts ? c.test.score + "/" + c.test.total + " · " + c.test.attempts + (c.test.attempts === 1 ? " try" : " tries") : "—"}</div>
+      <div class="cell"><span class="lbl">Step / ID</span>${c.status === "certified" ? `<span class="mono">${esc(c.certificateId)}</span>` : c.status === "in_progress" ? esc(stepOf(c)) : "—"}</div>
+      <div class="cell full"><button type="button" class="abtn sm" data-act="sel" data-kind="certifications" data-id="${esc(p.user.id)}">Details</button></div></div>`; };
+    let detail = "";
+    if (sel) {
+      const c = sel.cert, a = c.application || {}, cool = c.test.lastFailedAt && !c.test.passed && (new Date(c.test.lastFailedAt).getTime() + CERT_CONFIG.cooldownHours * 3600000 > Date.now());
+      const appLines = Object.keys(a).filter(k => a[k] && typeof a[k] !== "object").map(k => `<div class="rule"><span>${esc(k.replace(/([A-Z])/g, " $1").replace(/^./, s => s.toUpperCase()))}</span><span>${esc(a[k])}</span></div>`).join("");
+      const l = label[c.status] || label.in_progress;
+      detail = `<div class="adm-card adm-stack" style="gap:16px"><div class="adm-between" style="align-items:center"><h2 class="adm-h2">${esc(sel.user.name)}</h2>${chip(l[0], l[1])}</div>
+        <div class="kv"><div><div class="k">Test attempts</div><div class="v">${c.test.attempts}</div></div><div><div class="k">Best score</div><div class="v">${c.test.score != null ? c.test.score + " / " + c.test.total : "—"}</div></div><div><div class="k">Certificate</div><div class="v mono" style="font-size:13px">${esc(c.certificateId || "—")}</div></div></div>
+        ${c.decisionNote ? `<div class="quote">${esc(c.decisionNote)}</div>` : ""}
+        ${appLines ? `<div>${appLines}</div>` : ""}
+        <div class="adm-actions">${cool ? `<button type="button" class="abtn" data-act="cooldown" data-id="${esc(sel.user.id)}">Reset test wait</button>` : ""}${c.status === "pending_review" ? `<button type="button" class="abtn pri" data-act="go" data-view="payments" data-id="${esc(sel.user.id)}">Open in Payments</button>` : ""}${c.status === "certified" ? `<button type="button" class="abtn" data-act="req-open" data-id="${esc(sel.user.id)}">Withdraw with a note</button>` : ""}</div>
+        ${state.reqOpen === sel.user.id ? `<div><label class="alabel">Note to the reviewer</label><textarea class="afield" data-note="cert:${esc(sel.user.id)}" placeholder="What changed?">${esc(state.notes["cert:" + sel.user.id] || "")}</textarea><div class="adm-actions" style="margin-top:10px"><button type="button" class="abtn pri" data-act="req-send" data-id="${esc(sel.user.id)}">Send note</button><button type="button" class="abtn" data-act="req-cancel">Cancel</button></div></div>` : ""}
+      </div>`;
+    }
+    return `${head("Certifications", "Reviewer certifications", "Every application, from first step to certificate. Payments waiting for verification are handled in Payments.")}
+      ${pills("certifications", [["all", "All", all.length], ["progress", "In progress", by.progress.length], ["pending", "Verifying", by.pending.length], ["certified", "Certified", by.certified.length], ["changes", "Needs changes", by.changes.length]])}
+      ${rows.length ? `<div class="tbl tbl-cert"><div class="tr head"><span>Applicant</span><span>Status</span><span>Test</span><span>Step / ID</span><span></span></div>${rows.map(row).join("")}</div>` : empty("No certification records match. They appear here when someone starts an application.")}
+      ${detail}`;
+  }
+
+  /* ---------- REPORTS ---------- */
+  function reports(L) {
+    const f = state.filter.reports, q = state.q;
+    const src = f === "review" ? L.toReview : f === "approved" ? L.approved : L.changes;
+    const rows = src.filter(x => match(q, x.p.user.name, repTitle(x), repCode(x)));
+    const sel = rows.find(x => repKey(x.p, x.id) === state.sel.reports) || rows[0];
+    const item = (x) => `<button type="button" class="item ${sel && repKey(sel.p, sel.id) === repKey(x.p, x.id) ? "on" : ""}" data-act="sel" data-kind="reports" data-id="${esc(repKey(x.p, x.id))}"><div class="t"><span>${esc(repTitle(x))}</span><span style="font-weight:700">${money(rewardOf(x))}</span></div><div class="s">${esc(repCode(x))} · ${esc(first(x.p.user.name))} ${esc((x.p.user.name.split(" ")[1] || "")[0] ? (x.p.user.name.split(" ")[1] || "")[0] + "." : "")} · ${esc(ago(x.r.report.submittedAt))}</div></button>`;
+    let detail = "";
+    if (sel) {
+      const b = brief(sel.id) || {}, r = sel.r, key = "rep:" + repKey(sel.p, sel.id), rub = state.notes[key + ":rub"] || [];
+      const reqs = b.requirements || [];
+      const ticked = r.status === "approved" ? (r.rubric || []) : rub;
+      const stat = r.status === "submitted" ? null : r.status === "approved" ? chip("Approved", "green") : chip("Needs changes", "amber");
+      detail = `<div class="adm-card adm-stack" style="gap:18px">
+        <div class="adm-between"><div style="min-width:0"><div class="adm-kicker">${esc(repCode(sel))}${b.categoryLabel ? " · " + esc(b.categoryLabel) : ""}</div><h2 class="adm-h2" style="margin-top:4px">${esc(repTitle(sel))}</h2><div class="adm-muted" style="margin-top:4px;font-size:12px">${esc(sel.p.user.name)} · Level ${sel.p.cap.level.level} · ${sel.p.cap.approved} approved ${sel.p.cap.approved === 1 ? "report" : "reports"}</div></div>
+          <div style="text-align:right"><div class="adm-kicker" style="color:#4A5048">${r.status === "approved" ? "Credited" : "Reward on approval"}</div><div style="font-family:'Playfair Display',Georgia,serif;font-size:26px">${money(rewardOf(sel))}</div>${stat ? `<div style="margin-top:4px">${stat}</div>` : ""}</div></div>
+        ${reqs.length ? `<div><div class="adm-kicker" style="margin-bottom:8px">Rubric · tick what the review covers</div><div class="adm-stack" style="gap:8px">${reqs.map((t, i) => { const rt = r.report.ratings && r.report.ratings.items ? r.report.ratings.items[i] : 0; return `<div style="display:flex;gap:10px;align-items:flex-start;justify-content:space-between"><button type="button" class="rub ${ticked.includes(i) ? "on" : ""}" data-act="rubric" data-key="${esc(key)}" data-i="${i}" ${r.status !== "submitted" ? "disabled" : ""}><span class="bx">${ticked.includes(i) ? "✓" : ""}</span><span>${esc(t)}</span></button>${rt ? `<span style="color:#9E825C;font-size:13px;white-space:nowrap" title="Reviewer rating">${"★".repeat(rt)}${"☆".repeat(5 - rt)}</span>` : ""}</div>`; }).join("")}</div>${r.report.ratings ? `<div class="adm-muted" style="margin-top:8px">Overall rating by reviewer: <b style="color:#9E825C">${"★".repeat(r.report.ratings.overall)}${"☆".repeat(5 - r.report.ratings.overall)}</b></div>` : ""}</div>` : ""}
+        <div><div class="adm-kicker" style="margin-bottom:8px">Report · ${words(r.report.text)} words · submitted ${esc(ago(r.report.submittedAt))}</div><div class="quote">${esc(r.report.text)}</div></div>
+        ${r.status === "submitted" ? `<div><label class="alabel" for="n-${esc(key)}" style="font-size:10px;letter-spacing:.08em;color:#4A5048">NOTE TO REVIEWER (SENT WITH A CHANGE REQUEST)</label><textarea id="n-${esc(key)}" class="afield" style="min-height:64px" data-note="${esc(key)}" placeholder="Add a few lines on…">${esc(state.notes[key] || "")}</textarea></div>
+          <div class="adm-actions"><button type="button" class="abtn pri" data-act="approve" data-uid="${esc(sel.p.user.id)}" data-job="${sel.id}" data-key="${esc(key)}">Approve &amp; credit ${money(rewardOf(sel))}</button><button type="button" class="abtn" data-act="changes" data-uid="${esc(sel.p.user.id)}" data-job="${sel.id}" data-key="${esc(key)}">Request changes</button></div>` : r.status === "rejected" ? `<div class="quote">Note sent: ${esc(r.reviewNote || "")}</div>` : `<div class="adm-muted">Approved ${esc(ago(r.reviewedAt))}. ${money(rewardOf(sel))} is in the reviewer's balance.</div>`}
+      </div>`;
+    }
+    return `${head("Reports", "Review reports")}
+      ${pills("reports", [["review", "To review", L.toReview.length], ["approved", "Approved", L.approved.length], ["changes", "Needs changes", L.changes.length]])}
+      ${rows.length ? `<div class="adm-split"><div class="l adm-stack" style="gap:10px">${rows.map(item).join("")}</div><div class="r">${detail}</div></div>` : empty(f === "review" ? "No reports are waiting. Submitted reports appear here." : "Nothing here yet.")}`;
+  }
+
+  /* ---------- PAYOUTS ---------- */
+  const METHOD = { mpesa: "M-Pesa", paypal: "PayPal", bank: "Bank transfer", crypto: "USDT / crypto" };
+  const DETAIL_LABELS = { name: "Name", phone: "Phone", email: "Email", bank: "Bank", accountName: "Account holder", accountNumber: "Account number", country: "Country", network: "Network", address: "Wallet address" };
+  function payouts(L) {
+    const f = state.filter.payouts, q = state.q;
+    const src = f === "pending" ? L.wdPending : f === "paid" ? L.wdPaid : L.wdRejected;
+    const rows = src.filter(w => match(q, w.user.name, w.user.email, w.reference));
+    const sel = rows.find(w => String(w.id) === state.sel.payouts) || rows[0];
+    const item = (w) => `<button type="button" class="item ${sel && sel.id === w.id ? "on" : ""}" data-act="sel" data-kind="payouts" data-id="${w.id}"><div class="t"><span>${esc(w.user.name)}</span><span style="font-weight:700">${money(w.amount)}</span></div><div class="s">${esc(METHOD[w.account.method] || "")} · ${esc(ago(w.created_at))}</div></button>`;
+    let detail = "";
+    if (sel) {
+      const a = sel.account || {}, d = a.details || {}, key = "wd:" + sel.id;
+      const gapH = a.addedAt ? (new Date(sel.created_at) - new Date(a.addedAt)) / 3600000 : 999;
+      const person = state.all.find(p => p.user.id === sel.user_id);
+      detail = `<div class="adm-card adm-stack" style="gap:16px">
+        <div class="adm-between"><div style="min-width:0"><div class="adm-kicker">${esc(METHOD[a.method] || "")}</div><h2 class="adm-h2" style="margin-top:4px">${esc(sel.user.name)}</h2><div class="adm-muted" style="margin-top:4px;font-size:12px;overflow-wrap:anywhere">${esc(sel.user.email)} · requested ${esc(dayTime(sel.created_at))}</div></div>
+          <div style="text-align:right"><div class="adm-kicker" style="color:#4A5048">Amount</div><div style="font-family:'Playfair Display',Georgia,serif;font-size:26px">${money(sel.amount)}</div>${sel.status === "paid" ? `<div style="margin-top:4px">${chip("Paid", "green")}</div>` : sel.status === "rejected" ? `<div style="margin-top:4px">${chip("Not paid", "red")}</div>` : ""}</div></div>
+        <div><div class="adm-kicker" style="margin-bottom:6px">Send to</div>${Object.keys(d).map(k => `<div class="rule"><span>${esc(DETAIL_LABELS[k] || k)}</span><span style="overflow-wrap:anywhere;user-select:all">${esc(d[k])}</span></div>`).join("")}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">${gapH < 48 ? chip("Account added " + (gapH < 1 ? "under an hour" : Math.round(gapH) + " h") + " before this request", "amber") : ""}${person ? chip(person.cap.approved + " approved reports", "mute") + chip("Level " + person.cap.level.level, "mute") : ""}</div>
+        ${sel.status === "pending" ? `<div><label class="alabel" for="r-${esc(key)}">Payment reference / transaction ID</label><input id="r-${esc(key)}" class="afield" data-note="${esc(key)}:ref" value="${esc(state.notes[key + ":ref"] || "")}" placeholder="e.g. M-Pesa code" /></div>
+          <div><label class="alabel" for="n-${esc(key)}">Note to the reviewer (optional, shown if not paid)</label><textarea id="n-${esc(key)}" class="afield" style="min-height:56px" data-note="${esc(key)}">${esc(state.notes[key] || "")}</textarea></div>
+          <div class="adm-actions"><button type="button" class="abtn pri" data-act="wd-paid" data-id="${sel.id}" data-key="${esc(key)}">Mark as paid</button><button type="button" class="abtn" data-act="wd-reject" data-id="${sel.id}" data-key="${esc(key)}">Not paid</button></div>
+          <div class="adm-muted">Send the money first from your own M-Pesa, PayPal, bank or wallet, then mark it paid here.</div>`
+        : `<div class="adm-muted">${sel.reference ? "Reference " + esc(sel.reference) + " · " : ""}${esc(dayTime(sel.processed_at))}${sel.note ? " · " + esc(sel.note) : ""}</div>`}
+      </div>`;
+    }
+    return `${head("Payouts", "Withdrawal requests", "Pay each request from your own account, then record the reference here.")}
+      ${pills("payouts", [["pending", "To pay", L.wdPending.length], ["paid", "Paid", L.wdPaid.length], ["rejected", "Not paid", L.wdRejected.length]])}
+      ${rows.length ? `<div class="adm-split"><div class="l adm-stack" style="gap:10px">${rows.map(item).join("")}</div><div class="r">${detail}</div></div>` : empty(f === "pending" ? "No withdrawals are waiting. Requests appear here when reviewers withdraw." : "Nothing here yet.")}`;
+  }
+
+  /* ---------- BRIEFS ---------- */
+  function briefStatus() {
+    const queue = window.SR_BRIEFS || [], R = Opportunities.rules(); let left = R.activeCount, nextSet = false; const out = {};
+    queue.forEach(b => {
+      const t = state.taken[b.id] || 0;
+      if (b.paused) out[b.id] = ["Paused", "mute"];
+      else if (t >= b.slots) out[b.id] = ["Full · closed", "red"];
+      else if (left > 0) { out[b.id] = ["Active", "green"]; left--; }
+      else if (!nextSet) { out[b.id] = ["Next in line", "amber"]; nextSet = true; }
+      else out[b.id] = ["Queued", "mute"];
+    });
+    return out;
+  }
+  function briefs() {
+    const q = state.q, R = Opportunities.rules(), queue = window.SR_BRIEFS || [], st = briefStatus();
+    const rows = queue.map((b, i) => ({ b, i })).filter(({ b }) => match(q, b.title, b.code, b.categoryLabel));
+    const row = ({ b, i }) => { const t = state.taken[b.id] || 0, s = st[b.id]; return `<div class="tr ${state.editing === b.id ? "on" : ""}">
+      <div class="cell hide-m" style="color:#4A5048;font-weight:600">${i + 1}</div>
+      <div class="cell"><b>${esc(b.title)}</b><small>${esc(b.code)} · ${esc(b.categoryLabel)}</small></div>
+      <div class="cell"><span class="lbl">Reward</span>${money(b.reward)}</div>
+      <div class="cell"><span class="lbl">Slots taken</span>${t} of ${b.slots}${t ? `<div class="bar ${t >= b.slots ? "full" : ""}" style="margin-top:5px;max-width:110px"><i style="width:${Math.min(100, t / b.slots * 100)}%"></i></div>` : ""}</div>
+      <div class="cell"><span class="lbl">Status</span>${chip(s[0], s[1])}</div>
+      <div class="cell full" style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="abtn sm" data-act="brief-edit" data-id="${b.id}">Edit</button><button type="button" class="abtn sm" data-act="brief-move" data-id="${b.id}" data-dir="-1" aria-label="Move up" ${i === 0 ? "disabled" : ""}>↑</button><button type="button" class="abtn sm" data-act="brief-move" data-id="${b.id}" data-dir="1" aria-label="Move down" ${i === queue.length - 1 ? "disabled" : ""}>↓</button></div></div>`; };
+    return `${head("Briefs & slots", "Opportunity queue", `The homepage shows the first ${R.activeCount} briefs that still have a free slot. When one fills, the next in line opens.`, `<button type="button" class="abtn pri" data-act="brief-new">Add brief</button>`)}
+      <div class="adm-split">
+        <div class="r" style="flex:2 1 520px">${rows.length ? `<div class="tbl tbl-brief"><div class="tr head"><span>#</span><span>Brief</span><span>Reward</span><span>Slots taken</span><span>Status</span><span>Edit</span></div>${rows.map(row).join("")}</div>` : empty("No briefs match.")}</div>
+        <div class="side adm-stack" style="flex:1 1 300px;gap:16px">
+          ${state.editing !== null ? briefForm() : ""}
+          <div class="adm-card"><h2 class="adm-h2">Slot rules</h2><div style="margin-top:8px">
+            <div class="rule"><span>Budget per brief</span><span>$${R.budget}</span></div>
+            <div class="rule"><span>Slots</span><span>$${R.budget} ÷ reward (${R.minSlots}–${R.maxSlots})</span></div>
+            <div class="rule"><span>Shown on homepage</span><span>${R.activeCount} briefs</span></div>
+            <div class="rule"><span>Applications per 24 hours</span><span>${R.dailyLimit}</span></div></div>
+            <a href="#settings" class="adm-muted" style="display:inline-block;margin-top:8px;font-weight:600;color:#7D6443">Change in Settings →</a></div>
+          <div class="adm-card"><h2 class="adm-h2">Reviewer levels</h2><div class="adm-stack" style="margin-top:10px;gap:10px;font-size:12px">${R.levels.map(l => `<div><b>Level ${l.level} · ${esc(l.name)}</b><br><span class="adm-muted">${l.minApproved} approved · ${l.maxOpen} open · up to $${l.maxReward}</span></div>`).join("")}</div></div>
+        </div>
+      </div>`;
+  }
+  function briefForm() {
+    const isNew = state.editing === "new", b = isNew ? {} : (brief(state.editing) || {}), R = Opportunities.rules();
+    const auto = b.reward ? R.slotsFor(Number(b.reward)) : "";
+    return `<form class="adm-card adm-stack" data-form="brief" novalidate style="gap:12px">
+      <div class="adm-between" style="align-items:center"><div class="adm-kicker">${isNew ? "New brief" : "Editing · " + esc(b.code)}</div><button type="button" class="abtn sm" data-act="brief-close">Close</button></div>
+      <div><label class="alabel" for="bTitle">Title</label><input id="bTitle" name="title" class="afield" value="${esc(b.title || "")}" maxlength="90" /></div>
+      <div class="arow"><div><label class="alabel" for="bReward">Reward (USD, 1–6)</label><input id="bReward" name="reward" class="afield" inputmode="decimal" value="${esc(b.reward != null ? b.reward : "")}" /></div>
+        <div><label class="alabel" for="bSlots">Slots</label><input id="bSlots" name="slots" class="afield" inputmode="numeric" value="${esc((state.notes["slotsExplicit:" + state.editing] || (Admin.config().edits || {})[state.editing] || {}).slots || "")}" placeholder="${auto ? "Auto · " + auto : "Auto"}" /><div class="ahint">Leave blank to use $${R.budget} ÷ reward.</div></div></div>
+      ${isNew ? `<div><label class="alabel" for="bCat">Category</label><select id="bCat" name="category" class="afield">${CATEGORIES.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("")}</select></div>` : ""}
+      <div><label class="alabel" for="bMode">Mode</label><input id="bMode" name="mode" class="afield" value="${esc(b.mode || "")}" placeholder="e.g. On-Site / Local Visit" /></div>
+      <div><label class="alabel" for="bSummary">Summary</label><textarea id="bSummary" name="summary" class="afield" style="min-height:70px">${esc(b.summary || "")}</textarea></div>
+      <div><label class="alabel" for="bDeliv">Deliverable</label><textarea id="bDeliv" name="deliverable" class="afield" style="min-height:56px">${esc(b.deliverable || "")}</textarea></div>
+      <div><label class="alabel" for="bReq">Rubric (one point per line)</label><textarea id="bReq" name="requirements" class="afield">${esc((b.requirements || []).join("\n"))}</textarea></div>
+      <div><label class="alabel" for="bImg">Image link (optional)</label><input id="bImg" name="image" class="afield" value="${esc(b.image || "")}" placeholder="https://…" /></div>
+      ${isNew ? "" : `<label style="display:flex;gap:8px;align-items:center;font-size:12px"><input type="checkbox" name="paused" ${b.paused ? "checked" : ""} /> Pause this brief (hide it from the homepage)</label>`}
+      <div class="err" id="bErr"></div>
+      <div class="adm-actions"><button type="submit" class="abtn pri">${isNew ? "Add brief" : "Save brief"}</button></div>
+    </form>`;
+  }
+
+  /* ---------- REVIEWERS ---------- */
+  function reviewers() {
+    const q = state.q;
+    const rows = state.all.filter(p => match(q, p.user.name, p.user.email));
+    const sel = rows.find(p => p.user.id === state.sel.reviewers) || rows[0];
+    const balance = (p) => p.res.filter(x => x.r.status === "approved").reduce((t, x) => t + (x.r.reward || 0), 0);
+    const label = (p) => p.cert ? ({ certified: ["Certified", "green"], pending_review: ["Verifying", "amber"], rejected: ["Needs changes", "red"], in_progress: ["In progress", "mute"] }[p.cert.status] || ["—", "mute"]) : ["No application", "mute"];
+    const row = (p) => { const l = label(p); return `<div class="tr ${sel && sel.user.id === p.user.id ? "on" : ""}">
+      <div class="cell full"><b>${esc(p.user.name)}</b><small>${esc(p.user.email)}</small></div>
+      <div class="cell"><span class="lbl">Certification</span>${chip(l[0], l[1])}</div>
+      <div class="cell"><span class="lbl">Level</span>${p.cap.level.level} · ${esc(p.cap.level.name)}</div>
+      <div class="cell"><span class="lbl">Approved</span>${p.cap.approved}</div>
+      <div class="cell"><span class="lbl">Balance</span>${money(balance(p))}</div></div>`; };
+    let detail = "";
+    if (sel) {
+      const l = label(sel), reps = sel.res.filter(x => x.r.report);
+      detail = `<div class="adm-card adm-stack" style="gap:16px"><div class="adm-between" style="align-items:center"><div><h2 class="adm-h2">${esc(sel.user.name)}</h2><div class="adm-muted" style="margin-top:4px;font-size:12px">${esc(sel.user.email)}${sel.user.location ? " · " + esc(sel.user.location) : ""} · joined ${esc(ago(sel.user.createdAt))}</div></div>${chip(l[0], l[1])}</div>
+        <div class="kv"><div><div class="k">Level</div><div class="v">${sel.cap.level.level} · ${esc(sel.cap.level.name)}</div></div><div><div class="k">Approved</div><div class="v">${sel.cap.approved}</div></div><div><div class="k">Balance</div><div class="v">${money(balance(sel))}</div></div><div><div class="k">Open reservations</div><div class="v">${sel.cap.open} of ${sel.cap.maxOpen}</div></div><div><div class="k">Applications (24 h)</div><div class="v">${sel.cap.usedToday} of ${sel.cap.dailyLimit}</div></div></div>
+        ${reps.length ? `<div><div class="adm-kicker" style="margin-bottom:6px">Reports</div>${reps.map(x => `<div class="rule"><span>${esc(repCode(x))} · ${esc(repTitle(x))}</span><span>${esc({ submitted: "In review", approved: "Approved", rejected: "Needs changes" }[x.r.status] || x.r.status)}</span></div>`).join("")}</div>` : `<div class="adm-muted">No reports submitted yet.</div>`}
+        ${sel.tickets.length ? `<div class="adm-muted">${sel.tickets.length} support ${sel.tickets.length === 1 ? "request" : "requests"} · <a href="#support" style="font-weight:600;color:#7D6443">Open Support</a></div>` : ""}</div>`;
+    }
+    return `${head("Reviewers", "Reviewers", "Every account created on this site, with level, approved reports and balance.")}
+      ${rows.length ? `<div class="adm-split"><div class="l adm-stack" style="flex:1 1 320px;gap:10px"><div class="tbl tbl-rev"><div class="tr head"><span>Reviewer</span><span>Certification</span><span>Level</span><span>Approved</span><span>Balance</span></div>${rows.map(r => row(r).replace('class="tr', 'data-act="sel" data-kind="reviewers" data-id="' + esc(r.user.id) + '" style="cursor:pointer" class="tr')).join("")}</div></div><div class="r">${detail}</div></div>` : empty(state.all.length ? "No reviewers match your search." : "No reviewer accounts yet. They appear here when people register.")}`;
+  }
+
+  /* ---------- SUPPORT ---------- */
+  const QUICK = ["Payment verified", "Send your receipt", "Report approved", "Reservation cancelled"];
+  const QUICK_TEXT = {
+    "Payment verified": "Your payment is verified and your certificate is now in your dashboard.",
+    "Send your receipt": "Please send the payment reference from your receipt so we can find your payment.",
+    "Report approved": "Your report is approved and the reward is now in your balance.",
+    "Reservation cancelled": "Your reservation is cancelled. You can reserve another brief whenever you are ready."
+  };
+  function support(L) {
+    const f = state.filter.support, q = state.q;
+    const src = f === "open" ? L.openT : L.answered;
+    const rows = src.filter(x => match(q, x.t.topic, x.t.message, x.p.user.name));
+    const sel = rows.find(x => x.p.user.id + "|" + x.t.id === state.sel.support) || rows[0];
+    const item = (x) => `<button type="button" class="item ${sel && sel.t.id === x.t.id ? "on" : ""}" data-act="sel" data-kind="support" data-id="${esc(x.p.user.id + "|" + x.t.id)}"><div class="t"><span>${esc(x.t.topic)}</span>${mins(x.t.createdAt) > 1440 && f === "open" ? chip(short(x.t.createdAt), "amber") : `<span class="adm-muted">${esc(short(x.t.createdAt))}</span>`}</div><div class="s">${esc(x.p.user.name)} · “${esc(x.t.message.length > 44 ? x.t.message.slice(0, 44) + "…" : x.t.message)}”</div></button>`;
+    let detail = "";
+    if (sel) {
+      const t = sel.t, key = "tk:" + sel.p.user.id + "|" + t.id, ref = sel.p.cert && sel.p.cert.payment && sel.p.cert.payment.ref;
+      detail = `<div class="adm-card adm-stack" style="gap:16px">
+        <div class="adm-between"><div style="min-width:0"><h2 class="adm-h2">${esc(t.topic)}</h2><div class="adm-muted" style="margin-top:4px;font-size:12px;overflow-wrap:anywhere">${esc(sel.p.user.name)} · ${esc(sel.p.user.email)}${ref ? " · Reference " + esc(ref) : ""} · Level ${sel.p.cap.level.level}</div></div>${t.status === "answered" ? chip("Answered", "green") : chip("Open", "amber")}</div>
+        <div class="adm-stack" style="gap:10px"><div class="bubble in">${esc(t.message)}<small>${esc(first(sel.p.user.name))} · ${esc(dayTime(t.createdAt))}</small></div>${(t.replies || []).map(r => `<div class="bubble out">${esc(r.text)}<small>${esc(r.from === "staff" ? first(state.admin.name) : first(sel.p.user.name))} · ${esc(dayTime(r.at))}</small></div>`).join("")}</div>
+        <div><div class="adm-kicker" style="margin-bottom:8px">Quick replies</div><div style="display:flex;flex-wrap:wrap;gap:8px">${QUICK.map(k => `<button type="button" class="quick" data-act="quick" data-key="${esc(key)}" data-q="${esc(k)}">${esc(k)}</button>`).join("")}</div></div>
+        <textarea class="afield" data-note="${esc(key)}" placeholder="Write a reply…" aria-label="Reply">${esc(state.notes[key] || "")}</textarea>
+        <div class="adm-actions"><button type="button" class="abtn pri" data-act="reply" data-uid="${esc(sel.p.user.id)}" data-id="${esc(t.id)}" data-key="${esc(key)}">Send reply</button>${t.status === "answered" ? `<button type="button" class="abtn" data-act="reopen" data-uid="${esc(sel.p.user.id)}" data-id="${esc(t.id)}">Reopen</button>` : `<button type="button" class="abtn" data-act="answered" data-uid="${esc(sel.p.user.id)}" data-id="${esc(t.id)}">Mark answered</button>`}</div>
+      </div>`;
+    }
+    return `${head("Support", "Support inbox")}
+      ${pills("support", [["open", "Open", L.openT.length], ["answered", "Answered", L.answered.length]])}
+      ${rows.length ? `<div class="adm-split"><div class="l adm-stack" style="gap:10px">${rows.map(item).join("")}</div><div class="r">${detail}</div></div>` : empty(f === "open" ? "No open requests. New ones from the reviewer dashboard appear here." : "No answered requests yet.")}`;
+  }
+
+  /* ---------- SETTINGS ---------- */
+  function settings() {
+    const R = Opportunities.rules(), cfg = Admin.config(), c = cfg.cert || {};
+    return `${head("Settings", "Settings", "Rules and details used across the site. Changes apply to everyone on the next page load.")}
+      <form class="adm-card adm-stack" data-form="settings" novalidate style="gap:16px;max-width:720px">
+        <h2 class="adm-h2">Opportunity rules</h2>
+        <div class="arow">
+          <div><label class="alabel" for="sBudget">Budget per brief (USD)</label><input id="sBudget" name="budget" class="afield" inputmode="decimal" value="${esc(R.budget)}" /><div class="ahint">Slots = budget ÷ reward.</div></div>
+          <div><label class="alabel" for="sActive">Briefs shown on homepage</label><input id="sActive" name="activeCount" class="afield" inputmode="numeric" value="${esc(R.activeCount)}" /></div>
+          <div><label class="alabel" for="sDaily">Applications per 24 hours</label><input id="sDaily" name="dailyLimit" class="afield" inputmode="numeric" value="${esc(R.dailyLimit)}" /></div>
+        </div>
+        <h2 class="adm-h2" style="margin-top:4px">Reviews &amp; payouts</h2>
+        <div class="arow">
+          <div><label class="alabel" for="sMinW">Review minimum (words)</label><input id="sMinW" name="minWords" class="afield" inputmode="numeric" value="${esc(SR.Limits.minWords)}" /></div>
+          <div><label class="alabel" for="sMaxW">Review maximum (words)</label><input id="sMaxW" name="maxWords" class="afield" inputmode="numeric" value="${esc(SR.Limits.maxWords)}" /></div>
+          <div><label class="alabel" for="sMinP">Minimum withdrawal (USD)</label><input id="sMinP" name="minPayout" class="afield" inputmode="decimal" value="${esc(SR.Limits.minPayout)}" /></div>
+        </div>
+        <h2 class="adm-h2" style="margin-top:4px">Certification &amp; payments</h2>
+        <div class="arow">
+          <div><label class="alabel" for="sPrice">Review fee (USD)</label><input id="sPrice" name="price" class="afield" inputmode="decimal" value="${esc(CERT_CONFIG.price)}" /></div>
+          <div><label class="alabel" for="sSupport">Support email</label><input id="sSupport" name="supportEmail" class="afield" type="email" value="${esc(CERT_CONFIG.supportEmail || "")}" placeholder="support@yourdomain.com" /></div>
+        </div>
+        <div><label class="alabel" for="sCheckout">Checkout link</label><input id="sCheckout" name="checkoutUrl" class="afield" value="${esc(CERT_CONFIG.checkoutUrl || "")}" placeholder="https://…" /></div>
+        <div><label class="alabel" for="sDash">Payment dashboard link (optional)</label><input id="sDash" name="dashboardUrl" class="afield" value="${esc(c.dashboardUrl || "")}" placeholder="https://…" /><div class="ahint">Adds an “Open payment dashboard” button in Payments.</div></div>
+        <div class="err" id="sErr"></div>
+        <div class="adm-actions"><button type="submit" class="abtn pri">Save settings</button></div>
+      </form>
+      <div class="adm-card" style="max-width:720px"><h2 class="adm-h2">Reviewer levels</h2><div class="adm-stack" style="margin-top:10px;gap:10px;font-size:12px">${R.levels.map(l => `<div><b>Level ${l.level} · ${esc(l.name)}</b><br><span class="adm-muted">${l.minApproved} approved · ${l.maxOpen} open · up to $${l.maxReward}</span></div>`).join("")}</div><p class="adm-sub" style="font-size:12px">Levels are set in js/briefs.js.</p></div>`;
+  }
+
+  /* ---------- actions ---------- */
+  async function run(fn, okMsg) {
+    if (state.busy) return; state.busy = true;
+    try { await fn(); await load(); render(); if (okMsg) toast(okMsg); }
+    catch (e) { toast(e.message || "Something went wrong"); }
+    finally { state.busy = false; }
+  }
+  function flashReload(msg) { try { sessionStorage.setItem("sr_admin_flash", msg); } catch (e) {} location.reload(); }
+
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-act]"); if (!t) return;
+    const act = t.dataset.act, id = t.dataset.id, d = t.dataset;
+    if (act === "menu-open") { $("side").classList.add("open"); $("scrim").classList.add("open"); return; }
+    if (act === "menu-close") { $("side").classList.remove("open"); $("scrim").classList.remove("open"); return; }
+    if (act === "logout") { Api.logout().then(() => location.reload()); return; }
+    if (act === "login-tab") { gateMode = d.mode; renderGate(); return; }
+    if (act === "filter") { state.filter[d.kind] = d.val; state.sel[d.kind] = null; render(); return; }
+    if (act === "sel") { state.sel[d.kind] = id; state.reqOpen = null; render(); return; }
+    if (act === "go") { state.sel[d.view] = id; if (d.view === "payments") state.filter.payments = "waiting"; if (d.view === "reports") state.filter.reports = "review"; if (d.view === "support") state.filter.support = "open"; if (d.view === "payouts") state.filter.payouts = "pending"; if (location.hash.slice(1) === d.view) { render(); } else location.hash = d.view; return; }
+    if (act === "verify") return run(() => Admin.verifyPayment(id), "Payment verified. Certificate issued.");
+    if (act === "notfound") return run(() => Admin.paymentNotFound(id), "Marked not found. The applicant can enter the reference again.");
+    if (act === "req-open") { state.reqOpen = id; render(); return; }
+    if (act === "req-cancel") { state.reqOpen = null; render(); return; }
+    if (act === "req-send") { const key = "cert:" + id; return run(async () => { await Admin.requestCertChanges(id, state.notes[key]); state.reqOpen = null; delete state.notes[key]; }, "Note sent to the applicant."); }
+    if (act === "cooldown") return run(() => Admin.clearCooldown(id), "Test wait reset.");
+    if (act === "rubric") { const k = d.key + ":rub", i = Number(d.i), cur = state.notes[k] || []; state.notes[k] = cur.includes(i) ? cur.filter(x => x !== i) : cur.concat(i); render(); return; }
+    if (act === "approve") return run(async () => { await Admin.approveReport(d.uid, Number(d.job), state.notes[d.key + ":rub"] || []); delete state.notes[d.key]; }, "Report approved and reward credited.");
+    if (act === "changes") return run(async () => { await Admin.requestReportChanges(d.uid, Number(d.job), state.notes[d.key]); delete state.notes[d.key]; }, "Change request sent.");
+    if (act === "quick") { state.notes[d.key] = QUICK_TEXT[d.q] || d.q; render(); return; }
+    if (act === "reply") return run(async () => { await Admin.replyTicket(d.uid, id, state.notes[d.key]); delete state.notes[d.key]; state.filter.support = "answered"; state.sel.support = d.uid + "|" + id; }, "Reply sent.");
+    if (act === "answered") return run(() => Admin.setTicketStatus(d.uid, id, "answered"), "Marked answered.");
+    if (act === "reopen") return run(() => Admin.setTicketStatus(d.uid, id, "open"), "Request reopened.");
+    if (act === "wd-paid") return run(async () => { await Admin.processWithdrawal(Number(id), "paid", state.notes[d.key + ":ref"], state.notes[d.key]); delete state.notes[d.key]; delete state.notes[d.key + ":ref"]; }, "Marked as paid.");
+    if (act === "wd-reject") return run(async () => { await Admin.processWithdrawal(Number(id), "rejected", "", state.notes[d.key]); delete state.notes[d.key]; }, "Marked as not paid. The amount is back in the reviewer's balance.");
+    if (act === "brief-new") { state.editing = "new"; render(); return; }
+    if (act === "brief-edit") { state.editing = Number(id); render(); return; }
+    if (act === "brief-close") { state.editing = null; render(); return; }
+    if (act === "brief-move") { Admin.moveBrief(Number(id), Number(d.dir)).then(() => flashReload("Queue order updated.")).catch(er => toast(er.message)); return; }
+  });
+
+  document.addEventListener("input", (e) => {
+    if (e.target.id === "q") { state.q = e.target.value.trim().toLowerCase(); render(); return; }
+    if (e.target.dataset && e.target.dataset.note) state.notes[e.target.dataset.note] = e.target.value;
+  });
+
+  document.addEventListener("submit", (e) => {
+    const f = e.target.closest("form[data-form]"); if (!f) return; e.preventDefault();
+    if (f.dataset.form === "brief") return saveBrief(f);
+    if (f.dataset.form === "settings") return saveSettings(f);
+    if (f.dataset.form === "gate") return submitGate(f);
+  });
+
+  function num(v) { const n = Number(String(v).replace(",", ".").trim()); return Number.isFinite(n) ? n : NaN; }
+  async function saveBrief(f) {
+    const v = (n) => f.elements[n] ? f.elements[n].value.trim() : "", err = $("bErr"), R = Opportunities.rules();
+    const reward = num(v("reward")), slotsRaw = v("slots"), slots = slotsRaw === "" ? null : Number(slotsRaw);
+    if (v("title").length < 3) { err.textContent = "Enter a title."; return; }
+    if (!(reward >= 1 && reward <= 6)) { err.textContent = "Reward must be between $1 and $6."; return; }
+    if (slots !== null && !(Number.isInteger(slots) && slots >= 1 && slots <= 200)) { err.textContent = "Slots must be a whole number, or blank for automatic."; return; }
+    const fields = { title: v("title"), reward, mode: v("mode"), summary: v("summary"), deliverable: v("deliverable"), image: v("image"), requirements: v("requirements").split("\n").map(s => s.trim()).filter(Boolean) };
+    if (slots !== null) fields.slots = slots;
+    try {
+      if (state.editing === "new") {
+        if (!fields.summary || !fields.deliverable || !fields.requirements.length) { err.textContent = "Add a summary, a deliverable and at least one rubric point."; return; }
+        const cat = v("category"); fields.category = cat; fields.categoryLabel = (CATEGORIES.find(c => c[0] === cat) || [])[1] || "Hospitality"; fields.mode = fields.mode || "Remote Portfolio Audit";
+        if (slots === null) delete fields.slots; else fields.slots = slots;
+        await Admin.addBrief(fields);
+      } else {
+        const id = state.editing, prev = Admin.config().edits && Admin.config().edits[id];
+        if (slots === null && prev && prev.slots) fields.slots = null;
+        fields.paused = !!(f.elements.paused && f.elements.paused.checked);
+        await Admin.editBrief(id, fields);
+      }
+      flashReload("Brief saved.");
+    } catch (er) { err.textContent = er.message; }
+  }
+  async function saveSettings(f) {
+    const v = (n) => f.elements[n].value.trim(), err = $("sErr");
+    const budget = num(v("budget")), active = Number(v("activeCount")), daily = Number(v("dailyLimit")), price = num(v("price"));
+    if (!(budget >= 6 && budget <= 500)) { err.textContent = "Budget must be between $6 and $500."; return; }
+    if (!(Number.isInteger(active) && active >= 1 && active <= 40)) { err.textContent = "Briefs on the homepage must be a whole number from 1 to 40."; return; }
+    if (!(Number.isInteger(daily) && daily >= 1 && daily <= 50)) { err.textContent = "Applications per day must be a whole number from 1 to 50."; return; }
+    const minW = Number(v("minWords")), maxW = Number(v("maxWords")), minP = num(v("minPayout"));
+    if (!(Number.isInteger(minW) && Number.isInteger(maxW) && minW >= 20 && maxW > minW && maxW <= 2000)) { err.textContent = "Word limits must be whole numbers, with the maximum above the minimum."; return; }
+    if (!(minP >= 1 && minP <= 1000)) { err.textContent = "Enter a minimum withdrawal between $1 and $1000."; return; }
+    if (!(price > 0 && price <= 100)) { err.textContent = "Enter a review fee between $0.01 and $100."; return; }
+    if (v("supportEmail") && !window.SR.EMAIL_RE.test(v("supportEmail"))) { err.textContent = "Enter a valid support email."; return; }
+    for (const n of ["checkoutUrl", "dashboardUrl"]) { if (v(n) && !/^https:\/\/\S+$/.test(v(n))) { err.textContent = "Links must start with https://"; return; } }
+    try { await Admin.saveRules({ budget, activeCount: active, dailyLimit: daily }, { price, supportEmail: v("supportEmail"), checkoutUrl: v("checkoutUrl"), dashboardUrl: v("dashboardUrl") }, { minWords: minW, maxWords: maxW, minPayout: minP }); flashReload("Settings saved."); }
+    catch (er) { err.textContent = er.message; }
+  }
+
+  /* ---------- sign-in gate ---------- */
+  let gateMode = "login", gateNote = "";
+  async function renderGate() {
+    const g = $("gate"); g.hidden = false; $("app").hidden = true;
+    const configured = await Admin.isConfigured(), me = await Api.me();
+    if (!configured && gateMode === "login" && !me) gateMode = "login";
+    const denied = me && configured;
+    g.innerHTML = `<div class="w-full max-w-md">
+      <div class="flex items-center gap-2.5 justify-center mb-6"><span class="w-9 h-9 rounded-full bg-forest text-brass-light flex items-center justify-center font-serif text-xl font-semibold">S</span><span class="font-serif text-2xl font-semibold text-forest">Stay<span class="text-brass">Review</span></span></div>
+      <div class="bg-ivory border border-sand rounded-2xl p-6 sm:p-8 shadow-editorial">
+        <div class="adm-eyebrow">Admin</div>
+        ${denied ? `<h1 class="font-serif text-2xl text-forest mt-1">No admin access</h1><p class="text-xs text-muted mt-2 leading-relaxed">You are signed in as ${esc(me.email)}, which is not an admin account. Log out to use a different one.</p><button type="button" class="btn-primary w-full mt-5 py-3 rounded-xl text-xs font-semibold uppercase tracking-wider" data-act="logout">Log out</button>`
+        : `<h1 class="font-serif text-2xl text-forest mt-1">${configured ? "Admin sign in" : "Set up admin access"}</h1>
+        <p class="text-xs text-muted mt-2 leading-relaxed">${configured ? "Sign in with your admin account." : "No admin exists yet. The account you use here becomes the admin."}</p>
+        ${!configured ? `<div class="flex gap-2 mt-4"><button type="button" data-act="login-tab" data-mode="register" class="adm-pill ${gateMode === "register" ? "on" : ""}">New account</button><button type="button" data-act="login-tab" data-mode="login" class="adm-pill ${gateMode === "login" ? "on" : ""}">I have an account</button></div>` : ""}
+        <form data-form="gate" class="space-y-3 mt-4" novalidate>
+          ${!configured && gateMode === "register" ? `<div><label class="field-label" for="gName">Full name</label><input id="gName" name="name" class="field" autocomplete="name" /></div>` : ""}
+          <div><label class="field-label" for="gEmail">Email</label><input id="gEmail" name="email" type="email" class="field" autocomplete="email" /></div>
+          <div><label class="field-label" for="gPass">Password</label><input id="gPass" name="password" type="password" class="field" autocomplete="${gateMode === "register" && !configured ? "new-password" : "current-password"}" /></div>
+          <div class="field-error" id="gErr">${esc(gateNote)}</div>
+          <button type="submit" class="btn-primary w-full py-3 rounded-xl text-xs font-semibold uppercase tracking-wider">${configured ? "Sign in" : gateMode === "register" ? "Create admin account" : "Sign in and set as admin"}</button>
+        </form>`}
+      </div>
+      <p class="text-[11px] text-muted text-center mt-4 leading-relaxed">Admin access is stored in this browser. Account roles move to the server with the backend.</p>
+    </div>`;
+  }
+  async function submitGate(f) {
+    const err = $("gErr"), btn = f.querySelector("button[type=submit]"); err.textContent = ""; btn.disabled = true;
+    try {
+      const configured = await Admin.isConfigured(), email = f.elements.email.value, pw = f.elements.password.value;
+      let user;
+      if (!configured && gateMode === "register") user = await Api.register({ name: f.elements.name.value, email, password: pw });
+      else user = await Api.login(email, pw);
+      if (!configured) await Admin.claimFirstAdmin(user.id);
+      gateNote = ""; await start();
+    } catch (er) { err.textContent = er.message; btn.disabled = false; }
+  }
+
+  /* ---------- boot ---------- */
+  function route() {
+    const h = location.hash.slice(1); state.view = VIEWS.some(v => v[0] === h) ? h : "overview"; state.reqOpen = null; state.q = ""; $("q").value = "";
+    $("side").classList.remove("open"); $("scrim").classList.remove("open");
+    render(); window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", () => { if (!$("app").hidden) route(); });
+
+  async function start() {
+    const admin = await Admin.currentAdmin();
+    if (!admin) { await renderGate(); return; }
+    state.admin = admin; $("gate").hidden = true; $("app").hidden = false; $("meName").textContent = admin.name;
+    await load(); route();
+    let flash = null; try { flash = sessionStorage.getItem("sr_admin_flash"); sessionStorage.removeItem("sr_admin_flash"); } catch (e) {}
+    if (flash) toast(flash);
+    setInterval(async () => {
+      const a = document.activeElement; if (a && (a.tagName === "TEXTAREA" || a.tagName === "INPUT" || a.tagName === "SELECT") && a.id !== "q") return;
+      if (state.busy || document.hidden) return;
+      try { await load(); render(); } catch (e) {}
+    }, 20000);
+  }
+  start().catch(e => { $("gate").hidden = false; $("gate").innerHTML = '<div style="padding:24px;font-family:sans-serif">Something went wrong loading the admin panel: ' + esc(e.message) + '</div>'; });
+})();

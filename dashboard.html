@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#F7F5F0" />
+  <title>Dashboard — StayReview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: {
+        colors: { alabaster: '#F7F5F0', ivory: '#FFFFFF', parchment: '#EFECE4', sand: '#E4DFD3', forest: '#1D231E', charcoal: '#283029', brass: '#9E825C', 'brass-dark': '#7D6443', 'brass-light': '#C7AE8B', sage: '#6E7D70', muted: '#696E66' },
+        fontFamily: { serif: ['"Playfair Display"', 'Georgia', 'serif'], sans: ['"DM Sans"', 'system-ui', 'sans-serif'] },
+        boxShadow: { editorial: '0 18px 45px -15px rgba(29, 35, 30, 0.08)', floating: '0 24px 60px rgba(20, 26, 21, 0.24)' }
+      } }
+    };
+  </script>
+  <link rel="stylesheet" href="css/dashboard.css" />
+</head>
+<body class="selection:bg-brass/20 selection:text-forest">
+  <noscript><div style="padding:24px;text-align:center;font-family:sans-serif;background:#EFECE4;">The dashboard needs JavaScript. Please enable it and reload the page.</div></noscript>
+
+  <header class="sticky top-0 z-40 bg-alabaster/95 backdrop-blur-md border-b border-sand/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
+      <a href="index.html" class="flex items-center gap-2.5 group">
+        <span class="w-8 h-8 rounded-full bg-forest text-brass-light flex items-center justify-center font-serif text-lg font-semibold group-hover:bg-brass-dark group-hover:text-white transition-colors">S</span>
+        <span class="font-serif text-2xl font-semibold tracking-tight text-forest">Stay<span class="text-brass">Review</span></span>
+      </a>
+      <div class="flex items-center gap-2">
+        <a href="index.html#opportunities" class="btn-ghost hidden sm:inline-flex px-4 py-2.5 rounded-lg text-xs font-semibold">Browse Opportunities</a>
+        <span id="whoami" class="hidden md:inline text-xs text-muted max-w-[160px] truncate"></span>
+        <button type="button" id="logoutBtn" class="btn-ghost px-3.5 py-2.5 rounded-lg text-xs font-semibold">Log Out</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 grid grid-cols-1 md:grid-cols-[210px_minmax(0,1fr)] gap-6 md:gap-10">
+    <nav id="dashNav" class="dash-nav flex md:flex-col gap-1 overflow-x-auto no-scrollbar md:overflow-visible md:sticky md:top-28 md:self-start" aria-label="Dashboard sections"></nav>
+    <main id="dashMain" class="min-w-0 space-y-6" tabindex="-1" data-loading="1"><div class="flex items-center gap-3 text-sm text-muted py-10 justify-center"><span class="w-4 h-4 rounded-full border-2 border-sand border-t-brass animate-spin"></span>Loading your dashboard…</div></main>
+  </div>
+
+  <div id="toastNotification" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[80] pointer-events-none opacity-0 translate-y-3 max-w-[92vw]">
+    <div class="bg-forest text-white px-5 py-3 rounded-full shadow-floating border border-white/15 text-xs font-medium flex items-center gap-2.5">
+      <span class="w-2 h-2 rounded-full bg-brass-light shrink-0"></span><span id="toastMessage"></span>
+    </div>
+  </div>
+
+  <script>
+  /* Shows a message only if the dashboard has not loaded after 12 seconds. A harmless script warning never appears on screen. */
+  window.addEventListener("error", function (e) { try { console.warn("StayReview script warning:", e.message, e.filename, e.lineno); } catch (x) {} window.__srErr = e.message; });
+  setTimeout(function () { var m = document.getElementById("dashMain"); if (m && m.getAttribute("data-loading") === "1") m.innerHTML = '<div style="padding:20px;font:14px sans-serif"><b>The dashboard is taking too long to load.</b><br>Check your connection and refresh the page.' + (window.__srErr ? "<br><small>" + window.__srErr + "</small>" : "") + "</div>"; }, 12000);
+  </script>
+  <script src="js/briefs.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/backend.js"></script>
+  <script src="js/certificate.js"></script>
+  <script src="js/help.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

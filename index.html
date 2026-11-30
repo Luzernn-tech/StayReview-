@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#F7F5F0" />
+  <meta name="description" content="StayReview — Register as a reviewer, browse curated hotel and hospitality assessment briefs, reserve a date, submit your report and earn USD." />
+  <title>StayReview — Curated Hospitality &amp; Hotel Assessment Platform</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            alabaster: '#F7F5F0', ivory: '#FFFFFF', parchment: '#EFECE4', sand: '#E4DFD3',
+            forest: '#1D231E', charcoal: '#283029', brass: '#9E825C', 'brass-dark': '#7D6443',
+            'brass-light': '#C7AE8B', sage: '#6E7D70', muted: '#696E66'
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"DM Sans"', 'system-ui', 'sans-serif']
+          },
+          boxShadow: {
+            'editorial': '0 18px 45px -15px rgba(29, 35, 30, 0.08)',
+            'editorial-hover': '0 26px 55px -12px rgba(29, 35, 30, 0.14)',
+            'floating': '0 24px 60px rgba(20, 26, 21, 0.24)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+    body { background-color: #F7F5F0; color: #1D231E; font-family: 'DM Sans', sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .img-fallback { background: linear-gradient(135deg, #283029 0%, #49443A 55%, #9E825C 100%); }
+
+    .modal-backdrop { opacity: 0; pointer-events: none; transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1); }
+    .modal-backdrop.is-open { opacity: 1; pointer-events: auto; }
+    .modal-panel { transform: translateY(20px) scale(0.98); transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1); }
+    .modal-backdrop.is-open .modal-panel { transform: translateY(0) scale(1); }
+    .drawer-panel { transform: translateX(100%); transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+    .modal-backdrop.is-open .drawer-panel { transform: translateX(0); }
+
+    .concierge-nudge { transform: translateY(24px); opacity: 0; pointer-events: none; transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease; }
+    .concierge-nudge.is-visible { transform: translateY(0); opacity: 1; pointer-events: auto; }
+
+    .field { width: 100%; padding: 0.7rem 0.9rem; border-radius: 0.75rem; background: #fff; border: 1px solid #E4DFD3; font-size: 0.875rem; color: #1D231E; }
+    .field:focus { outline: none; border-color: #9E825C; }
+    .field.has-error { border-color: #b4483c; }
+    .field-label { display: block; font-size: 0.75rem; font-weight: 600; color: #1D231E; margin-bottom: 0.25rem; }
+    .field-error { color: #b4483c; font-size: 0.6875rem; margin-top: 0.25rem; min-height: 0; }
+    .btn-primary { background: #1D231E; color: #fff; transition: background .2s; }
+    .btn-primary:hover:not(:disabled) { background: #7D6443; }
+    .btn-primary:disabled { opacity: .6; cursor: not-allowed; }
+  </style>
+</head>
+<body class="selection:bg-brass/20 selection:text-forest">
+
+  <noscript>
+    <div style="padding:24px;text-align:center;font-family:sans-serif;background:#EFECE4;">
+      StayReview needs JavaScript to display assignments and to sign in. Please enable JavaScript and reload the page.
+    </div>
+  </noscript>
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-40 bg-alabaster/95 backdrop-blur-md border-b border-sand/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
+      <a href="#home" class="flex items-center gap-2.5 group focus:outline-none">
+        <span class="w-8 h-8 rounded-full bg-forest text-brass-light flex items-center justify-center font-serif text-lg font-semibold group-hover:bg-brass-dark group-hover:text-white transition-colors">S</span>
+        <span class="font-serif text-xl sm:text-[26px] font-semibold tracking-tight text-forest">Stay<span class="text-brass">Review</span></span>
+      </a>
+
+      <nav class="hidden lg:flex items-center gap-8 text-[13px] font-medium text-muted" aria-label="Primary Navigation">
+        <a href="#opportunities" class="hover:text-forest transition-colors">Opportunities</a>
+        <a href="#how-it-works" class="hover:text-forest transition-colors">How It Works</a>
+        <a href="#standards" class="hover:text-forest transition-colors">Reviewer Standards</a>
+        <a href="certification.html" class="hover:text-forest transition-colors">Certification</a>
+        <a href="#faq" class="hover:text-forest transition-colors">Help</a>
+      </nav>
+
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <button type="button" id="openShortlistBtn" class="relative inline-flex items-center gap-2 px-3 py-2.5 rounded-lg border border-sand bg-ivory/80 hover:bg-ivory text-forest text-xs font-semibold transition-all shadow-sm" aria-label="Open saved opportunities">
+          <svg class="w-4 h-4 text-brass-dark" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" /></svg>
+          <span class="hidden md:inline">Shortlist</span>
+          <span id="savedCountBadge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-forest text-white text-[11px] font-bold">0</span>
+        </button>
+
+        <div id="headerAuthArea" class="flex items-center gap-2"></div>
+
+        <button type="button" id="mobileMenuBtn" class="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg border border-sand bg-ivory text-forest hover:bg-parchment transition-colors" aria-expanded="false" aria-controls="mobileNavDrawer" aria-label="Toggle navigation menu">
+          <svg id="menuIconOpen" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" /></svg>
+          <svg id="menuIconClose" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobileNavDrawer" class="hidden lg:hidden bg-alabaster border-b border-sand px-4 pt-3 pb-6 space-y-2 shadow-editorial">
+      <a href="#opportunities" class="mobile-nav-link block py-3 px-3 rounded-lg text-sm font-medium text-forest hover:bg-parchment">Opportunities</a>
+      <a href="#how-it-works" class="mobile-nav-link block py-3 px-3 rounded-lg text-sm font-medium text-forest hover:bg-parchment">How It Works</a>
+      <a href="#standards" class="mobile-nav-link block py-3 px-3 rounded-lg text-sm font-medium text-forest hover:bg-parchment">Reviewer Standards</a>
+      <a href="certification.html" class="mobile-nav-link block py-3 px-3 rounded-lg text-sm font-medium text-forest hover:bg-parchment">Certification</a>
+      <a href="#faq" class="mobile-nav-link block py-3 px-3 rounded-lg text-sm font-medium text-forest hover:bg-parchment">Help</a>
+      <div id="mobileAuthArea" class="pt-2 grid grid-cols-2 gap-2"></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section id="home" class="relative pt-10 pb-16 sm:pt-14 sm:pb-24 lg:pt-20 lg:pb-28 overflow-hidden">
+      <div class="hidden lg:block absolute top-0 right-0 w-[44%] h-full bg-parchment/75 border-l border-sand/60 -z-10"></div>
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+
+          <div class="lg:col-span-7 space-y-6 sm:space-y-7">
+            <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-ivory border border-sand shadow-sm">
+              <span class="w-2 h-2 rounded-full bg-brass"></span>
+              <span class="text-[11px] font-bold uppercase tracking-[0.16em] text-brass-dark">Hospitality &amp; Interior Assessment</span>
+            </div>
+
+            <h1 class="font-serif text-4xl sm:text-5xl lg:text-[62px] font-medium text-forest leading-[1.08] tracking-[-0.02em]">
+              Evaluate the world’s finest <span class="italic text-brass-dark">spaces</span> &amp; guest journeys.
+            </h1>
+
+            <p class="text-muted text-base sm:text-[17px] leading-relaxed max-w-xl">
+              Register as a StayReview reviewer to access curated hotel reviewing and interior assessment briefs, reserve a date, submit your report, and track everything in one place.
+            </p>
+
+            <div id="heroCtas" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1"></div>
+
+            <div class="grid grid-cols-3 gap-4 pt-6 border-t border-sand/90 max-w-lg">
+              <div>
+                <div id="statBriefs" class="font-serif text-2xl sm:text-3xl font-semibold text-forest">—</div>
+                <div class="text-[11px] text-muted mt-0.5">Open Briefs</div>
+              </div>
+              <div>
+                <div id="statRewards" class="font-serif text-2xl sm:text-3xl font-semibold text-forest">—</div>
+                <div class="text-[11px] text-muted mt-0.5">Reward Per Brief</div>
+              </div>
+              <div>
+                <div id="statSlots" class="font-serif text-2xl sm:text-3xl font-semibold text-forest">—</div>
+                <div class="text-[11px] text-muted mt-0.5">Open Slots</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 relative">
+            <div class="relative rounded-2xl overflow-hidden shadow-floating border border-white/60 aspect-[4/4.6] sm:aspect-[16/11] lg:aspect-[4/4.8] img-fallback">
+              <img src="https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1200&q=85" alt="Luxury boutique hotel suite interior with warm architectural lighting" class="w-full h-full object-cover" onerror="this.style.display='none'" />
+              <div class="absolute inset-0 bg-gradient-to-t from-forest/85 via-forest/20 to-transparent"></div>
+              <div class="absolute bottom-5 left-5 right-5 text-white">
+                <span class="inline-block px-2.5 py-1 rounded bg-brass/90 text-[10px] font-bold uppercase tracking-widest mb-2">Featured Brief · #SR-102</span>
+                <p class="font-serif text-xl sm:text-2xl leading-snug">Penthouse Suite &amp; Custom Furnishings Review</p>
+                <p class="text-xs text-parchment/80 mt-1">Structured visual &amp; guest-comfort rubric · Remote</p>
+              </div>
+            </div>
+
+            <div class="hidden sm:flex items-center gap-4 bg-ivory/95 backdrop-blur-md border border-sand p-4 rounded-xl shadow-editorial-hover absolute -bottom-6 -left-8 max-w-[295px]">
+              <img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=300&q=80" alt="Marble lobby lounge" class="w-14 h-14 rounded-lg object-cover shrink-0 img-fallback" onerror="this.style.display='none'" />
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-brass-dark">One Account</div>
+                <div class="font-serif text-sm font-semibold text-forest mt-0.5">Browse, reserve &amp; submit</div>
+                <div class="text-[11px] text-muted">Everything happens on StayReview</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- OPPORTUNITIES -->
+    <section id="opportunities" class="py-16 sm:py-24 border-t border-sand/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-[0.18em] text-brass-dark mb-2.5">Curated Assessment Catalogue</div>
+            <h2 class="font-serif text-3xl sm:text-4xl lg:text-[44px] font-medium text-forest tracking-tight">Available Opportunities</h2>
+          </div>
+          <p class="text-muted text-sm max-w-md leading-relaxed">
+            Anyone can browse. Select <strong class="text-forest font-semibold">View Opportunity</strong> to read the full brief; Reviewer Certification is needed to reserve a date and submit your report.
+          </p>
+        </div>
+
+        <div class="bg-ivory border border-sand rounded-2xl p-4 sm:p-5 shadow-editorial mb-8 space-y-4">
+          <div class="flex flex-col md:flex-row gap-3">
+            <div class="relative flex-1">
+              <svg class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" /></svg>
+              <input type="search" id="searchInput" placeholder="Search by interior style, hotel area, deliverable, or keyword..." aria-label="Search opportunities" class="w-full pl-10 pr-4 py-3 rounded-xl bg-alabaster border border-sand text-sm text-forest placeholder:text-muted/70 focus:outline-none focus:border-brass transition-colors" />
+            </div>
+            <div class="flex items-center gap-2 sm:w-auto">
+              <label for="sortSelect" class="text-xs font-medium text-muted whitespace-nowrap">Sort by:</label>
+              <select id="sortSelect" class="w-full sm:w-48 py-3 px-3.5 rounded-xl bg-alabaster border border-sand text-sm font-medium text-forest focus:outline-none focus:border-brass cursor-pointer">
+                <option value="featured">Featured Order</option>
+                <option value="reward-desc">Highest Reward ($)</option>
+                <option value="slots-desc">Most Slots Open</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" role="tablist" aria-label="Filter opportunities by category">
+            <button type="button" class="filter-chip active shrink-0 px-4 py-2 rounded-full text-xs font-semibold transition-all bg-forest text-white" data-category="all">All Opportunities</button>
+            <button type="button" class="filter-chip shrink-0 px-4 py-2 rounded-full text-xs font-semibold transition-all bg-alabaster text-muted border border-sand hover:border-brass" data-category="interiors">Luxury Interiors</button>
+            <button type="button" class="filter-chip shrink-0 px-4 py-2 rounded-full text-xs font-semibold transition-all bg-alabaster text-muted border border-sand hover:border-brass" data-category="experience">Guest Experience</button>
+            <button type="button" class="filter-chip shrink-0 px-4 py-2 rounded-full text-xs font-semibold transition-all bg-alabaster text-muted border border-sand hover:border-brass" data-category="culinary">Culinary &amp; Lounges</button>
+            <button type="button" class="filter-chip shrink-0 px-4 py-2 rounded-full text-xs font-semibold transition-all bg-alabaster text-muted border border-sand hover:border-brass" data-category="wellness">Wellness &amp; Spa</button>
+            <button type="button" class="filter-chip shrink-0 px-4 py-2 rounded-full text-xs font-semibold transition-all bg-alabaster text-muted border border-sand hover:border-brass" data-category="digital">Digital &amp; Research</button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between text-xs text-muted mb-6 px-1">
+          <span id="resultsCounter">Showing active hospitality briefs</span>
+          <button type="button" id="resetFiltersBtn" class="hidden text-brass-dark font-semibold hover:underline">Reset filters</button>
+        </div>
+
+        <div id="opportunityGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7"></div>
+
+        <div id="emptyState" class="hidden bg-ivory border border-dashed border-sand rounded-2xl p-12 text-center my-6">
+          <div class="w-12 h-12 rounded-full bg-parchment text-brass-dark flex items-center justify-center mx-auto mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" /></svg>
+          </div>
+          <h3 class="font-serif text-xl text-forest mb-1">No matching assignments</h3>
+          <p class="text-sm text-muted max-w-md mx-auto mb-5">No opportunities match your current filter or search term.</p>
+          <button type="button" id="emptyResetBtn" class="px-5 py-2.5 rounded-lg bg-forest text-white text-xs font-semibold">Show All Opportunities</button>
+        </div>
+
+        <div id="catalogueBanner" class="mt-12 bg-ivory border border-sand rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-editorial"></div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section id="how-it-works" class="py-20 sm:py-28 bg-forest text-ivory relative overflow-hidden">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+          <div class="lg:col-span-5 lg:sticky lg:top-28 space-y-5">
+            <div class="text-[11px] font-bold uppercase tracking-[0.18em] text-brass-light">Editorial Workflow</div>
+            <h2 class="font-serif text-3xl sm:text-4xl lg:text-[42px] font-medium leading-tight">From brief to payout, all in one place.</h2>
+            <p class="text-parchment/75 text-sm leading-relaxed">
+              Every assignment shows whether it is a remote audit or an on-site visit. Register, get certified, reserve a date, submit your report from your dashboard, and follow its status until it is reviewed.
+            </p>
+            <div class="pt-2" id="howCta"></div>
+          </div>
+
+          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div class="bg-charcoal/90 border border-white/10 rounded-2xl p-6 sm:p-7 space-y-3">
+              <span class="font-serif text-3xl text-brass-light">01</span>
+              <h3 class="font-serif text-xl text-white">Register</h3>
+              <p class="text-xs text-parchment/75 leading-relaxed">Register with your name, email and a password. You can browse and shortlist every brief straight away.</p>
+            </div>
+            <div class="bg-charcoal/90 border border-white/10 rounded-2xl p-6 sm:p-7 space-y-3">
+              <span class="font-serif text-3xl text-brass-light">02</span>
+              <h3 class="font-serif text-xl text-white">Get Certified</h3>
+              <p class="text-xs text-parchment/75 leading-relaxed">Complete a short application, pass the knowledge test and submit a sample review. A one-time <span data-cert-price>$1 USD</span> review fee applies at the final step, and our team approves qualified reviewers.</p>
+            </div>
+            <div class="bg-charcoal/90 border border-white/10 rounded-2xl p-6 sm:p-7 space-y-3">
+              <span class="font-serif text-3xl text-brass-light">03</span>
+              <h3 class="font-serif text-xl text-white">Reserve a Date</h3>
+              <p class="text-xs text-parchment/75 leading-relaxed">Once certified, pick your preferred date. Your reservation appears in your dashboard with a reference code.</p>
+            </div>
+            <div class="bg-charcoal/90 border border-white/10 rounded-2xl p-6 sm:p-7 space-y-3">
+              <span class="font-serif text-3xl text-brass-light">04</span>
+              <h3 class="font-serif text-xl text-white">Submit &amp; Earn USD</h3>
+              <p class="text-xs text-parchment/75 leading-relaxed">Complete the rubric and submit your report on StayReview. Approved reports earn the stated reward.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STANDARDS -->
+    <section id="standards" class="py-20 sm:py-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div class="lg:col-span-5">
+            <div class="relative rounded-2xl overflow-hidden shadow-editorial border border-sand aspect-[4/3] lg:aspect-[4/4.5] img-fallback">
+              <img src="https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1000&q=85" alt="Minimalist luxury hotel bedroom and lounge seating" class="w-full h-full object-cover" loading="lazy" onerror="this.style.display='none'" />
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 space-y-6">
+            <div class="text-[11px] font-bold uppercase tracking-[0.18em] text-brass-dark">Quality &amp; Integrity</div>
+            <h2 class="font-serif text-3xl sm:text-4xl font-medium text-forest">Reviewer Standards</h2>
+            <p class="text-sm text-muted leading-relaxed">Hospitality brands rely on accurate, nuanced observations. Every approved submission follows four principles:</p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+              <div class="bg-ivory border border-sand rounded-xl p-5">
+                <div class="text-xs font-bold text-brass-dark uppercase tracking-wider mb-1">01 · Architectural Eye</div>
+                <p class="text-xs text-muted leading-relaxed">Notice spatial flow, ambient acoustics, lighting warmth, and material upkeep beyond surface impressions.</p>
+              </div>
+              <div class="bg-ivory border border-sand rounded-xl p-5">
+                <div class="text-xs font-bold text-brass-dark uppercase tracking-wider mb-1">02 · Objective Evidence</div>
+                <p class="text-xs text-muted leading-relaxed">Back every rating with concrete timestamps, room/area specifics, or verified digital screenshots.</p>
+              </div>
+              <div class="bg-ivory border border-sand rounded-xl p-5">
+                <div class="text-xs font-bold text-brass-dark uppercase tracking-wider mb-1">03 · Independent Voice</div>
+                <p class="text-xs text-muted leading-relaxed">Write critiques from your own firsthand experience, in your own words.</p>
+              </div>
+              <div class="bg-ivory border border-sand rounded-xl p-5">
+                <div class="text-xs font-bold text-brass-dark uppercase tracking-wider mb-1">04 · Punctual Delivery</div>
+                <p class="text-xs text-muted leading-relaxed">Submit your report by your reserved date so the brief stays fair for every reviewer.</p>
+              </div>
+            </div>
+
+            <div class="bg-parchment border-l-4 border-brass rounded-r-xl p-5 text-xs text-muted leading-relaxed">
+              <strong class="text-forest block mb-1">How Rewards Work</strong>
+              Each brief lists its USD reward. When you submit a report, our team reviews it against the brief’s rubric. The reward is credited to your StayReview balance once your report is approved. Original reports that cover every point of the rubric are approved quickly.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CERTIFICATION TEASER -->
+    <section id="certification" class="py-16 sm:py-20 border-t border-sand/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="bg-forest text-ivory rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+          <div class="lg:col-span-8 p-7 sm:p-10 space-y-4">
+            <div class="text-[11px] font-bold uppercase tracking-[0.18em] text-brass-light">Reviewer Certification</div>
+            <h2 class="font-serif text-3xl sm:text-4xl font-medium leading-tight">Only certified reviewers take on briefs.</h2>
+            <p class="text-sm text-parchment/80 leading-relaxed max-w-2xl">Certification keeps report quality high for every reviewer. You apply, take a short knowledge test, write a sample review, then pay the one-time review fee. Your certificate is issued about 10 minutes after your payment is verified.</p>
+            <a href="certification.html" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-brass hover:bg-brass-dark text-white text-xs font-semibold uppercase tracking-wider transition-colors">Why &amp; how certification works <span>→</span></a>
+          </div>
+          <div class="lg:col-span-4 bg-charcoal p-7 sm:p-10 flex flex-col justify-center">
+            <div class="text-[10px] font-bold uppercase tracking-[0.18em] text-brass-light mb-2">One-time review fee</div>
+            <div class="font-serif text-5xl font-semibold" data-cert-price="short">$1</div>
+            <div class="text-xs text-parchment/75 mt-1">USD · no subscription</div>
+            <p class="text-[11px] text-parchment/65 leading-relaxed mt-3">Covers the review of your application. Verified in about 10 minutes.</p>
+          </div>
+        </div>
+
+        <div class="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <div class="lg:col-span-4 space-y-4">
+            <div class="text-[11px] font-bold uppercase tracking-[0.18em] text-brass-dark">What you receive</div>
+            <h3 class="font-serif text-2xl sm:text-3xl text-forest leading-tight">Your Certified Reviewer certificate</h3>
+            <p class="text-sm text-muted leading-relaxed">Approved reviewers get a certificate with their name, issue date and a unique ID. View it, print it or save it as a PDF from your dashboard.</p>
+            <ul class="space-y-2 text-xs text-muted leading-relaxed">
+              <li>✓ Unlocks reservations and report submission</li>
+              <li>✓ Unique certificate ID on every certificate</li>
+              <li>✓ Issued about 10 minutes after payment is verified</li>
+            </ul>
+          </div>
+          <div class="lg:col-span-8">
+            <div id="homeCertSample" class="rounded-2xl shadow-floating border border-sand overflow-hidden bg-ivory"></div>
+            <p class="text-[11px] text-muted mt-2.5">Sample. Your name, date and ID are added when your application is approved.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HELP -->
+    <section id="faq" class="py-16 sm:py-24 bg-parchment/60 border-t border-sand/80">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-10">
+          <div class="text-[11px] font-bold uppercase tracking-[0.18em] text-brass-dark mb-2">Help</div>
+          <h2 class="font-serif text-3xl sm:text-4xl font-medium text-forest">Questions &amp; support</h2>
+          <p class="text-sm text-muted mt-2">Tap a question to see the answer.</p>
+        </div>
+        <div id="helpMount"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-forest text-ivory pt-16 pb-10 border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/10">
+        <div class="md:col-span-5 space-y-4">
+          <a href="#home" class="font-serif text-2xl font-semibold tracking-tight text-white">Stay<span class="text-brass-light">Review</span></a>
+          <p class="text-xs text-parchment/70 leading-relaxed max-w-sm">An editorial hospitality evaluation and hotel interior assessment platform, built for discerning observers and independent reviewers worldwide.</p>
+        </div>
+
+        <div class="md:col-span-3 space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-brass-light">Platform</h4>
+          <ul class="space-y-2 text-xs text-parchment/75">
+            <li><a href="#opportunities" class="hover:text-white transition-colors">Available Opportunities</a></li>
+            <li><a href="#how-it-works" class="hover:text-white transition-colors">How It Works</a></li>
+            <li><a href="#standards" class="hover:text-white transition-colors">Reviewer Standards</a></li>
+            <li><a href="certification.html" class="hover:text-white transition-colors">Reviewer Certification</a></li>
+            <li><a href="#faq" class="hover:text-white transition-colors">Help</a></li>
+          </ul>
+        </div>
+
+        <div class="md:col-span-4 space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-brass-light">Account &amp; Legal</h4>
+          <ul class="space-y-2 text-xs text-parchment/75">
+            <li><button type="button" data-open-auth="register" class="hover:text-white transition-colors">Register</button></li>
+            <li><button type="button" data-open-auth="login" class="hover:text-white transition-colors">Log In</button></li>
+            <li><button type="button" data-open-legal="terms" class="hover:text-white transition-colors">Terms of Use</button></li>
+            <li><button type="button" data-open-legal="privacy" class="hover:text-white transition-colors">Privacy Policy</button></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-parchment/60">
+        <span>© <span id="currentYear"></span> StayReview Hospitality Assessments. All rights reserved.</span>
+        <span>Independent Editorial Platform</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="bg-[#141915] text-parchment/90 text-[11px] tracking-[0.16em] uppercase py-3.5 px-4 text-center border-t border-white/10">
+    <span class="text-brass-light font-semibold">2026 Q4 Cohort Open</span>
+    <span class="mx-2 opacity-40">•</span>
+    <span>Curated Hospitality &amp; Luxury Interior Assessments Accepting Reviewers</span>
+  </div>
+
+  <!-- ===================== OPPORTUNITY MODAL ===================== -->
+  <div id="opportunityModal" class="modal-backdrop fixed inset-0 z-50 bg-forest/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 lg:p-6" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-panel bg-alabaster w-full max-w-4xl max-h-[92vh] sm:max-h-[88vh] rounded-t-3xl sm:rounded-2xl overflow-hidden shadow-floating border border-sand flex flex-col lg:flex-row relative">
+
+      <button type="button" id="closeModalBtn" class="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-forest/80 hover:bg-forest text-white flex items-center justify-center backdrop-blur-md transition-colors" aria-label="Close">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+      </button>
+
+      <div class="lg:w-[42%] bg-forest text-white relative shrink-0 flex flex-col justify-between min-h-[210px] sm:min-h-[250px] lg:min-h-full img-fallback">
+        <img id="modalImage" src="" alt="Luxury hotel interior" class="absolute inset-0 w-full h-full object-cover opacity-85" onerror="this.style.display='none'" />
+        <div class="absolute inset-0 bg-gradient-to-t from-forest via-forest/45 to-forest/25"></div>
+
+        <div class="relative z-10 p-5 sm:p-6">
+          <span id="modalCodeBadge" class="inline-block px-3 py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-[10px] font-bold uppercase tracking-widest text-brass-light">#SR-101</span>
+        </div>
+
+        <div class="relative z-10 p-5 sm:p-6 space-y-3">
+          <div class="flex flex-wrap gap-2">
+            <span id="modalModeBadge" class="px-2.5 py-1 rounded bg-white/15 backdrop-blur-sm text-[11px] font-medium"></span>
+            <span id="modalSlotsBadge" class="px-2.5 py-1 rounded bg-white/15 backdrop-blur-sm text-[11px] font-medium"></span>
+          </div>
+          <div class="pt-2 border-t border-white/15 flex items-baseline justify-between">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-parchment/70">Assignment Reward</div>
+              <div id="modalReward" class="font-serif text-3xl font-semibold text-white"></div>
+            </div>
+            <div class="text-right">
+              <div class="text-[10px] uppercase tracking-wider text-parchment/70">Status</div>
+              <div id="modalStatusText" class="text-sm font-semibold text-brass-light">Open</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:w-[58%] flex flex-col max-h-[68vh] lg:max-h-[88vh] bg-alabaster">
+        <div class="p-6 sm:p-8 overflow-y-auto flex-1 space-y-6">
+
+          <div class="flex items-center gap-2 border-b border-sand pb-3 pr-10">
+            <button type="button" id="tabBriefBtn" class="text-xs font-bold uppercase tracking-wider pb-2 -mb-[13px]">01. Assessment Brief</button>
+            <span class="text-sand">/</span>
+            <button type="button" id="tabBookBtn" class="text-xs font-bold uppercase tracking-wider pb-2 -mb-[13px]">02. Reserve</button>
+          </div>
+
+          <!-- BRIEF -->
+          <div id="modalBriefView" class="space-y-5">
+            <div>
+              <div id="modalCategory" class="text-[11px] font-bold uppercase tracking-[0.16em] text-brass-dark mb-1"></div>
+              <h2 id="modalTitle" class="font-serif text-2xl sm:text-3xl font-medium text-forest leading-snug"></h2>
+            </div>
+            <p id="modalDescription" class="text-sm text-muted leading-relaxed"></p>
+            <div class="bg-ivory border border-sand rounded-xl p-4 space-y-2">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-forest">Expected Deliverable</div>
+              <p id="modalDeliverable" class="text-xs text-muted leading-relaxed"></p>
+            </div>
+            <div>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-forest mb-2.5">Evaluation Criteria &amp; Rubric</h4>
+              <ul id="modalRequirements" class="space-y-2"></ul>
+            </div>
+          </div>
+
+          <!-- RESERVE FORM -->
+          <div id="modalBookingView" class="hidden space-y-5">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-[0.16em] text-brass-dark mb-1">Reserve a Date</div>
+              <h3 class="font-serif text-2xl font-medium text-forest">Reserve Your Slot</h3>
+              <p id="reservingAs" class="text-xs text-muted mt-1.5 leading-relaxed bg-parchment/90 border border-sand rounded-xl p-3"></p>
+            </div>
+
+            <form id="assignmentBookingForm" class="space-y-4" novalidate>
+              <div>
+                <label for="preferredDate" class="field-label">Preferred Assessment Date *</label>
+                <input type="date" id="preferredDate" class="field" />
+                <div id="preferredDateErr" class="field-error"></div>
+              </div>
+              <div>
+                <label for="applicantNote" class="field-label">Note on Relevant Experience (Optional)</label>
+                <textarea id="applicantNote" rows="3" maxlength="500" placeholder="Hospitality, design, travel, or quality-review background..." class="field"></textarea>
+              </div>
+              <div class="bg-ivory border border-sand rounded-xl p-3.5 flex items-center justify-between text-xs">
+                <span class="text-muted">Reward on approval:</span>
+                <span id="formRewardSummary" class="font-bold text-forest text-sm"></span>
+              </div>
+              <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+                <button type="button" id="backToBriefBtn" class="px-4 py-3 rounded-xl border border-sand bg-ivory text-forest text-xs font-semibold hover:bg-parchment transition-colors">← Back to Brief</button>
+                <button type="submit" id="reserveSubmitBtn" class="btn-primary flex-1 py-3.5 px-6 rounded-xl text-xs font-semibold uppercase tracking-wider shadow-sm">Confirm Instantly</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- RESERVATION DETAIL -->
+          <div id="modalReservationView" class="hidden space-y-4"></div>
+
+          <!-- REPORT FORM -->
+          <div id="modalReportView" class="hidden space-y-5">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-[0.16em] text-brass-dark mb-1">Submit Report</div>
+              <h3 class="font-serif text-2xl font-medium text-forest">Your Assessment Report</h3>
+              <p class="text-xs text-muted mt-1.5 leading-relaxed">Address each point in the rubric on the Brief tab. Reports must be your own firsthand work.</p>
+            </div>
+            <form id="reportForm" class="space-y-4" novalidate>
+              <div>
+                <label for="reportText" class="field-label">Report *</label>
+                <textarea id="reportText" rows="9" maxlength="8000" placeholder="Describe what you observed against each rubric point, with specifics (areas, times, materials, timings)..." class="field"></textarea>
+                <div class="flex justify-between mt-1">
+                  <div id="reportErr" class="field-error"></div>
+                  <div id="reportCounter" class="text-[11px] text-muted">0 of 150 characters minimum</div>
+                </div>
+              </div>
+              <label class="flex items-start gap-2.5 text-xs text-muted leading-relaxed cursor-pointer">
+                <input type="checkbox" id="reportOriginal" class="mt-0.5" />
+                <span>I confirm this report is my own firsthand work.</span>
+              </label>
+              <div id="reportOriginalErr" class="field-error"></div>
+              <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+                <button type="button" id="backToReservationBtn" class="px-4 py-3 rounded-xl border border-sand bg-ivory text-forest text-xs font-semibold hover:bg-parchment transition-colors">← Back</button>
+                <button type="submit" id="reportSubmitBtn" class="btn-primary flex-1 py-3.5 px-6 rounded-xl text-xs font-semibold uppercase tracking-wider shadow-sm">Submit Report for Review</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div id="modalBriefFooter" class="p-4 sm:px-8 sm:py-5 bg-ivory border-t border-sand flex items-center justify-between gap-3">
+          <button type="button" id="modalBookmarkBtn" class="inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl border border-sand bg-alabaster hover:bg-parchment text-forest text-xs font-semibold transition-colors">
+            <svg class="w-4 h-4 text-brass-dark" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" /></svg>
+            <span id="modalBookmarkLabel">Save Brief</span>
+          </button>
+          <button type="button" id="proceedToBookBtn" class="btn-primary flex-1 py-3.5 px-6 rounded-xl text-xs sm:text-sm font-semibold tracking-wide shadow-sm flex items-center justify-center gap-2">
+            <span id="proceedToBookLabel">Reserve a Date</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== ACCOUNT / SHORTLIST DRAWER ===================== -->
+  <div id="drawerBackdrop" class="modal-backdrop fixed inset-0 z-50 bg-forest/70 backdrop-blur-sm flex justify-end" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer-panel bg-alabaster w-full max-w-lg h-full shadow-floating border-l border-sand flex flex-col">
+      <div class="p-6 border-b border-sand bg-ivory flex items-center justify-between">
+        <div class="min-w-0">
+          <div id="drawerEyebrow" class="text-[10px] font-bold uppercase tracking-widest text-brass-dark">Reviewer Dashboard</div>
+          <h3 id="drawerTitle" class="font-serif text-2xl text-forest truncate">My Account</h3>
+        </div>
+        <button type="button" id="closeDrawerBtn" class="w-9 h-9 rounded-full border border-sand flex items-center justify-center text-forest hover:bg-parchment shrink-0" aria-label="Close">✕</button>
+      </div>
+      <div id="drawerTabs" class="flex gap-1 px-4 pt-3 bg-ivory border-b border-sand overflow-x-auto no-scrollbar"></div>
+      <div id="drawerBody" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+      <div id="drawerFooter" class="p-5 bg-ivory border-t border-sand"></div>
+    </div>
+  </div>
+
+  <!-- ===================== AUTH MODAL ===================== -->
+  <div id="authModal" class="modal-backdrop fixed inset-0 z-[60] bg-forest/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="modal-panel bg-alabaster w-full max-w-md max-h-[94vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl shadow-floating border border-sand relative">
+      <button type="button" id="closeAuthBtn" class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full border border-sand bg-ivory text-forest hover:bg-parchment flex items-center justify-center" aria-label="Close">✕</button>
+
+      <div class="p-6 sm:p-8 space-y-5">
+        <div class="pr-10">
+          <div class="text-[11px] font-bold uppercase tracking-[0.16em] text-brass-dark mb-1">StayReview Account</div>
+          <h2 id="authTitle" class="font-serif text-2xl sm:text-3xl font-medium text-forest">Reviewer registration</h2>
+          <p id="authSubtitle" class="text-xs text-muted mt-1.5 leading-relaxed">Register to apply for Reviewer Certification, then reserve briefs and track your earnings.</p>
+        </div>
+
+        <div id="authReason" class="hidden text-xs text-forest bg-parchment border border-sand rounded-xl p-3 leading-relaxed"></div>
+
+        <div class="grid grid-cols-2 p-1 bg-parchment rounded-xl text-xs font-semibold">
+          <button type="button" id="authTabRegister" class="py-2.5 rounded-lg transition-colors">Register</button>
+          <button type="button" id="authTabLogin" class="py-2.5 rounded-lg transition-colors">Log In</button>
+        </div>
+
+        <!-- Register -->
+        <form id="registerForm" class="space-y-3.5" novalidate autocomplete="on">
+          <div>
+            <label for="regName" class="field-label">Full Name *</label>
+            <input type="text" id="regName" class="field" autocomplete="name" placeholder="Your full name" />
+            <div class="field-error" data-err="regName"></div>
+          </div>
+          <div>
+            <label for="regEmail" class="field-label">Email Address *</label>
+            <input type="email" id="regEmail" class="field" autocomplete="email" placeholder="you@example.com" />
+            <div class="field-error" data-err="regEmail"></div>
+          </div>
+          <div>
+            <label for="regPassword" class="field-label">Password *</label>
+            <div class="relative">
+              <input type="password" id="regPassword" class="field pr-16" autocomplete="new-password" placeholder="8+ characters, with a letter and a number" />
+              <button type="button" class="toggle-pw absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-brass-dark px-2 py-1" data-target="regPassword">Show</button>
+            </div>
+            <div class="flex items-center gap-2 mt-1.5">
+              <div class="flex-1 h-1.5 rounded-full bg-sand overflow-hidden"><div id="pwMeterBar" class="h-full w-0 transition-all duration-300"></div></div>
+              <span id="pwMeterLabel" class="text-[11px] text-muted w-14 text-right"></span>
+            </div>
+            <div class="field-error" data-err="regPassword"></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="regStrength" class="field-label">Primary Strength</label>
+              <select id="regStrength" class="field">
+                <option>Interior Design &amp; Aesthetics</option>
+                <option>Guest Service &amp; Hospitality</option>
+                <option>Culinary &amp; Dining Experience</option>
+                <option>Digital Booking &amp; UX Audit</option>
+              </select>
+            </div>
+            <div>
+              <label for="regLocation" class="field-label">City / Country</label>
+              <input type="text" id="regLocation" class="field" autocomplete="address-level2" placeholder="e.g. Nairobi, Kenya" />
+            </div>
+          </div>
+          <label class="flex items-start gap-2.5 text-xs text-muted leading-relaxed cursor-pointer">
+            <input type="checkbox" id="regTerms" class="mt-0.5" />
+            <span>I agree to the <button type="button" data-open-legal="terms" class="text-brass-dark font-semibold underline">Terms of Use</button> and <button type="button" data-open-legal="privacy" class="text-brass-dark font-semibold underline">Privacy Policy</button>.</span>
+          </label>
+          <div class="field-error" data-err="regTerms"></div>
+          <div id="registerFormError" class="hidden text-xs text-[#b4483c] bg-[#b4483c]/10 border border-[#b4483c]/30 rounded-xl p-3"></div>
+          <button type="submit" id="registerSubmitBtn" class="btn-primary w-full py-3.5 rounded-xl text-xs font-semibold uppercase tracking-wider shadow-sm">Register</button>
+        </form>
+
+        <!-- Login -->
+        <form id="loginForm" class="hidden space-y-3.5" novalidate autocomplete="on">
+          <div>
+            <label for="loginEmail" class="field-label">Email Address</label>
+            <input type="email" id="loginEmail" class="field" autocomplete="email" placeholder="you@example.com" />
+            <div class="field-error" data-err="loginEmail"></div>
+          </div>
+          <div>
+            <label for="loginPassword" class="field-label">Password</label>
+            <div class="relative">
+              <input type="password" id="loginPassword" class="field pr-16" autocomplete="current-password" placeholder="Your password" />
+              <button type="button" class="toggle-pw absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-brass-dark px-2 py-1" data-target="loginPassword">Show</button>
+            </div>
+            <div class="field-error" data-err="loginPassword"></div>
+          </div>
+          <div class="flex justify-end">
+            <button type="button" id="forgotPasswordBtn" class="text-[11px] font-semibold text-brass-dark hover:underline">Forgot password?</button>
+          </div>
+          <div id="loginFormError" class="hidden text-xs text-[#b4483c] bg-[#b4483c]/10 border border-[#b4483c]/30 rounded-xl p-3"></div>
+          <button type="submit" id="loginSubmitBtn" class="btn-primary w-full py-3.5 rounded-xl text-xs font-semibold uppercase tracking-wider shadow-sm">Log In</button>
+        </form>
+
+        <!-- Forgot password -->
+        <form id="forgotForm" class="hidden space-y-3.5" novalidate>
+          <p class="text-xs text-muted leading-relaxed">Enter the email you registered with and we’ll send you a link to reset your password.</p>
+          <div>
+            <label for="forgotEmail" class="field-label">Email Address</label>
+            <input type="email" id="forgotEmail" class="field" autocomplete="email" placeholder="you@example.com" />
+            <div class="field-error" data-err="forgotEmail"></div>
+          </div>
+          <div id="forgotFormMsg" class="hidden text-xs rounded-xl p-3"></div>
+          <div class="flex gap-2.5">
+            <button type="button" id="forgotBackBtn" class="px-4 py-3 rounded-xl border border-sand bg-ivory text-forest text-xs font-semibold hover:bg-parchment">← Back</button>
+            <button type="submit" class="btn-primary flex-1 py-3 rounded-xl text-xs font-semibold uppercase tracking-wider">Send Reset Link</button>
+          </div>
+        </form>
+
+        <p id="authSwitchHint" class="text-center text-xs text-muted"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== LEGAL MODAL ===================== -->
+  <!-- TODO before launch: replace the placeholder text in LEGAL_DOCS (script below) with lawyer-reviewed Terms & Privacy text. -->
+  <div id="legalModal" class="modal-backdrop fixed inset-0 z-[70] bg-forest/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="legalTitle">
+    <div class="modal-panel bg-alabaster w-full max-w-2xl max-h-[88vh] rounded-t-3xl sm:rounded-2xl shadow-floating border border-sand flex flex-col relative">
+      <div class="p-6 border-b border-sand flex items-center justify-between bg-ivory rounded-t-3xl sm:rounded-t-2xl">
+        <h3 id="legalTitle" class="font-serif text-2xl text-forest">Terms of Use</h3>
+        <button type="button" id="closeLegalBtn" class="w-9 h-9 rounded-full border border-sand flex items-center justify-center text-forest hover:bg-parchment" aria-label="Close">✕</button>
+      </div>
+      <div id="legalBody" class="p-6 sm:p-8 overflow-y-auto text-sm text-muted leading-relaxed space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ===================== NUDGE + TOAST ===================== -->
+  <aside id="conciergeNudgeCard" aria-live="polite" class="concierge-nudge fixed bottom-4 right-4 left-4 sm:left-auto sm:bottom-6 sm:right-6 z-40 sm:max-w-sm bg-forest text-white rounded-2xl p-5 shadow-floating border border-brass/40">
+    <button type="button" id="dismissConciergeBtn" class="absolute top-3 right-3 w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-parchment flex items-center justify-center text-xs transition-colors" aria-label="Dismiss">✕</button>
+    <div class="text-[10px] font-bold uppercase tracking-[0.16em] text-brass-light mb-1.5">Your Shortlist</div>
+    <p id="conciergeNudgeText" class="text-xs sm:text-[13px] text-parchment/95 leading-relaxed pr-4 mb-4"></p>
+    <button type="button" id="nudgeCtaBtn" class="w-full py-2.5 px-4 rounded-xl bg-brass hover:bg-brass-dark text-white text-xs font-bold uppercase tracking-wider text-center transition-colors">Register as a Reviewer →</button>
+  </aside>
+
+  <div id="toastNotification" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[80] pointer-events-none opacity-0 transition-all duration-300 translate-y-3 max-w-[92vw]">
+    <div class="bg-forest text-white px-5 py-3 rounded-full shadow-floating border border-white/15 text-xs font-medium flex items-center gap-2.5">
+      <span class="w-2 h-2 rounded-full bg-brass-light shrink-0"></span>
+      <span id="toastMessage"></span>
+    </div>
+  </div>
+
+  <script src="js/briefs.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/supabase-config.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/backend.js"></script>
+  <script src="js/certificate.js"></script>
+  <script src="js/help.js"></script>
+  <script>
+  /* =====================================================================
+     DATA — briefs. (Move to the database when the backend is added.)
+  ====================================================================== */
+  const ALL_BRIEFS = window.SR_BRIEFS;       // briefs.js: the full queue
+  let OPPORTUNITIES = [];                     // the briefs on the page right now (see SR.Opportunities.active)
+
+  const LEGAL_DOCS = {
+    terms: { title: "Terms of Use", sections: [
+      ["Using StayReview", "StayReview lets registered reviewers browse assessment briefs, reserve a date, and submit reports. You must provide accurate information when you register and keep your login details private."],
+      ["Reports and rewards", "Reports should be your own firsthand work and cover each point of the brief. A reward is credited once a report has been reviewed and approved by our team."],
+      ["Reviewer Certification", "Reserving briefs and submitting reports requires Reviewer Certification. Certification is granted after our team reviews your application, knowledge test result and sample review. A one-time review fee is paid at the final step, and payment questions are handled through Support. Certification is issued on the basis of the information you provide, which should be accurate and your own."],
+      ["Reservations", "A reservation records your intended assessment date. Reservations may be cancelled by you from your dashboard, or by StayReview if a brief is withdrawn."],
+      ["Account", "You may close your account at any time from your dashboard. Accounts are expected to follow these terms."]
+    ]},
+    privacy: { title: "Privacy Policy", sections: [
+      ["What we collect", "Your name, email address, password (stored in protected form), optional location and strength, your certification application, test result, sample review and review fee payment reference, your shortlist, reservations and submitted reports."],
+      ["How we use it", "To run your account, show your dashboard, review your reports and credit approved rewards. We do not sell your personal information."],
+      ["Your choices", "You can edit your profile or delete your account at any time from your dashboard."],
+      ["Contact", "Questions about your data can be sent to the contact address published on this site."]
+    ]}
+  };
+
+  /* Shared data layer lives in core.js (accounts, certification, payments). */
+  const { LS, Api, randomHex, emptyData, CERT_CONFIG, priceText, Opportunities } = window.SR;
+  const recomputeActive = () => { OPPORTUNITIES = Opportunities.active(state.slots || {}); };
+
+  /* =====================================================================
+     STATE + HELPERS
+  ====================================================================== */
+  const state = {
+    activeCategory: "all", searchQuery: "", sortBy: "featured",
+    user: null, data: emptyData(), guestSaved: new Set(LS.get("sr_guest_saved", [])),
+    activeJobId: null, authMode: "register",
+    pendingAction: null, nudgeDismissed: false, slots: {}
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const money = (n) => "$" + Number(n).toFixed(2);
+  const jobById = (id) => ALL_BRIEFS.find(j => j.id === id);   // includes closed briefs, so a reservation always opens
+  const slotsLeft = (job) => Math.max(0, job.slots - (state.slots[job.id] || 0));
+  const slotsText = (job) => slotsLeft(job) > 0 ? `${slotsLeft(job)} of ${job.slots} slots open` : "All slots taken";
+  const fmtDate = (iso) => { try { return new Date(iso.length === 10 ? iso + "T00:00:00" : iso).toLocaleDateString(undefined, { weekday: "short", year: "numeric", month: "short", day: "numeric" }); } catch (e) { return iso; } };
+  const isRemote = (job) => /remote/i.test(job.mode) && !/on-site/i.test(job.mode);
+  const isLoggedIn = () => !!state.user;
+  const savedIds = () => isLoggedIn() ? state.data.saved : Array.from(state.guestSaved);
+  const isSaved = (id) => savedIds().includes(id);
+  const reservationFor = (id) => isLoggedIn() ? state.data.reservations[id] || null : null;
+  const tomorrowISO = () => { const d = new Date(); d.setDate(d.getDate() + 1); const m = String(d.getMonth() + 1).padStart(2, "0"); const day = String(d.getDate()).padStart(2, "0"); return d.getFullYear() + "-" + m + "-" + day; };
+
+  const STATUS_META = {
+    reserved: { label: "Reserved", cls: "bg-brass/15 text-brass-dark" },
+    submitted: { label: "Submitted · In Review", cls: "bg-sage/20 text-forest" },
+    approved: { label: "Approved", cls: "bg-forest text-white" },
+    rejected: { label: "Needs changes", cls: "bg-[#b4483c]/15 text-[#b4483c]" }
+  };
+  const statusPill = (status) => { const m = STATUS_META[status] || STATUS_META.reserved; return `<span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${m.cls}">${m.label}</span>`; };
+
+  let toastTimer = null;
+  function showToast(message) {
+    $("toastMessage").textContent = message;
+    const t = $("toastNotification");
+    t.classList.remove("opacity-0", "translate-y-3"); t.classList.add("opacity-100", "translate-y-0");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.classList.add("opacity-0", "translate-y-3"); t.classList.remove("opacity-100", "translate-y-0"); }, 3000);
+  }
+
+  function syncBodyLock() { document.body.style.overflow = document.querySelector(".modal-backdrop.is-open") ? "hidden" : ""; }
+  function openOverlay(el) { el.classList.add("is-open"); syncBodyLock(); }
+  function closeOverlay(el) { el.classList.remove("is-open"); syncBodyLock(); }
+
+  /* =====================================================================
+     HEADER / AUTH-AWARE UI
+  ====================================================================== */
+  function renderAuthUI() {
+    const header = $("headerAuthArea"), mobile = $("mobileAuthArea"), hero = $("heroCtas"), how = $("howCta"), banner = $("catalogueBanner");
+    const firstName = state.user ? state.user.name.split(" ")[0] : "";
+    const initial = state.user ? state.user.name.trim().charAt(0).toUpperCase() : "";
+
+    if (isLoggedIn()) {
+      header.innerHTML = `
+        <button type="button" data-open-account class="inline-flex items-center gap-2 pl-1.5 pr-3.5 py-1.5 rounded-lg bg-forest hover:bg-brass-dark text-white text-xs font-semibold transition-colors shadow-sm" aria-label="Open my account">
+          <span class="w-7 h-7 rounded-full bg-brass-light text-forest flex items-center justify-center font-serif text-sm font-semibold">${esc(initial)}</span>
+          <span class="hidden sm:inline max-w-[110px] truncate">${esc(firstName)}</span>
+        </button>`;
+      mobile.className = "pt-2";
+      mobile.innerHTML = `<button type="button" data-open-account class="w-full py-3.5 rounded-lg bg-forest text-white text-xs font-semibold uppercase tracking-wider">My Dashboard</button>`;
+      hero.innerHTML = `
+        <a href="#opportunities" class="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-xl bg-forest hover:bg-brass-dark text-white text-sm font-semibold transition-all shadow-editorial"><span>Browse Opportunities</span></a>
+        <button type="button" ${isCertified() ? "data-open-account" : "data-open-cert"} class="inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl border border-sand bg-ivory/80 hover:bg-ivory text-forest text-sm font-semibold transition-all">${isCertified() ? "My Dashboard" : "Get Certified"}</button>`;
+      how.innerHTML = `<a href="#opportunities" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-brass hover:bg-brass-dark text-white text-xs font-semibold uppercase tracking-wider transition-colors"><span>Browse Opportunities</span><span>↑</span></a>`;
+      banner.innerHTML = `
+        <div class="space-y-1.5 text-center md:text-left">
+          <div class="text-[10px] font-bold uppercase tracking-[0.18em] text-brass-dark">Welcome back, ${esc(firstName)}</div>
+          <h3 class="font-serif text-2xl text-forest">${isCertified() ? "Track your reservations and reports" : "Complete your Reviewer Certification"}</h3>
+          <p class="text-xs sm:text-sm text-muted max-w-xl">${isCertified() ? "Everything you have reserved, submitted and earned lives in your dashboard." : "Certification unlocks reservations and report submission. Check your progress or continue where you left off."}</p>
+        </div>
+        <button type="button" ${isCertified() ? "data-open-account" : "data-open-cert"} class="btn-primary shrink-0 px-7 py-4 rounded-xl text-xs font-semibold uppercase tracking-wider shadow-sm">${isCertified() ? "Open My Dashboard →" : "Open Certification →"}</button>`;
+    } else {
+      header.innerHTML = `
+        <button type="button" data-open-auth="login" class="hidden sm:inline-flex items-center px-4 py-2.5 rounded-lg border border-sand bg-ivory/80 hover:bg-ivory text-forest text-xs font-semibold transition-all">Log In</button>
+        <button type="button" data-open-auth="register" class="btn-primary inline-flex items-center px-4 sm:px-5 py-2.5 rounded-lg text-xs font-semibold tracking-wide shadow-sm">Register</button>`;
+      mobile.className = "pt-2 grid grid-cols-2 gap-2";
+      mobile.innerHTML = `
+        <button type="button" data-open-auth="login" class="py-3.5 rounded-lg border border-sand bg-ivory text-forest text-xs font-semibold uppercase tracking-wider">Log In</button>
+        <button type="button" data-open-auth="register" class="btn-primary py-3.5 rounded-lg text-xs font-semibold uppercase tracking-wider">Register</button>`;
+      hero.innerHTML = `
+        <button type="button" data-open-auth="register" class="btn-primary inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-xl text-sm font-semibold transition-all shadow-editorial"><span>Register as a Reviewer</span><span>→</span></button>
+        <a href="#opportunities" class="inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl border border-sand bg-ivory/80 hover:bg-ivory text-forest text-sm font-semibold transition-all">Browse Opportunities</a>`;
+      how.innerHTML = `<button type="button" data-open-auth="register" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-brass hover:bg-brass-dark text-white text-xs font-semibold uppercase tracking-wider transition-colors"><span>Register as a Reviewer</span><span>→</span></button>`;
+      banner.innerHTML = `
+        <div class="space-y-1.5 text-center md:text-left">
+          <div class="text-[10px] font-bold uppercase tracking-[0.18em] text-brass-dark">Ready to start?</div>
+          <h3 class="font-serif text-2xl text-forest">Register as a reviewer to reserve briefs</h3>
+          <p class="text-xs sm:text-sm text-muted max-w-xl">Browsing is open to everyone. A reviewer account lets you reserve a date, submit reports, and keep your shortlist.</p>
+        </div>
+        <button type="button" data-open-auth="register" class="btn-primary shrink-0 px-7 py-4 rounded-xl text-xs font-semibold uppercase tracking-wider shadow-sm">Register as a Reviewer →</button>`;
+    }
+    $("savedCountBadge").textContent = savedIds().length;
+  }
+
+  /* =====================================================================
+     CATALOGUE
+  ====================================================================== */
+  function renderStats() {
+    recomputeActive();
+    if (!OPPORTUNITIES.length) { $("statBriefs").textContent = "0"; $("statSlots").textContent = "0"; $("statRewards").textContent = "$1–$6"; return; }
+    const rewards = OPPORTUNITIES.map(j => j.reward);
+    $("statBriefs").textContent = OPPORTUNITIES.length;
+    $("statSlots").textContent = OPPORTUNITIES.reduce((t, j) => t + slotsLeft(j), 0);
+    $("statRewards").textContent = "$" + Math.min(...rewards).toFixed(2).replace(/\.00$/, "") + "–$" + Math.max(...rewards).toFixed(2).replace(/\.00$/, "");
+  }
+
+  function lockLabel(job) {
+    if (!state.cap || job.reward <= state.cap.maxReward) return "";
+    const lv = Opportunities.rules().levels.find(l => l.maxReward >= job.reward);
+    return lv ? "Unlocks at Level " + lv.level : "";
+  }
+
+  function renderOpportunities() {
+    recomputeActive();
+    const query = state.searchQuery.toLowerCase().trim();
+    let filtered = OPPORTUNITIES.filter(job => {
+      const matchesCat = state.activeCategory === "all" || job.category === state.activeCategory;
+      const matchesSearch = !query || [job.title, job.summary, job.categoryLabel, job.mode, job.deliverable].some(f => f.toLowerCase().includes(query));
+      return matchesCat && matchesSearch;
+    });
+    if (state.sortBy === "reward-desc") filtered = [...filtered].sort((a, b) => b.reward - a.reward);
+    else if (state.sortBy === "slots-desc") filtered = [...filtered].sort((a, b) => slotsLeft(b) - slotsLeft(a));
+
+    const isFiltered = state.activeCategory !== "all" || query !== "" || state.sortBy !== "featured";
+    $("resultsCounter").textContent = isFiltered ? `Showing ${filtered.length} matching ${filtered.length === 1 ? "brief" : "briefs"}` : `Showing ${OPPORTUNITIES.length} active hospitality briefs`;
+    $("resetFiltersBtn").classList.toggle("hidden", !isFiltered);
+
+    if (OPPORTUNITIES.length === 0) { $("emptyState").classList.add("hidden"); $("opportunityGrid").innerHTML = `<div class="sm:col-span-2 lg:col-span-3 bg-ivory border border-sand rounded-2xl p-10 text-center"><div class="font-serif text-2xl text-forest mb-2">New opportunities are on their way</div><p class="text-sm text-muted max-w-md mx-auto leading-relaxed">Every current brief has been taken. Fresh briefs are added regularly, so check back soon.</p></div>`; return; }
+    if (filtered.length === 0) { $("opportunityGrid").innerHTML = ""; $("emptyState").classList.remove("hidden"); return; }
+    $("emptyState").classList.add("hidden");
+
+    $("opportunityGrid").innerHTML = filtered.map(job => {
+      const saved = isSaved(job.id);
+      const res = reservationFor(job.id);
+      const statusText = res ? `${STATUS_META[res.status].label} · ${res.ref}` : (lockLabel(job) || (slotsLeft(job) > 0 ? "Open" : "Full"));
+      return `
+      <article class="group bg-ivory border border-sand rounded-2xl overflow-hidden shadow-editorial hover:shadow-editorial-hover hover:-translate-y-1 transition-all duration-300 flex flex-col">
+        <div class="relative aspect-[16/10] overflow-hidden img-fallback" style="background:${job.splash}">
+          <img src="${job.image}" alt="${esc(job.title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" onerror="this.style.display='none'" />
+          <div class="absolute inset-0 bg-gradient-to-t from-forest/70 via-transparent to-forest/20"></div>
+          <div class="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
+            <span class="px-3 py-1 rounded-full bg-forest/80 backdrop-blur-md text-white text-[10px] font-bold uppercase tracking-widest border border-white/15">${job.categoryLabel}</span>
+            <button type="button" data-bookmark-id="${job.id}" aria-label="${saved ? "Remove from shortlist" : "Save to shortlist"}" class="w-9 h-9 rounded-full ${saved ? "bg-brass text-white" : "bg-ivory/90 text-forest hover:bg-ivory"} backdrop-blur-md flex items-center justify-center shadow-sm transition-colors">
+              <svg class="w-4 h-4" fill="${saved ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" /></svg>
+            </button>
+          </div>
+          <div class="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between text-white text-[11px]">
+            <span class="font-medium text-parchment/95">${job.mode}</span>
+            <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-black/40 border border-white/15">${job.code}</span>
+          </div>
+        </div>
+        <div class="p-5 sm:p-6 flex-1 flex flex-col">
+          <div class="flex items-start justify-between gap-3 mb-2.5">
+            <h3 class="font-serif text-xl font-medium text-forest leading-snug group-hover:text-brass-dark transition-colors">${job.title}</h3>
+            <div class="text-right shrink-0">
+              <div class="font-serif text-xl font-semibold text-forest">${money(job.reward)}</div>
+              <div class="text-[10px] uppercase tracking-wider text-muted">USD</div>
+            </div>
+          </div>
+          <p class="text-xs text-muted leading-relaxed mb-5 line-clamp-3">${job.summary}</p>
+          <div class="mt-auto pt-3.5 border-t border-sand/90 mb-4 space-y-2">
+            <div class="flex items-center justify-between gap-2 text-[11px] text-muted">
+              <span class="font-medium text-forest">${slotsText(job)}</span>
+              <span class="${res ? "text-forest" : "text-brass-dark"} font-semibold">${statusText}</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-sand overflow-hidden" role="presentation"><div class="h-full bg-brass" style="width:${Math.min(100, Math.round(((job.slots - slotsLeft(job)) / job.slots) * 100))}%"></div></div>
+          </div>
+          <button type="button" data-view-id="${job.id}" class="w-full py-3 px-4 rounded-xl ${res ? "bg-parchment text-forest border border-brass/50" : "bg-forest group-hover:bg-brass-dark text-white"} text-xs font-semibold tracking-wide transition-colors flex items-center justify-center gap-2">
+            <span>${res ? "Open My Reservation" : "View Opportunity"}</span><span>→</span>
+          </button>
+        </div>
+      </article>`;
+    }).join("");
+  }
+
+  /* =====================================================================
+     SHORTLIST
+  ====================================================================== */
+  async function toggleSaved(id) {
+    const job = jobById(id); if (!job) return;
+    const wasSaved = isSaved(id);
+    if (isLoggedIn()) {
+      state.data.saved = wasSaved ? state.data.saved.filter(x => x !== id) : [...state.data.saved, id];
+      await Api.setSaved(state.user.id, state.data.saved);
+    } else {
+      if (wasSaved) state.guestSaved.delete(id); else state.guestSaved.add(id);
+      LS.set("sr_guest_saved", Array.from(state.guestSaved));
+    }
+    showToast(wasSaved ? `Removed ${job.code} from shortlist` : `Saved ${job.code} to shortlist`);
+    refreshAll();
+    if (!wasSaved) scheduleNudge();
+  }
+
+  /* =====================================================================
+     OPPORTUNITY MODAL
+  ====================================================================== */
+  const modal = $("opportunityModal");
+
+  function setModalStep(step) {
+    $("modalBriefView").classList.toggle("hidden", step !== "brief");
+    $("modalBookingView").classList.toggle("hidden", step !== "book");
+    $("modalReservationView").classList.toggle("hidden", step !== "reservation");
+    $("modalReportView").classList.toggle("hidden", step !== "report");
+    $("modalBriefFooter").classList.toggle("hidden", step !== "brief");
+    const on = "text-forest border-b-2 border-brass", off = "text-muted hover:text-forest";
+    $("tabBriefBtn").className = "text-xs font-bold uppercase tracking-wider pb-2 -mb-[13px] " + (step === "brief" ? on : off);
+    $("tabBookBtn").className = "text-xs font-bold uppercase tracking-wider pb-2 -mb-[13px] " + (step === "brief" ? off : on);
+    modal.querySelector(".overflow-y-auto").scrollTop = 0;
+  }
+
+  function syncProceedBtn() {
+    if (state.activeJobId === null) return;
+    const job = jobById(state.activeJobId), res = reservationFor(job.id);
+    const full = !res && slotsLeft(job) <= 0;
+    $("proceedToBookLabel").textContent = full ? "All Slots Taken" : proceedLabel(res);
+    $("proceedToBookBtn").disabled = full;
+    $("modalSlotsBadge").textContent = slotsText(job);
+    if (!res) $("modalStatusText").textContent = full ? "Full" : "Open";
+  }
+
+  function syncModalBookmark() {
+    const saved = isSaved(state.activeJobId);
+    $("modalBookmarkLabel").textContent = saved ? "Saved" : "Save Brief";
+    $("modalBookmarkBtn").classList.toggle("border-brass", saved);
+  }
+
+  function openOpportunityModal(jobId, step) {
+    const job = jobById(jobId); if (!job) return;
+    state.activeJobId = jobId;
+    const res = reservationFor(jobId);
+
+    $("modalImage").style.display = ""; if ($("modalImage").parentElement) $("modalImage").parentElement.style.background = job.splash; $("modalImage").src = job.image; $("modalImage").alt = job.title;
+    $("modalCodeBadge").textContent = "#" + job.code;
+    $("modalModeBadge").textContent = job.mode;
+    $("modalReward").innerHTML = `${money(job.reward)} <span class="text-xs font-sans font-normal text-brass-light">USD</span>`;
+    $("modalStatusText").textContent = res ? STATUS_META[res.status].label : (slotsLeft(job) > 0 ? "Open" : "Full");
+    $("modalCategory").textContent = job.categoryLabel;
+    $("modalTitle").textContent = job.title;
+    $("modalDescription").textContent = job.summary;
+    $("modalDeliverable").textContent = job.deliverable;
+    $("formRewardSummary").textContent = money(job.reward) + " USD";
+    $("tabBookBtn").textContent = res ? "02. My Reservation" : "02. Reserve";
+    syncProceedBtn();
+    $("modalRequirements").innerHTML = job.requirements.map(r => `
+      <li class="flex items-start gap-2.5 text-xs text-muted leading-relaxed">
+        <span class="w-4 h-4 rounded-full bg-brass/15 text-brass-dark flex items-center justify-center shrink-0 mt-0.5 text-[10px] font-bold">✓</span><span>${r}</span>
+      </li>`).join("");
+
+    syncModalBookmark();
+    openOverlay(modal);
+    goToStep(step || (res ? "reservation" : "brief"));
+  }
+  function goToStep(step) {
+    const job = jobById(state.activeJobId); if (!job) return;
+    if (step === "brief") { setModalStep("brief"); return; }
+    if (!isLoggedIn()) {
+      requireAuth(() => goToStep(step), `Log in or register as a reviewer to reserve “${job.title}”.`);
+      return;
+    }
+    const res = reservationFor(job.id);
+    if (step === "book" && res) step = "reservation";
+    if (step === "reservation" && !res) step = "book";
+    if (step === "report" && (!res || res.status !== "reserved")) step = "reservation";
+    if (step === "book" && !res && !isCertified()) { renderGateView(job); setModalStep("reservation"); return; }
+    if (step === "book" && !res && slotsLeft(job) <= 0) { showToast("All slots for this brief are taken."); return; }
+
+    if (step === "book") prepareBookingForm(job);
+    if (step === "reservation") renderReservationView(job, res);
+    if (step === "report") prepareReportForm();
+    setModalStep(step);
+  }
+
+  function clearErr(id) { const el = $(id); if (el) el.textContent = ""; }
+
+  function prepareBookingForm(job) {
+    $("reservingAs").innerHTML = `<span class="inline-flex items-center gap-1.5 font-semibold text-forest"><span class="w-2 h-2 rounded-full bg-sage"></span>Instant confirmation</span> Your slot is held the moment you confirm. Reserving as <strong class="text-forest">${esc(state.user.name)}</strong>.<span id="capLine" class="block mt-1.5 text-[11px]"></span>`;
+    Api.capacity(state.user.id).then(c => { state.cap = c; const el = $("capLine"); if (el) el.textContent = `${c.level.name} level · ${c.open} of ${c.maxOpen} open reservations · ${Math.max(0, c.dailyLimit - c.usedToday)} applications left in the next 24 hours`; });
+    const d = $("preferredDate"); d.min = tomorrowISO(); if (!d.value || d.value < tomorrowISO()) d.value = tomorrowISO();
+    $("applicantNote").value = "";
+    clearErr("preferredDateErr"); d.classList.remove("has-error");
+  }
+
+  function renderReservationView(job, res) {
+    const canReport = res.status === "reserved";
+    $("modalReservationView").innerHTML = `
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-full bg-forest text-brass-light flex items-center justify-center shrink-0 shadow-sm">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">${statusPill(res.status)}<span class="text-[11px] text-muted font-mono">Ref #${esc(res.ref)}</span></div>
+          <h3 class="font-serif text-xl sm:text-2xl text-forest mt-1">${esc(job.title)}</h3>
+        </div>
+      </div>
+
+      <div class="bg-ivory border border-sand rounded-xl p-4 text-xs space-y-2">
+        <div class="flex justify-between gap-4"><span class="text-muted">Reviewer</span><span class="font-semibold text-forest text-right">${esc(state.user.name)}</span></div>
+        <div class="flex justify-between gap-4"><span class="text-muted">Scheduled date</span><span class="font-semibold text-forest text-right">${esc(fmtDate(res.date))}</span></div>
+        <div class="flex justify-between gap-4"><span class="text-muted">Reward on approval</span><span class="font-semibold text-brass-dark text-right">${money(job.reward)} USD</span></div>
+        ${res.note ? `<div class="pt-2 border-t border-sand"><span class="text-muted block mb-1">Your note</span><span class="text-forest">${esc(res.note)}</span></div>` : ""}
+        ${res.report ? `<div class="pt-2 border-t border-sand"><span class="text-muted block mb-1">Report submitted ${esc(fmtDate(res.report.submittedAt))}</span><span class="text-forest whitespace-pre-line line-clamp-6">${esc(res.report.text)}</span></div>` : ""}
+      </div>
+
+      ${canReport ? `
+        <div class="bg-parchment border-l-4 border-brass rounded-r-xl p-4 text-xs text-muted leading-relaxed">
+          When you’ve completed the assessment, submit your report here. Our team will review it against the brief’s rubric.
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <button type="button" data-res-act="cancel" class="px-4 py-3 rounded-xl border border-sand bg-ivory text-forest text-xs font-semibold hover:bg-parchment transition-colors">Cancel Reservation</button>
+          <button type="button" data-res-act="report" class="btn-primary flex-1 py-3.5 px-6 rounded-xl text-xs font-semibold uppercase tracking-wider shadow-sm">Submit Report</button>
+        </div>` : `
+        <div class="bg-parchment border-l-4 border-sage rounded-r-xl p-4 text-xs text-muted leading-relaxed">
+          Your report is with our review team. The reward is credited to your balance once it is approved.
+        </div>`}
+      <div class="flex items-center justify-between pt-1">
+        <button type="button" data-res-act="close" class="text-xs font-semibold text-muted hover:text-forest underline">← Continue Browsing</button>
+        <button type="button" data-res-act="dashboard" class="text-xs font-semibold text-brass-dark hover:underline">Open My Dashboard</button>
+      </div>`;
+  }
+
+  function renderGateView(job) {
+    const st = certStatus();
+    const copy = {
+      none: ["Certification required", "Reviewers are certified before they can reserve briefs. It takes a short application, a knowledge test, a sample review and a one-time " + priceText(true) + " review fee.", "Start Certification"],
+      in_progress: ["Finish your certification", "You have started your certification. Complete the remaining steps to unlock reservations.", "Continue Certification"],
+      pending_review: ["Certification under review", "Your application is with our team. You will be able to reserve briefs once it is approved.", "View Status"],
+      rejected: ["Certification needs changes", "Your application needs a few changes. Review the details and apply again.", "View Details"]
+    }[st] || ["Certification required", "Complete Reviewer Certification to reserve briefs.", "Start Certification"];
+    $("modalReservationView").innerHTML = `
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-full bg-forest text-brass-light flex items-center justify-center shrink-0 shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4" /></svg>
+        </div>
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-[0.16em] text-brass-dark">Reserve · ${esc(job.code)}</div>
+          <h3 class="font-serif text-xl sm:text-2xl text-forest">${copy[0]}</h3>
+        </div>
+      </div>
+      <p class="text-sm text-muted leading-relaxed">${copy[1]}</p>
+      <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+        <button type="button" data-res-act="back" class="px-4 py-3 rounded-xl border border-sand bg-ivory text-forest text-xs font-semibold hover:bg-parchment transition-colors">← Back to Brief</button>
+        <button type="button" data-res-act="cert" class="btn-primary flex-1 py-3.5 px-6 rounded-xl text-xs font-semibold uppercase tracking-wider shadow-sm">${copy[2]}</button>
+      </div>`;
+  }
+
+  function prepareReportForm() {
+    $("reportText").value = ""; $("reportOriginal").checked = false;
+    clearErr("reportErr"); clearErr("reportOriginalErr");
+    $("reportCounter").textContent = "0 of 150 characters minimum";
+  }
+
+  /* modal events */
+  $("closeModalBtn").addEventListener("click", () => closeOverlay(modal));
+  modal.addEventListener("click", (e) => { if (e.target === modal) closeOverlay(modal); });
+  $("tabBriefBtn").addEventListener("click", () => goToStep("brief"));
+  $("tabBookBtn").addEventListener("click", () => goToStep("book"));
+  $("proceedToBookBtn").addEventListener("click", () => goToStep("book"));
+  $("backToBriefBtn").addEventListener("click", () => goToStep("brief"));
+  $("backToReservationBtn").addEventListener("click", () => goToStep("reservation"));
+  $("modalBookmarkBtn").addEventListener("click", () => { if (state.activeJobId !== null) toggleSaved(state.activeJobId).then(syncModalBookmark); });
+
+  $("assignmentBookingForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const job = jobById(state.activeJobId); if (!job || !isLoggedIn()) return;
+    const dateEl = $("preferredDate"); const date = dateEl.value;
+    if (!date || date < tomorrowISO()) { dateEl.classList.add("has-error"); $("preferredDateErr").textContent = "Choose a date from tomorrow onward."; return; }
+    dateEl.classList.remove("has-error"); clearErr("preferredDateErr");
+    const btn = $("reserveSubmitBtn"); btn.disabled = true; btn.textContent = "Reserving…";
+    try {
+      const res = await Api.reserve(state.user.id, job.id, { date, note: $("applicantNote").value });
+      state.data.reservations[job.id] = res;
+      if (!state.data.saved.includes(job.id)) { state.data.saved.push(job.id); await Api.setSaved(state.user.id, state.data.saved); }
+      refreshAll();
+      $("modalStatusText").textContent = STATUS_META.reserved.label;
+      $("tabBookBtn").textContent = "02. My Reservation";
+      $("proceedToBookLabel").textContent = "View My Reservation";
+      renderReservationView(job, res); setModalStep("reservation");
+      showToast("Reservation confirmed · " + res.ref);
+    } catch (err) { $("preferredDateErr").textContent = err.message; }
+    finally { btn.disabled = false; btn.textContent = "Confirm Instantly"; }
+  });
+
+  $("reportText").addEventListener("input", () => {
+    const n = $("reportText").value.trim().length;
+    $("reportCounter").textContent = `${n} of 150 characters minimum`;
+  });
+
+  $("reportForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const job = jobById(state.activeJobId); if (!job || !isLoggedIn()) return;
+    const text = $("reportText").value.trim(); let ok = true;
+    clearErr("reportErr"); clearErr("reportOriginalErr");
+    if (text.length < 150) { $("reportErr").textContent = "Please write at least 150 characters covering the rubric."; ok = false; }
+    if (!$("reportOriginal").checked) { $("reportOriginalErr").textContent = "Please confirm the report is your own firsthand work."; ok = false; }
+    if (!ok) return;
+    const btn = $("reportSubmitBtn"); btn.disabled = true; btn.textContent = "Submitting…";
+    try {
+      const res = await Api.submitReport(state.user.id, job.id, text);
+      state.data.reservations[job.id] = res;
+      refreshAll();
+      $("modalStatusText").textContent = STATUS_META.submitted.label;
+      renderReservationView(job, res); setModalStep("reservation");
+      showToast("Report submitted for review");
+    } catch (err) { $("reportErr").textContent = err.message; }
+    finally { btn.disabled = false; btn.textContent = "Submit Report for Review"; }
+  });
+
+  $("modalReservationView").addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-res-act]"); if (!btn) return;
+    const act = btn.dataset.resAct; const job = jobById(state.activeJobId);
+    if (act === "report") goToStep("report");
+    else if (act === "close") closeOverlay(modal);
+    else if (act === "cert") openCert();
+    else if (act === "back") goToStep("brief");
+    else if (act === "dashboard") { location.href = "dashboard.html"; }
+    else if (act === "cancel") {
+      if (!confirm("Cancel this reservation? You can reserve the brief again later.")) return;
+      try { await Api.cancelReservation(state.user.id, job.id); delete state.data.reservations[job.id]; refreshAll(); closeOverlay(modal); showToast("Reservation cancelled"); }
+      catch (err) { showToast(err.message); }
+    }
+  });
+
+  /* =====================================================================
+     DRAWER (account dashboard / guest shortlist)
+  ====================================================================== */
+  /* =====================================================================
+     REVIEWER CERTIFICATION (the full flow lives in certification.html)
+  ====================================================================== */
+  function certStatus() { return state.data.cert ? state.data.cert.status : "none"; }
+  function isCertified() { return certStatus() === "certified"; }
+  function proceedLabel(res) {
+    if (res) return "View My Reservation";
+    if (!isLoggedIn()) return "Log In to Reserve";
+    if (!isCertified()) return "Get Certified to Reserve";
+    return "Reserve a Date";
+  }
+  function openCert() {
+    if (!isLoggedIn()) { requireAuth(openCert, "Register or log in to start your Reviewer Certification."); return; }
+    location.href = "certification.html";
+  }
+  const drawer = $("drawerBackdrop");
+
+  function openDrawer() { renderDrawer(); openOverlay(drawer); }
+
+  function renderDrawer() {
+    $("drawerEyebrow").textContent = "Reviewer Shortlist";
+    $("drawerTitle").textContent = "Saved Assignments";
+    $("drawerTabs").innerHTML = ""; $("drawerTabs").classList.add("hidden");
+    const footer = $("drawerFooter"); footer.innerHTML = ""; footer.classList.add("hidden");
+    renderShortlistTab($("drawerBody"), footer);
+  }
+
+  function renderShortlistTab(body, footer) {
+    const ids = savedIds();
+    if (ids.length === 0) {
+      body.innerHTML = `
+        <div class="text-center py-12 space-y-3">
+          <div class="w-12 h-12 rounded-full bg-parchment text-brass-dark flex items-center justify-center mx-auto">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" /></svg>
+          </div>
+          <p class="font-serif text-lg text-forest">No saved briefs yet</p>
+          <p class="text-xs text-muted max-w-xs mx-auto leading-relaxed">Tap the bookmark on any brief to keep it here.</p>
+        </div>`;
+      return;
+    }
+    let total = 0;
+    body.innerHTML = ids.map(id => {
+      const job = jobById(id); if (!job) return ""; total += job.reward;
+      return `
+      <div class="bg-ivory border border-sand rounded-xl p-3.5 flex items-center gap-3.5">
+        <img src="${job.image}" alt="" class="w-16 h-16 rounded-lg object-cover shrink-0 img-fallback" onerror="this.style.display='none'" />
+        <div class="flex-1 min-w-0">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-brass-dark">${job.categoryLabel}</div>
+          <h4 class="font-serif text-sm font-medium text-forest truncate">${job.title}</h4>
+          <div class="text-xs font-semibold text-forest mt-0.5">${money(job.reward)} <span class="text-muted font-normal">· ${esc(slotsText(job))}</span></div>
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <button type="button" data-drawer-open-id="${job.id}" class="px-2.5 py-1.5 rounded-lg bg-forest text-white text-[11px] font-semibold">Open</button>
+          <button type="button" data-drawer-remove-id="${job.id}" class="px-2.5 py-1 rounded-lg text-[10px] text-muted hover:text-forest">Remove</button>
+        </div>
+      </div>`;
+    }).join("");
+
+    footer.classList.remove("hidden");
+    footer.innerHTML = `
+      <div class="flex items-center justify-between text-xs mb-3"><span class="text-muted">Combined potential earnings</span><span class="font-serif text-xl font-semibold text-forest">${money(total)} USD</span></div>
+      ${isLoggedIn() ? "" : `<p class="text-[11px] text-muted leading-relaxed mb-3">Register as a reviewer to keep this shortlist and reserve dates.</p>
+      <button type="button" data-open-auth="register" class="btn-primary block w-full py-3.5 rounded-xl text-xs font-semibold uppercase tracking-wider">Register as a Reviewer →</button>`}`;
+  }
+
+  /* drawer events */
+  $("openShortlistBtn").addEventListener("click", () => openDrawer("shortlist"));
+  $("closeDrawerBtn").addEventListener("click", () => closeOverlay(drawer));
+  drawer.addEventListener("click", (e) => { if (e.target === drawer) closeOverlay(drawer); });
+
+  async function drawerClickHandler(e) {
+    const openBtn = e.target.closest("[data-drawer-open-id]");
+    if (openBtn) { closeOverlay(drawer); openOpportunityModal(Number(openBtn.dataset.drawerOpenId)); return; }
+    const reportBtn = e.target.closest("[data-drawer-report-id]");
+    if (reportBtn) { closeOverlay(drawer); openOpportunityModal(Number(reportBtn.dataset.drawerReportId), "report"); return; }
+    const removeBtn = e.target.closest("[data-drawer-remove-id]");
+    if (removeBtn) { await toggleSaved(Number(removeBtn.dataset.drawerRemoveId)); return; }
+    const act = e.target.closest("[data-drawer-act]");
+    if (!act) return;
+    if (act.dataset.drawerAct === "browse") { closeOverlay(drawer); location.hash = "#opportunities"; }
+  }
+  $("drawerBody").addEventListener("click", drawerClickHandler);
+
+  /* =====================================================================
+     AUTH
+  ====================================================================== */
+  const authModal = $("authModal");
+  const AUTH_COPY = {
+    register: { title: "Reviewer registration", sub: "Register to apply for Reviewer Certification, then reserve briefs and track your earnings.", hint: `Already registered? <button type="button" data-switch-auth="login" class="text-brass-dark font-semibold underline">Log in</button>` },
+    login: { title: "Welcome back", sub: "Log in to your reviewer dashboard.", hint: `New to StayReview? <button type="button" data-switch-auth="register" class="text-brass-dark font-semibold underline">Register as a reviewer</button>` },
+    forgot: { title: "Reset your password", sub: "We’ll help you get back in.", hint: "" }
+  };
+
+  function setAuthMode(mode) {
+    state.authMode = mode;
+    const copy = AUTH_COPY[mode];
+    $("authTitle").textContent = copy.title; $("authSubtitle").textContent = copy.sub; $("authSwitchHint").innerHTML = copy.hint;
+    $("registerForm").classList.toggle("hidden", mode !== "register");
+    $("loginForm").classList.toggle("hidden", mode !== "login");
+    $("forgotForm").classList.toggle("hidden", mode !== "forgot");
+    const tabsVisible = mode !== "forgot";
+    $("authTabRegister").parentElement.classList.toggle("hidden", !tabsVisible);
+    const on = "bg-ivory text-forest shadow-sm", off = "text-muted hover:text-forest";
+    $("authTabRegister").className = "py-2.5 rounded-lg transition-colors " + (mode === "register" ? on : off);
+    $("authTabLogin").className = "py-2.5 rounded-lg transition-colors " + (mode === "login" ? on : off);
+    clearAuthErrors();
+  }
+
+  function clearAuthErrors() {
+    authModal.querySelectorAll("[data-err]").forEach(el => el.textContent = "");
+    authModal.querySelectorAll(".field.has-error").forEach(el => el.classList.remove("has-error"));
+    ["registerFormError", "loginFormError", "forgotFormMsg"].forEach(id => $(id).classList.add("hidden"));
+  }
+  function fieldError(inputId, errKey, msg) { const el = $(inputId); if (el) el.classList.add("has-error"); const e = authModal.querySelector(`[data-err="${errKey}"]`); if (e) e.textContent = msg; }
+  function showFormError(id, msg) { const el = $(id); el.textContent = msg; el.classList.remove("hidden"); }
+
+  function openAuth(mode, reason) {
+    setAuthMode(mode || "register");
+    const r = $("authReason");
+    if (reason) { r.textContent = reason; r.classList.remove("hidden"); } else r.classList.add("hidden");
+    openOverlay(authModal);
+    setTimeout(() => { const f = mode === "login" ? $("loginEmail") : $("regName"); if (f) f.focus(); }, 120);
+  }
+  function closeAuth() { closeOverlay(authModal); state.pendingAction = null; }
+
+  function requireAuth(action, reason) { if (isLoggedIn()) { action(); return; } state.pendingAction = action; openAuth("register", reason); }
+
+  async function afterAuth(user, isNew) {
+    state.user = user; state.data = await Api.getData(user.id);
+    if (state.guestSaved.size) {
+      state.data.saved = Array.from(new Set([...state.data.saved, ...state.guestSaved]));
+      await Api.setSaved(user.id, state.data.saved);
+      state.guestSaved.clear(); LS.set("sr_guest_saved", []);
+    }
+    hideNudge();
+    refreshAll();
+    if (NEXT_URL) { location.href = NEXT_URL; return; }
+    const pending = state.pendingAction; state.pendingAction = null;
+    if (!pending) { location.href = isNew ? "certification.html" : "dashboard.html"; return; }
+    closeOverlay(authModal);
+    showToast(isNew ? `Welcome to StayReview, ${user.name.split(" ")[0]}!` : `Welcome back, ${user.name.split(" ")[0]}`);
+    if (pending) pending();
+  }
+
+  async function resetToGuest() {
+    state.user = null; state.data = emptyData(); state.guestSaved = new Set(); refreshAll();
+  }
+  async function doLogout() { await Api.logout(); await resetToGuest(); closeOverlay(drawer); closeOverlay(modal); showToast("You have been logged out"); }
+
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  function passwordScore(pw) {
+    let s = 0; if (pw.length >= 8) s++; if (pw.length >= 12) s++; if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) s++; if (/\d/.test(pw) && /[^A-Za-z0-9]/.test(pw)) s++;
+    return Math.min(s, 4);
+  }
+  $("regPassword").addEventListener("input", (e) => {
+    const pw = e.target.value, s = pw ? Math.max(1, passwordScore(pw)) : 0;
+    const bar = $("pwMeterBar"), label = $("pwMeterLabel");
+    const colors = ["#E4DFD3", "#b4483c", "#c98a3a", "#6E7D70", "#1D231E"], names = ["", "Weak", "Fair", "Good", "Strong"];
+    bar.style.width = (s * 25) + "%"; bar.style.background = colors[s]; label.textContent = names[s];
+  });
+
+  document.querySelectorAll(".toggle-pw").forEach(btn => btn.addEventListener("click", () => {
+    const input = $(btn.dataset.target); const show = input.type === "password";
+    input.type = show ? "text" : "password"; btn.textContent = show ? "Hide" : "Show";
+  }));
+
+  $("registerForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); clearAuthErrors();
+    const name = $("regName").value.trim(), email = $("regEmail").value.trim(), password = $("regPassword").value;
+    let ok = true;
+    const nameMsg = SR.nameProblem ? SR.nameProblem(name) : (name.length < 2 ? "Please enter your full name." : "");
+    if (nameMsg) { fieldError("regName", "regName", nameMsg); ok = false; }
+    if (!EMAIL_RE.test(email)) { fieldError("regEmail", "regEmail", "Enter a valid email address."); ok = false; }
+    const pwMsg = SR.passwordProblem(password, { email });
+    if (pwMsg) { fieldError("regPassword", "regPassword", pwMsg); ok = false; }
+    if (!$("regTerms").checked) { authModal.querySelector('[data-err="regTerms"]').textContent = "Please accept the Terms and Privacy Policy to continue."; ok = false; }
+    if (!ok) return;
+    const btn = $("registerSubmitBtn"); btn.disabled = true; btn.textContent = "Registering…";
+    try {
+      const user = await Api.register({ name, email, password, strength: $("regStrength").value, location: $("regLocation").value });
+      $("registerForm").reset(); $("pwMeterBar").style.width = "0"; $("pwMeterLabel").textContent = "";
+      await afterAuth(user, true);
+    } catch (err) { showFormError("registerFormError", err.message); }
+    finally { btn.disabled = false; btn.textContent = "Register"; }
+  });
+
+  $("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); clearAuthErrors();
+    const email = $("loginEmail").value.trim(), password = $("loginPassword").value; let ok = true;
+    if (!EMAIL_RE.test(email)) { fieldError("loginEmail", "loginEmail", "Enter a valid email address."); ok = false; }
+    if (!password) { fieldError("loginPassword", "loginPassword", "Enter your password."); ok = false; }
+    if (!ok) return;
+    const btn = $("loginSubmitBtn"); btn.disabled = true; btn.textContent = "Logging in…";
+    try { const user = await Api.login(email, password); $("loginForm").reset(); await afterAuth(user, false); }
+    catch (err) { showFormError("loginFormError", err.message); }
+    finally { btn.disabled = false; btn.textContent = "Log In"; }
+  });
+
+  $("forgotPasswordBtn").addEventListener("click", () => setAuthMode("forgot"));
+  $("forgotBackBtn").addEventListener("click", () => setAuthMode("login"));
+  $("forgotForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); clearAuthErrors();
+    const email = $("forgotEmail").value.trim();
+    if (!EMAIL_RE.test(email)) { fieldError("forgotEmail", "forgotEmail", "Enter a valid email address."); return; }
+    const result = await Api.requestPasswordReset(email);
+    const msg = $("forgotFormMsg"); msg.classList.remove("hidden");
+    msg.className = "text-xs rounded-xl p-3 " + (result.sent ? "bg-sage/20 text-forest" : "bg-parchment text-muted border border-sand");
+    msg.textContent = result.sent ? "If an account exists for that email, a reset link is on its way." : result.reason;
+  });
+
+  $("authTabRegister").addEventListener("click", () => setAuthMode("register"));
+  $("authTabLogin").addEventListener("click", () => setAuthMode("login"));
+  $("closeAuthBtn").addEventListener("click", closeAuth);
+  authModal.addEventListener("click", (e) => { if (e.target === authModal) closeAuth(); const sw = e.target.closest("[data-switch-auth]"); if (sw) setAuthMode(sw.dataset.switchAuth); });
+
+  /* =====================================================================
+     LEGAL
+  ====================================================================== */
+  const legalModal = $("legalModal");
+  function openLegal(key) {
+    const doc = LEGAL_DOCS[key]; if (!doc) return;
+    $("legalTitle").textContent = doc.title;
+    $("legalBody").innerHTML = doc.sections.map(([h, p]) => `<div><h4 class="font-serif text-lg text-forest mb-1">${esc(h)}</h4><p>${esc(p)}</p></div>`).join("");
+    openOverlay(legalModal);
+  }
+  $("closeLegalBtn").addEventListener("click", () => closeOverlay(legalModal));
+  legalModal.addEventListener("click", (e) => { if (e.target === legalModal) closeOverlay(legalModal); });
+
+  /* =====================================================================
+     NUDGE (honest: shortlist reminder for logged-out visitors only)
+  ====================================================================== */
+  let nudgeTimer = null;
+  function hideNudge() { clearTimeout(nudgeTimer); $("conciergeNudgeCard").classList.remove("is-visible"); }
+  function scheduleNudge() {
+    if (state.nudgeDismissed || isLoggedIn() || state.guestSaved.size === 0) return;
+    clearTimeout(nudgeTimer);
+    nudgeTimer = setTimeout(() => {
+      if (state.nudgeDismissed || isLoggedIn() || state.guestSaved.size === 0) return;
+      const n = state.guestSaved.size;
+      $("conciergeNudgeText").textContent = `You’ve saved ${n} ${n === 1 ? "brief" : "briefs"}. Register as a reviewer to keep your shortlist and reserve a date.`;
+      $("conciergeNudgeCard").classList.add("is-visible");
+    }, 12000);
+  }
+  $("dismissConciergeBtn").addEventListener("click", () => { state.nudgeDismissed = true; hideNudge(); });
+  $("nudgeCtaBtn").addEventListener("click", () => { hideNudge(); openAuth("register"); });
+
+  /* =====================================================================
+     GLOBAL WIRING
+  ====================================================================== */
+  async function loadSlots() {
+    const m = await Api.slotsTaken();
+    if (JSON.stringify(m) !== JSON.stringify(state.slots)) { state.slots = m; renderStats(); renderOpportunities(); syncProceedBtn(); }
+    if (state.user) { try { state.cap = await Api.capacity(state.user.id); } catch (e) {} } else state.cap = null;
+  }
+
+  function refreshAll() {
+    renderAuthUI(); renderOpportunities(); loadSlots();
+    if (drawer.classList.contains("is-open")) renderDrawer();
+    if (modal.classList.contains("is-open") && state.activeJobId !== null) {
+      syncModalBookmark();
+      const res = reservationFor(state.activeJobId);
+      $("tabBookBtn").textContent = res ? "02. My Reservation" : "02. Reserve";
+      syncProceedBtn();
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    const authBtn = e.target.closest("[data-open-auth]");
+    if (authBtn) { closeOverlay(drawer); closeOverlay(legalModal); $("mobileNavDrawer").classList.add("hidden"); openAuth(authBtn.dataset.openAuth); return; }
+    const acct = e.target.closest("[data-open-account]");
+    if (acct) { location.href = "dashboard.html"; return; }
+    const certBtn = e.target.closest("[data-open-cert]");
+    if (certBtn) { $("mobileNavDrawer").classList.add("hidden"); openCert(); return; }
+    const legalBtn = e.target.closest("[data-open-legal]");
+    if (legalBtn) { openLegal(legalBtn.dataset.openLegal); return; }
+  });
+
+  $("opportunityGrid").addEventListener("click", (e) => {
+    const viewBtn = e.target.closest("[data-view-id]");
+    if (viewBtn) { openOpportunityModal(Number(viewBtn.dataset.viewId)); return; }
+    const bm = e.target.closest("[data-bookmark-id]");
+    if (bm) toggleSaved(Number(bm.dataset.bookmarkId));
+  });
+
+  const filterChips = document.querySelectorAll(".filter-chip");
+  function styleChips(activeCat) {
+    filterChips.forEach(c => {
+      const isActive = c.dataset.category === activeCat;
+      c.classList.toggle("active", isActive); c.classList.toggle("bg-forest", isActive); c.classList.toggle("text-white", isActive);
+      c.classList.toggle("bg-alabaster", !isActive); c.classList.toggle("text-muted", !isActive); c.classList.toggle("border", !isActive); c.classList.toggle("border-sand", !isActive);
+    });
+  }
+  filterChips.forEach(chip => chip.addEventListener("click", () => { state.activeCategory = chip.dataset.category; styleChips(state.activeCategory); renderOpportunities(); }));
+  $("searchInput").addEventListener("input", (e) => { state.searchQuery = e.target.value; renderOpportunities(); });
+  $("sortSelect").addEventListener("change", (e) => { state.sortBy = e.target.value; renderOpportunities(); });
+  function resetAllFilters() { state.activeCategory = "all"; state.searchQuery = ""; state.sortBy = "featured"; $("searchInput").value = ""; $("sortSelect").value = "featured"; styleChips("all"); renderOpportunities(); }
+  $("resetFiltersBtn").addEventListener("click", resetAllFilters);
+  $("emptyResetBtn").addEventListener("click", resetAllFilters);
+
+  const mobileMenuBtn = $("mobileMenuBtn"), mobileNavDrawer = $("mobileNavDrawer");
+  mobileMenuBtn.addEventListener("click", () => {
+    const hidden = mobileNavDrawer.classList.toggle("hidden");
+    mobileMenuBtn.setAttribute("aria-expanded", String(!hidden));
+    $("menuIconOpen").classList.toggle("hidden", !hidden); $("menuIconClose").classList.toggle("hidden", hidden);
+  });
+  document.querySelectorAll(".mobile-nav-link").forEach(link => link.addEventListener("click", () => {
+    mobileNavDrawer.classList.add("hidden"); mobileMenuBtn.setAttribute("aria-expanded", "false");
+    $("menuIconOpen").classList.remove("hidden"); $("menuIconClose").classList.add("hidden");
+  }));
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    for (const el of [legalModal, authModal, modal, drawer]) { if (el.classList.contains("is-open")) { if (el === authModal) closeAuth(); else closeOverlay(el); break; } }
+  });
+
+  const NEXT_URL = (() => { const n = new URLSearchParams(location.search).get("next"); return /^[a-z0-9_-]+\.html$/i.test(n || "") ? n : null; })();
+
+  /* =====================================================================
+     INIT
+  ====================================================================== */
+  (async function init() {
+    $("currentYear").textContent = new Date().getFullYear();
+    try { const user = await Api.me(); if (user) { state.user = user; state.data = await Api.getData(user.id); } } catch (e) { /* stay logged out */ }
+    if (NEXT_URL && state.user) { location.replace(NEXT_URL); return; }
+    if (window.SRHelp) SRHelp.mount($("helpMount"), { tabs: ["faq", "support"], onContact: SR.contactSupport });
+    if (window.SRCertificate) SRCertificate.mount($("homeCertSample"), { sample: true });
+    state.slots = await Api.slotsTaken(); renderStats();
+    if (state.user) { try { state.cap = await Api.capacity(state.user.id); } catch (e) {} }
+    renderAuthUI(); renderOpportunities();
+    const authParam = new URLSearchParams(location.search).get("auth");
+    if (!state.user && (authParam === "login" || authParam === "register")) openAuth(authParam);
+    if (state.guestSaved.size) scheduleNudge();
+  })();
+  </script>
+</body>
+</html>

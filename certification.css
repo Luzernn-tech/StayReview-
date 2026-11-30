@@ -1,0 +1,35 @@
+/* StayReview — Reviewer Certification page styles */
+html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+body { background-color: #F7F5F0; color: #1D231E; font-family: 'DM Sans', sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+.field { width: 100%; padding: 0.7rem 0.9rem; border-radius: 0.75rem; background: #fff; border: 1px solid #E4DFD3; font-size: 0.875rem; color: #1D231E; }
+.field:focus { outline: none; border-color: #9E825C; }
+.field:disabled { background: #EFECE4; }
+.field-label { display: block; font-size: 0.75rem; font-weight: 600; color: #1D231E; margin-bottom: 0.25rem; }
+.field-error { color: #b4483c; font-size: 0.6875rem; margin-top: 0.25rem; }
+.btn-primary { background: #1D231E; color: #fff; transition: background .2s; }
+.btn-primary:hover:not(:disabled) { background: #7D6443; }
+.btn-primary:disabled { opacity: .55; cursor: not-allowed; }
+.btn-ghost { border: 1px solid #E4DFD3; background: #fff; color: #1D231E; transition: background .2s; }
+.btn-ghost:hover { background: #EFECE4; }
+
+.price-ring { background: radial-gradient(circle at 30% 20%, #2f3a31 0%, #1D231E 70%); }
+.step-line::before { content: ""; position: absolute; left: 15px; top: 34px; bottom: -18px; width: 1px; background: #E4DFD3; }
+.step-item:last-child .step-line::before { display: none; }
+
+#toastNotification { transition: all .3s ease; }
+:focus-visible { outline: 2px solid #9E825C; outline-offset: 2px; }
+
+/* Verification screen */
+.verify-ring { position: relative; width: 76px; height: 76px; display: flex; align-items: center; justify-content: center; }
+.verify-ring::before, .verify-ring::after { content: ""; position: absolute; inset: 0; border-radius: 9999px; border: 2px solid #C7AE8B; animation: verifyPulse 2.4s ease-out infinite; }
+.verify-ring::after { animation-delay: 1.2s; }
+.verify-core { position: relative; width: 56px; height: 56px; border-radius: 9999px; background: #1D231E; color: #C7AE8B; display: flex; align-items: center; justify-content: center; }
+.verify-dot { animation: verifyDot 1.6s ease-in-out infinite; }
+.verify-bar { transition: width 1s linear; background-image: linear-gradient(90deg, #9E825C, #C7AE8B, #9E825C); background-size: 200% 100%; animation: verifyShine 2.4s linear infinite; }
+@keyframes verifyPulse { 0% { transform: scale(.7); opacity: .9; } 100% { transform: scale(1.35); opacity: 0; } }
+@keyframes verifyDot { 0%, 100% { box-shadow: 0 0 0 0 rgba(158,130,92,.45); } 50% { box-shadow: 0 0 0 8px rgba(158,130,92,0); } }
+@keyframes verifyShine { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .verify-ring::before, .verify-ring::after, .verify-dot, .verify-bar { animation: none; } }
