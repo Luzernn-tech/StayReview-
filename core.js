@@ -12,7 +12,7 @@
     price: 1,            // one-time review fee
     currency: "USD",
     passMark: 8,         // correct answers needed in the knowledge test
-    cooldownHours: 24,   // wait before retaking a failed test
+    cooldownHours: 30 / 3600,   // wait before retaking a failed test (30 seconds)
     // Hosted checkout for the review fee. Paste the FULL link from your payment provider.
     checkoutUrl: "https://uzaqeqhk.mychariow.shop",
     supportEmail: ""     // optional: shown as a fallback for people who cannot log in
@@ -237,6 +237,7 @@
       if (!c || !c.application) throw new Error("Complete the application first.");
       if (c.status !== "in_progress") throw new Error("Your certification has already been submitted.");
       if (c.test.passed) throw new Error("You have already passed the test.");
+      if (!(total > 0)) throw new Error("The test could not be marked. Please reload and try again.");
       const wait = c.test.lastFailedAt ? new Date(c.test.lastFailedAt).getTime() + COOLDOWN_MS - Date.now() : 0;
       if (wait > 0) throw new Error("Please wait before retaking the test.");
       const now = new Date().toISOString();
