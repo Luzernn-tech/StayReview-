@@ -279,8 +279,8 @@
   }
 
   /* ---------- PAYOUTS ---------- */
-  const METHOD = { mpesa: "M-Pesa", paypal: "PayPal", bank: "Bank transfer", crypto: "USDT / crypto" };
-  const DETAIL_LABELS = { name: "Name", phone: "Phone", email: "Email", bank: "Bank", accountName: "Account holder", accountNumber: "Account number", country: "Country", network: "Network", address: "Wallet address" };
+  const METHOD = { mobile: "Mobile money", paypal: "PayPal", bank: "Bank transfer", crypto: "Crypto (USDT)" };
+  const DETAIL_LABELS = { country: "Country", provider: "Mobile money provider", swift: "SWIFT / BIC", name: "Name", phone: "Phone", email: "Email", bank: "Bank", accountName: "Receiver’s full name", accountNumber: "Account number", country: "Country", network: "Network", address: "Wallet address" };
   function payouts(L) {
     const f = state.filter.payouts, q = state.q;
     const src = f === "pending" ? L.wdPending : f === "paid" ? L.wdPaid : L.wdRejected;
@@ -300,7 +300,7 @@
         ${sel.status === "pending" ? `<div><label class="alabel" for="r-${esc(key)}">Payment reference / transaction ID</label><input id="r-${esc(key)}" class="afield" data-note="${esc(key)}:ref" value="${esc(state.notes[key + ":ref"] || "")}" placeholder="e.g. M-Pesa code" /></div>
           <div><label class="alabel" for="n-${esc(key)}">Note to the reviewer (optional, shown if not paid)</label><textarea id="n-${esc(key)}" class="afield" style="min-height:56px" data-note="${esc(key)}">${esc(state.notes[key] || "")}</textarea></div>
           <div class="adm-actions"><button type="button" class="abtn pri" data-act="wd-paid" data-id="${sel.id}" data-key="${esc(key)}">Mark as paid</button><button type="button" class="abtn" data-act="wd-reject" data-id="${sel.id}" data-key="${esc(key)}">Not paid</button></div>
-          <div class="adm-muted">Send the money first from your own M-Pesa, PayPal, bank or wallet, then mark it paid here.</div>`
+          <div class="adm-muted">Send the money first from your own mobile money, PayPal, bank or wallet, then mark it paid here.</div>`
         : `<div class="adm-muted">${sel.reference ? "Reference " + esc(sel.reference) + " · " : ""}${esc(dayTime(sel.processed_at))}${sel.note ? " · " + esc(sel.note) : ""}</div>`}
       </div>`;
     }
