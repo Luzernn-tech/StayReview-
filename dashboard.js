@@ -19,7 +19,7 @@
   };
   const pill = (s) => { const m = STATUS[s] || STATUS.reserved; return `<span class="badge ${m[1]}">${m[0]}</span>`; };
 
-  const state = { user: null, data: null, tickets: [], section: "overview", open: null, filter: "all", prefillTopic: "", bal: null, pay: null, addAcc: false, removing: null, method: "mpesa" };
+  const state = { user: null, data: null, tickets: [], section: "overview", open: null, filter: "all", prefillTopic: "", bal: null, pay: null, addAcc: false, removing: null, method: "mobile" };
 
   let toastTimer = null;
   function toast(msg) {
@@ -190,24 +190,36 @@
   }
 
   /* ---------- payouts ---------- */
-  const METHODS = { mpesa: "M-Pesa", paypal: "PayPal", bank: "Bank transfer", crypto: "USDT / crypto" };
+  const METHODS = { mobile: "Mobile money", bank: "Bank transfer", paypal: "PayPal", crypto: "Crypto (USDT)" };
+  const METHOD_HINT = { mobile: "Money is sent to a mobile wallet, for example M-Pesa, Airtel Money, MTN MoMo or Orange Money.", bank: "Money is sent to a bank account.", paypal: "Money is sent to your PayPal email.", crypto: "USDT is sent to your wallet address on the network you choose." };
+  const COUNTRIES = ["Afghanistan","Albania","Algeria","Andorra","Angola","Argentina","Armenia","Australia","Austria","Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan","Bolivia","Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burundi","Cambodia","Cameroon","Canada","Cape Verde","Central African Republic","Chad","Chile","China","Colombia","Comoros","Congo (Brazzaville)","Congo (DRC)","Costa Rica","Côte d’Ivoire","Croatia","Cuba","Cyprus","Czechia","Denmark","Djibouti","Dominican Republic","Ecuador","Egypt","El Salvador","Equatorial Guinea","Eritrea","Estonia","Eswatini","Ethiopia","Fiji","Finland","France","Gabon","Gambia","Georgia","Germany","Ghana","Greece","Guatemala","Guinea","Guinea-Bissau","Guyana","Haiti","Honduras","Hong Kong","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kosovo","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Lesotho","Liberia","Libya","Lithuania","Luxembourg","Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Mauritania","Mauritius","Mexico","Moldova","Mongolia","Montenegro","Morocco","Mozambique","Myanmar","Namibia","Nepal","Netherlands","New Zealand","Nicaragua","Niger","Nigeria","North Macedonia","Norway","Oman","Pakistan","Palestine","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Romania","Russia","Rwanda","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland","Syria","Taiwan","Tajikistan","Tanzania","Thailand","Togo","Trinidad and Tobago","Tunisia","Türkiye","Turkmenistan","Uganda","Ukraine","United Arab Emirates","United Kingdom","United States","Uruguay","Uzbekistan","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe","Other"];
+  const PROVIDERS = ["M-Pesa","Airtel Money","MTN Mobile Money","Orange Money","Tigo Pesa","Vodacom M-Pesa","Telecel Cash","Ecocash","Wave","Moov Money","T-Money","bKash","Nagad","GCash","Maya","JazzCash","Easypaisa","Paytm","PhonePe","Other"];
+  // [key, label, input type, placeholder, optional]
   const FIELDS = {
-    mpesa: [["name", "Name on the M-Pesa account", "text", "Full name"], ["phone", "M-Pesa phone number", "tel", "+254712345678"]],
-    paypal: [["email", "PayPal email", "email", "you@example.com"]],
-    bank: [["bank", "Bank name", "text", ""], ["accountName", "Account holder name", "text", ""], ["accountNumber", "Account number / IBAN", "text", ""], ["country", "Country", "text", ""]],
-    crypto: [["network", "Network", "select", ""], ["address", "Wallet address", "text", "Paste your wallet address"]]
+    mobile: [["country", "Country", "country"], ["provider", "Mobile money provider", "provider", "e.g. M-Pesa, Airtel Money, MTN"], ["phone", "Mobile number (with country code)", "tel", "+254712345678"], ["accountName", "Receiver’s full names (as registered)", "text", "Full name on the mobile money account"]],
+    bank: [["country", "Country", "country"], ["bank", "Bank name", "text", ""], ["accountName", "Account holder’s full name", "text", ""], ["accountNumber", "Account number / IBAN", "text", ""], ["swift", "SWIFT / BIC or branch code (if your bank uses one)", "text", "Optional", true]],
+    paypal: [["country", "Country", "country"], ["accountName", "Name on the PayPal account", "text", "Full name"], ["email", "PayPal email", "email", "you@example.com"]],
+    crypto: [["country", "Your country", "country"], ["network", "Network", "select", ""], ["address", "Wallet address", "text", "Paste your wallet address"]]
   };
   const NETWORKS = ["USDT · TRON (TRC20)", "USDT · Ethereum (ERC20)", "USDT · BNB Chain (BEP20)"];
   const tail = (v, n) => { v = String(v || ""); return v.length > n ? "••••" + v.slice(-n) : v; };
   function accountLine(a) {
-    const d = a.details || {};
-    if (a.method === "mpesa") return `${esc(tail(d.phone, 4))} · ${esc(d.name)}`;
-    if (a.method === "paypal") return esc(d.email);
-    if (a.method === "bank") return `${esc(d.bank)} · ${esc(tail(d.accountNumber, 4))}`;
-    return `${esc(d.network)} · ${esc(String(d.address || "").slice(0, 6))}…${esc(String(d.address || "").slice(-4))}`;
+    const d = a.details || {}, c = d.country && d.country !== "Not set" ? " · " + esc(d.country) : "";
+    if (a.method === "mobile") return `${esc(d.provider)} · ${esc(tail(d.phone, 4))} · ${esc(d.accountName)}${c}`;
+    if (a.method === "paypal") return `${esc(d.email)}${c}`;
+    if (a.method === "bank") return `${esc(d.bank)} · ${esc(tail(d.accountNumber, 4))}${c}`;
+    return `${esc(d.network)} · ${esc(String(d.address || "").slice(0, 6))}…${esc(String(d.address || "").slice(-4))}${c}`;
   }
   function payFields(method) {
-    return FIELDS[method].map(([k, label, type, ph]) => `<div><label class="field-label" for="pa_${k}">${label}</label>${type === "select" ? `<select id="pa_${k}" class="field">${NETWORKS.map(n => `<option>${esc(n)}</option>`).join("")}</select>` : `<input id="pa_${k}" type="${type}" class="field" placeholder="${esc(ph)}" autocomplete="off" maxlength="120" />`}</div>`).join("");
+    const field = ([k, label, type, ph, optional]) => {
+      let input;
+      if (type === "country") input = `<select id="pa_${k}" class="field"><option value="">Choose your country</option>${COUNTRIES.map(c => `<option>${esc(c)}</option>`).join("")}</select>`;
+      else if (type === "select") input = `<select id="pa_${k}" class="field">${NETWORKS.map(n => `<option>${esc(n)}</option>`).join("")}</select>`;
+      else if (type === "provider") input = `<input id="pa_${k}" list="paProviders" type="text" class="field" placeholder="${esc(ph)}" autocomplete="off" maxlength="120" /><datalist id="paProviders">${PROVIDERS.filter(p => p !== "Other").map(p => `<option value="${esc(p)}"></option>`).join("")}</datalist>`;
+      else input = `<input id="pa_${k}" type="${type}" class="field" placeholder="${esc(ph)}" autocomplete="off" maxlength="120" />`;
+      return `<div><label class="field-label" for="pa_${k}">${label}</label>${input}</div>`;
+    };
+    return `<p class="text-[11px] text-muted leading-relaxed -mt-1">${esc(METHOD_HINT[method] || "")}</p>` + FIELDS[method].map(field).join("");
   }
   async function loadPay() {
     try {
@@ -242,7 +254,7 @@
         ${accounts.length ? `<div class="divide-y divide-sand">${accounts.map(a => `<div class="py-3"><div class="flex items-center justify-between gap-3"><div class="min-w-0"><div class="text-sm font-semibold text-forest">${esc(METHODS[a.method])}</div><div class="text-[11px] text-muted truncate">${accountLine(a)}</div></div><button type="button" data-act="acc-remove" data-id="${esc(a.id)}" class="text-[11px] font-semibold text-[#b4483c] shrink-0">Remove</button></div>
           ${state.removing === a.id ? `<form data-form="remove-acc" data-id="${esc(a.id)}" class="mt-3 flex flex-col sm:flex-row gap-2" novalidate><input type="password" name="pw" class="field" placeholder="Enter your password to confirm" autocomplete="current-password" /><button type="submit" class="btn-primary px-5 py-3 rounded-xl text-xs font-semibold shrink-0">Remove</button></form><div class="field-error mt-1" data-err></div>` : ""}</div>`).join("")}</div>` : `<p class="text-xs text-muted">No payout accounts yet.</p>`}
         ${state.addAcc ? `<form data-form="add-acc" class="space-y-3 mt-4 pt-4 border-t border-sand" novalidate>
-          <div><label class="field-label" for="paMethod">Method</label><select id="paMethod" class="field">${Object.entries(METHODS).map(([k, v]) => `<option value="${k}" ${state.method === k ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+          <div><label class="field-label" for="paMethod">How do you want to be paid?</label><select id="paMethod" class="field">${Object.entries(METHODS).map(([k, v]) => `<option value="${k}" ${state.method === k ? "selected" : ""}>${v}</option>`).join("")}</select></div>
           <div class="space-y-3" id="paFields">${payFields(state.method)}</div>
           <div><label class="field-label" for="paPw">Your password</label><input id="paPw" type="password" class="field" autocomplete="current-password" placeholder="Confirm it is you" /></div>
           <div class="field-error" id="paErr"></div>
@@ -371,7 +383,7 @@
     else if (kind === "add-acc") {
       const err = $("paErr"); err.textContent = "";
       const details = {}; FIELDS[state.method].forEach(([k]) => { details[k] = $("pa_" + k).value.trim(); });
-      if (Object.values(details).some(v => v.length < 2)) { err.textContent = "Please fill in every field."; return; }
+      if (FIELDS[state.method].some(([k, , , , optional]) => !optional && details[k].length < 2)) { err.textContent = "Please fill in every field."; return; }
       if (!$("paPw").value) { err.textContent = "Enter your password to confirm."; return; }
       const btn = f.querySelector('button[type="submit"]'); btn.disabled = true;
       try { await Api.addPayoutAccount(state.user.id, state.method, details, $("paPw").value); state.addAcc = false; state.pay = null; render(); toast("Payout account saved"); }
