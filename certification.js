@@ -9,28 +9,149 @@
   ====================================================================== */
   const BACKGROUNDS = ["Hospitality professional", "Interior design or architecture", "Travel and tourism", "Quality assurance, UX or research", "Frequent traveller / independent reviewer"];
   const YEARS = ["Under 1 year", "1–2 years", "3–5 years", "6–10 years", "10+ years"];
-  const QUESTIONS = [
-    { q: "Which lobby-lighting observation is most useful in a StayReview report?",
-      options: ["The lobby looks lovely and welcoming.", "Warm downlights over the seating area, but glare on the marble near the reception desk at about 4 pm.", "I liked the lighting a lot.", "Other hotels in the city have better lighting."], answer: 1 },
-    { q: "A brief requires an on-site visit and you cannot attend on your date. What should you do?",
-      options: ["Write the report from the hotel’s online photos.", "Ask a friend to describe it and write it up.", "Cancel the reservation and choose a brief you can complete.", "Submit the report anyway and explain later."], answer: 2 },
-    { q: "Which of these is NOT acceptable in a submitted report?",
-      options: ["Timestamped observations from your visit.", "Screenshots of a public booking page for a digital audit.", "Describing a stay you did not take, based on other people’s reviews.", "Noting a rubric point you could not assess, and why."], answer: 2 },
-    { q: "Staff were curt at check-in but very helpful later. How should you report it?",
-      options: ["Mention only the curt moment.", "Mention only the helpful moment.", "Record both, with time, context and outcome, without personal attacks.", "Leave staff out of the report."], answer: 2 },
-    { q: "You are a close friend of the hotel’s owner and you are offered that hotel’s brief. What is correct?",
-      options: ["Take it and keep the friendship quiet.", "Take it and give a balanced review.", "Decline the brief and disclose the relationship.", "Take it and ask the owner what to write."], answer: 2 },
-    { q: "In a rate audit, a resort fee only appears at the final checkout step. How do you record it?",
-      options: ["Say the pricing is generally clear.", "Note the step where the fee appeared, screenshot it, and compare it to the total shown earlier.", "Ignore it, since no purchase was made.", "Guess how much the fee is."], answer: 1 },
-    { q: "The rubric asks you to time the concierge’s acknowledgement. Which entry is correct?",
-      options: ["The concierge was quick.", "Acknowledged me about 20 seconds after I reached the desk (14:05).", "Service was fine overall.", "I think it took a while."], answer: 1 },
-    { q: "You photograph a lounge on an on-site visit. What is the right approach?",
-      options: ["Photograph guests and staff clearly to show how busy it was.", "Capture the space and details only, and avoid identifiable guests or staff.", "Film the entire stay continuously.", "Take no notes, since photos are enough."], answer: 1 },
-    { q: "When does a reviewer’s reward get credited on StayReview?",
-      options: ["As soon as the reservation is made.", "When the report is submitted.", "After the report is reviewed and approved.", "After the reviewer has been certified for a year."], answer: 2 },
-    { q: "In a remote audit, the listed room size and the floor plan disagree. How should you record it?",
-      options: ["Pick the larger figure and move on.", "Record both figures with their sources and screenshots, and flag the discrepancy for clarification.", "Assume the hotel is lying.", "Leave it out so the report stays positive."], answer: 1 }
-  ];
+  /* Question bank. Each test draws 2 questions from each of the 5 topics (10 in total), different for every attempt.
+     Every question has exactly one correct option (a) and three wrong ones (w). Option order is shuffled on screen. */
+  const TEST_SIZE = 10, PER_TOPIC = 2;
+  const BANK = {
+    observation: [
+      { q: "Which lobby-lighting observation is most useful in a StayReview report?",
+        a: "Warm downlights over the seating area, but glare on the marble near reception at about 4 pm.",
+        w: ["The lobby looks lovely and welcoming, and the whole atmosphere felt very pleasant to me.", "I liked the lighting a lot and would happily stay at this hotel again.", "Other hotels in the city have better lighting than this one does."] },
+      { q: "Which entry best describes a room’s noise level?",
+        a: "Lift chimes and corridor voices were audible with the door closed at 22:30; street noise was not.",
+        w: ["It was noisy at times, especially in the evening, which was disappointing for a hotel like this.", "I slept badly that night, so the hotel is probably loud and unsuited to light sleepers.", "Most guests say the rooms are quiet, so the noise level is probably acceptable here."] },
+      { q: "Which entry best describes a bathroom’s condition?",
+        a: "Dark grout at the shower base and one cracked tile; taps free of limescale. Checked at 15:10.",
+        w: ["Clean and nice overall, with everything working properly and no problems worth mentioning.", "The bathroom was okay for the price, though it could probably be improved a little.", "It looked like it could use an update and felt a bit dated compared with the lobby."] },
+      { q: "A report must separate what you observed from what you inferred. Which statement is an inference?",
+        a: "The pool seems understaffed because no attendant was in sight.",
+        w: ["The pool deck had six loungers, two of them with torn cushions on the back row.", "The towel stack at the pool was empty when I walked past at 14:00 on the first day.", "A sign beside the pool entrance said the pool closes at 20:00 every evening."] },
+      { q: "You are rating breakfast. Which detail is most useful to the hotel and to readers?",
+        a: "The coffee machine was out of milk at 09:40; staff refilled it after about five minutes.",
+        w: ["Delicious variety of hot and cold dishes, and the whole spread looked really appetising.", "It was better than the breakfast at the hotel across the road, which I tried last year.", "Good value overall for what is offered, and I would recommend it to most travellers."] },
+      { q: "Which wording keeps a finding neutral and factual?",
+        a: "Nobody greeted me for about two minutes while I stood at the desk.",
+        w: ["Reception is a joke and the whole check-in process was honestly embarrassing for them.", "The staff were completely useless and clearly did not care about any of the guests.", "Terrible service overall, so I would tell everyone to avoid staying at this place."] },
+      { q: "Staff were curt at check-in but very helpful later. How should you report it?",
+        a: "Record both, with time, context and outcome, and no personal attacks.",
+        w: ["Mention only the curt moment, since problems matter more than praise in a review.", "Mention only the helpful moment, because it was the last impression you had of the hotel.", "Leave staff out of the report entirely, because staff behaviour is not a fact."] },
+      { q: "The rubric asks you to time the concierge’s acknowledgement. Which entry is correct?",
+        a: "Acknowledged me about 20 seconds after I reached the desk (14:05).",
+        w: ["The concierge was quick and professional, and handled my questions without any trouble.", "Service was fine overall, and the concierge desk seemed organised and well run.", "I think it took a while before anyone at the desk looked up or spoke to me."] }
+    ],
+    integrity: [
+      { q: "A brief requires an on-site visit and you cannot attend on your date. What should you do?",
+        a: "Cancel the reservation and choose a brief you can complete.",
+        w: ["Write the report from the hotel’s online photos and describe the visit as if you went.", "Ask a friend who lives nearby to describe it, then write it up in your own words.", "Submit the report anyway and send an explanation to support afterwards."] },
+      { q: "Which of these is NOT acceptable in a submitted report?",
+        a: "Describing a stay you did not take, using other people’s reviews.",
+        w: ["Timestamped observations written during your visit to the property.", "Screenshots of a public booking page, for a digital audit brief.", "Noting that a rubric point could not be assessed, and explaining why."] },
+      { q: "You are a close friend of the hotel’s owner and you are offered that hotel’s brief. What is correct?",
+        a: "Decline the brief and disclose the relationship.",
+        w: ["Take it and keep the friendship quiet, since the review will be honest anyway.", "Take it and give a balanced review that mentions every weakness you find.", "Take it and ask the owner what they would like to see in the report."] },
+      { q: "A hotel employee offers you a free upgrade after learning you are a reviewer. What is the right response?",
+        a: "Decline it and note that it was offered, so the report reflects a normal guest stay.",
+        w: ["Accept it, since it was the hotel’s own idea and not something you asked for.", "Accept it but lower the rating slightly to compensate for the favour received.", "Accept it and say nothing in the report, because upgrades do not change facts."] },
+      { q: "A friend asks you to “borrow” your approved report and put their name on it. What should you do?",
+        a: "Decline: each report must be your own firsthand work.",
+        w: ["Agree, as long as you are paid first and the friend promises to be careful.", "Agree if the hotel is a different one from the hotels you have reviewed.", "Agree if they change a few words so the two reports look different."] },
+      { q: "After submitting, you realise you wrote the wrong visit time in one observation. What is best?",
+        a: "Contact support and correct it with the right time.",
+        w: ["Leave it as it is, because nobody will notice one small time in the report.", "Delete your account and register again so the report can be resubmitted.", "Submit a second report for the same brief with the correct time instead."] },
+      { q: "A hotel offers you money in return for a more favourable report. What do you do?",
+        a: "Decline and report the offer to support.",
+        w: ["Accept and write whatever they ask for, since you were paid for the work.", "Accept the payment but keep the written report honest and neutral.", "Ignore it, say nothing, and carry on with the report as normal."] },
+      { q: "You cannot assess one rubric point at all (for example, the spa was closed). How do you handle it?",
+        a: "State that it could not be assessed and explain why.",
+        w: ["Give it a neutral score and say nothing, so the report looks complete.", "Copy a score from a similar hotel you reviewed some time ago.", "Give the highest score to be safe, because the hotel did nothing wrong."] }
+    ],
+    evidence: [
+      { q: "In a rate audit, a resort fee only appears at the final checkout step. How do you record it?",
+        a: "Note the step where it appeared, screenshot it, and compare it with the earlier total.",
+        w: ["Say the pricing is generally clear and leave the fee out of the report altogether.", "Ignore it, since no purchase was made and the fee was never actually charged.", "Guess how much the fee is, based on similar hotels in the same city."] },
+      { q: "In a remote audit, the listed room size and the floor plan disagree. How should you record it?",
+        a: "Record both figures with sources and screenshots, and flag the discrepancy.",
+        w: ["Pick the larger figure and move on, as it is the one most guests would prefer.", "Assume the hotel is lying and say so clearly in the report.", "Leave it out so the report stays positive and is easier to approve."] },
+      { q: "What makes a screenshot useful as evidence in a digital audit?",
+        a: "It shows the page address, date, time and the relevant content.",
+        w: ["It is cropped tightly around the price so nothing else distracts the reader.", "It has been edited to highlight the problems in red so they are obvious.", "It is recreated a week later, once you have time to look at the page again."] },
+      { q: "Which is the best way to record the time of an observation?",
+        a: "The time shown on your device when you noticed it, for example 18:20.",
+        w: ["Evening, which is clear enough for the reader to understand the sequence of events.", "Later that day, after I had unpacked and settled into the room.", "Around check-in, I think, though I am not completely sure of the time."] },
+      { q: "Why should notes be taken during or immediately after a visit?",
+        a: "Memory fades and details such as times become unreliable.",
+        w: ["The hotel requires a copy of your notes before you leave the property.", "It makes the report look longer and more serious to the people reviewing it.", "The rubric is scored partly on the neatness of your handwriting."] },
+      { q: "A listing says “free cancellation”. The booking page later says it applies only up to 14 days before arrival. What do you report?",
+        a: "Free cancellation applies only up to 14 days before arrival; the listing did not mention the limit.",
+        w: ["Free cancellation is available, as the listing says, so nothing else needs reporting.", "The listing is misleading, full stop, and the hotel should be marked down for it.", "Nothing, since cancellation terms always change and cannot be checked in advance."] },
+      { q: "How should a claim such as “the room has a soaking tub” be backed up?",
+        a: "With what you saw, or a dated screenshot of the source.",
+        w: ["With the hotel’s own marketing text, since it is the official description.", "With a review you read on another website about the same room.", "With a general impression of the property from the lobby and corridors."] },
+      { q: "You find two different prices for the same room on the same page. What should the report say?",
+        a: "Record both prices, where each appears, and the time you saw them.",
+        w: ["Use only the lower price, because that is the one the guest would pick.", "Use only the higher price, because it is safer to assume the worst case.", "Average the two prices and report the result as the likely real price."] }
+    ],
+    audit: [
+      { q: "When comparing a listed amenity with what you find, what is the correct approach?",
+        a: "Check it, then record whether it matches the listing and any difference.",
+        w: ["Report it as present because it is listed on the hotel’s own website.", "Report only the amenities that disappointed you during the stay.", "Skip amenities you did not personally use, since you cannot judge them."] },
+      { q: "A brief asks you to assess the booking flow. Where do you stop?",
+        a: "At the point the brief states, normally before payment, noting what you saw.",
+        w: ["Complete a real purchase every time so the process is tested fully.", "Enter fake card details to see how the site reacts to a failed payment.", "Stop at the first page, since later pages are rarely any different."] },
+      { q: "The hotel’s photos show a sea view, but your room window faces a car park. How do you report it?",
+        a: "Describe the window view, room type and floor, and compare it with the listing.",
+        w: ["Say the photos are fake and the hotel is deliberately misleading guests.", "Say nothing, because views vary from room to room and are never guaranteed.", "Give the room a low score without details, so the hotel notices the problem."] },
+      { q: "A listing claims “quiet floor”. What evidence is strongest?",
+        a: "Your timed notes of noise on that floor at several moments.",
+        w: ["A guess based on the hotel’s star rating and the area around it.", "A comment you remember reading about the hotel a while ago.", "The hotel manager’s word that the floor is quiet most nights."] },
+      { q: "A hotel’s mobile page cuts off the “book” button on your phone. Which is the best entry?",
+        a: "Book button cut off on a 6.1-inch phone in portrait; visible in landscape. Screenshot attached.",
+        w: ["The website is bad and does not seem to be designed for modern phones at all.", "I could not make a booking on my phone, so the hotel is unreliable overall.", "Mobile pages never work properly, so this is just a normal limit of the web."] },
+      { q: "You are asked to compare the nightly rate in search results with the final total. What should you capture?",
+        a: "Both, with dates and fees listed separately, and the time you saw them.",
+        w: ["Only the final total, because that is the number the guest actually pays.", "Only the nightly rate, because the extras are different at each hotel.", "A rate from another travel site, to see which one is cheaper for guests."] },
+      { q: "The same room appears under two different names on the booking page. What is correct?",
+        a: "Report both names, where they appear, and whether the details differ.",
+        w: ["Pick the name you prefer and use it everywhere for consistency in the report.", "Assume they are different rooms and review each one as a separate unit.", "Remove one of them from the report so that it reads more clearly."] },
+      { q: "A problem was raised with staff during your visit and they responded. How should it appear in the report?",
+        a: "Record what was raised, to whom, when, and what happened next.",
+        w: ["Leave it out, since the problem was fixed and no longer matters to readers.", "Mention it only if the hotel’s answer was poor or took a long time.", "Describe the staff member’s personality and how friendly they seemed."] }
+    ],
+    conduct: [
+      { q: "You photograph a lounge on an on-site visit. What is the right approach?",
+        a: "Capture the space and details only, avoiding identifiable guests and staff.",
+        w: ["Photograph guests and staff clearly to show how busy the lounge was.", "Film the entire stay continuously so that no detail is ever missed.", "Take no notes, since photos alone are enough to describe the visit."] },
+      { q: "When is a reviewer’s reward credited on StayReview?",
+        a: "After the report is reviewed and approved.",
+        w: ["As soon as the reservation is made and confirmed on your dashboard.", "When the report is submitted, before anyone has looked at it.", "Only after the reviewer has been certified for a full year."] },
+      { q: "You are asked to give a star rating for a rubric point. What is the sound approach?",
+        a: "Rate only what the rubric point asks, based on your evidence.",
+        w: ["Give 5 stars unless something went badly wrong during your visit.", "Give the same rating to every rubric point, to keep the review simple.", "Rate according to the hotel’s price rather than the experience you had."] },
+      { q: "You notice what looks like a safety hazard during a visit. What should you do?",
+        a: "Note it in the report and, if safe, tell staff at the time.",
+        w: ["Ignore it, since a safety matter is outside the scope of the rubric.", "Post about it on social media first so that other guests are warned.", "Wait until after the report is approved before mentioning it to anyone."] },
+      { q: "Which statement about a review’s star rating and written text is correct?",
+        a: "They should agree: the rating must reflect what the text describes.",
+        w: ["They can disagree, as long as the written text is long and detailed.", "Only the stars matter, because the text is not read by anyone.", "Only the text matters, because the stars are not used by anyone."] },
+      { q: "A brief sets a word range for the report. What is the right way to handle it?",
+        a: "Write within the range and prioritise the most important findings.",
+        w: ["Write as long as you like, because extra detail is always welcome.", "Paste the text twice to reach the minimum number of words quickly.", "Add unrelated opinions to fill the space and reach the word count."] },
+      { q: "A staff member asks you to remove an honest negative observation. What do you do?",
+        a: "Keep it, stay polite, and state the facts as you observed them.",
+        w: ["Remove it to avoid conflict, since the staff member asked politely.", "Replace it with a positive comment so the staff member is satisfied.", "Delete the whole report and start again with a different brief."] },
+      { q: "Which information should never appear in a report?",
+        a: "Another guest’s name or personal details you happened to see.",
+        w: ["The date and time of an observation, written next to the finding.", "The room type you stayed in and the floor it was on.", "The name of a department that helped you during the visit."] }
+    ]
+  };
+  const TOPICS = Object.keys(BANK);
+  // A fresh test per attempt: PER_TOPIC questions from every topic, shuffled, with shuffled options.
+  // Each option carries its own "correct" flag, so marking is a simple lookup with no index maths.
+  function drawTest() {
+    const picked = [];
+    TOPICS.forEach(t => shuffle(BANK[t]).slice(0, PER_TOPIC).forEach(q => picked.push(q)));
+    return shuffle(picked).map(q => ({ q: q.q, opts: shuffle([{ text: q.a, correct: true }].concat(q.w.map(text => ({ text, correct: false })))) }));
+  }
   const SCENARIO = "<strong>Fictional property: Harbour House Hotel.</strong> The published listing for the “Lakeview Deluxe Room” says: 38 m², blackout curtains, work desk, soaking tub, “quiet floor”. The photo gallery shows a bed and a window view, a shower-only bathroom, and no desk. The floor plan labels the room 31 m². The listing calls the cancellation policy “flexible”, but the rate page says non-refundable within 7 days of arrival. Write a short assessment: list the discrepancies you found, explain how you would record the evidence, and say what you would ask the hotel to clarify.";
 
   /* =====================================================================
@@ -40,7 +161,7 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const fmtDate = (iso) => { try { return new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }); } catch (e) { return iso; } };
   const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const state = { user: null, cert: null, order: null };
+  const state = { user: null, cert: null, test: null, waitTimer: null };
 
   let toastTimer = null;
   function toast(msg) {
@@ -123,25 +244,27 @@
   }
 
   function renderTest(body) {
-    const t = state.cert.test, total = QUESTIONS.length;
+    const t = state.cert.test, total = TEST_SIZE;
     const wait = !t.passed && t.lastFailedAt ? new Date(t.lastFailedAt).getTime() + CERT_CONFIG.cooldownHours * 3600000 - Date.now() : 0;
+    clearTimeout(state.waitTimer);
     if (wait > 0) {
-      const hrs = Math.max(1, Math.ceil(wait / 3600000));
+      const secs = Math.max(1, Math.ceil(wait / 1000));
+      state.waitTimer = setTimeout(() => { if (state.cert && !state.cert.test.passed && currentStep() === 2) render(); }, wait + 300);
       body.innerHTML = `
         <h3 class="font-serif text-xl text-forest">Step 2 · Knowledge Test</h3>
-        <div class="bg-parchment border-l-4 border-brass rounded-r-xl p-4 text-xs text-muted leading-relaxed">Your last score was <strong class="text-forest">${t.score}/${t.total}</strong>. The pass mark is <strong class="text-forest">${CERT_CONFIG.passMark}/${total}</strong>. You can retake the test in about <strong class="text-forest">${hrs} ${hrs === 1 ? "hour" : "hours"}</strong>. Nothing has been charged.</div>`;
+        <div class="bg-parchment border-l-4 border-brass rounded-r-xl p-4 text-xs text-muted leading-relaxed">Your last score was <strong class="text-forest">${t.score}/${t.total}</strong>. The pass mark is <strong class="text-forest">${CERT_CONFIG.passMark}/${total}</strong>. You can retake the test in about <strong class="text-forest">${secs} ${secs === 1 ? "second" : "seconds"}</strong>, with a fresh set of questions. Nothing has been charged.</div>`;
       return;
     }
-    if (!state.order) state.order = shuffle(QUESTIONS.map((_, i) => i));
+    if (!state.test) state.test = drawTest();
     body.innerHTML = `
       <div><h3 class="font-serif text-xl text-forest">Step 2 · Knowledge Test</h3>
       <p class="text-xs text-muted mt-1 leading-relaxed">${total} questions. You need ${CERT_CONFIG.passMark} correct answers to pass.${t.attempts ? ` Attempts so far: ${t.attempts}.` : ""}</p></div>
       <form id="testForm" class="space-y-3" novalidate>
-        ${state.order.map((qi, n) => { const q = QUESTIONS[qi]; return `
-          <fieldset class="bg-alabaster border border-sand rounded-xl p-4 space-y-2.5">
+        ${state.test.map((q, n) => `
+          <fieldset class="bg-alabaster border border-sand rounded-xl p-4 space-y-2.5" data-q="${n}">
             <legend class="px-1 text-sm font-semibold text-forest leading-snug">${n + 1}. ${esc(q.q)}</legend>
-            ${q.options.map((o, oi) => `<label class="flex items-start gap-2.5 text-xs text-muted leading-relaxed cursor-pointer"><input type="radio" name="q${qi}" value="${oi}" class="mt-0.5" /><span>${esc(o)}</span></label>`).join("")}
-          </fieldset>`; }).join("")}
+            ${q.opts.map((o, oi) => `<label class="flex items-start gap-2.5 text-xs text-muted leading-relaxed cursor-pointer"><input type="radio" name="q${n}" value="${oi}" class="mt-0.5" /><span>${esc(o.text)}</span></label>`).join("")}
+          </fieldset>`).join("")}
         <div class="field-error" id="formErr"></div>
         <button type="submit" class="btn-primary w-full py-3.5 rounded-xl text-xs font-semibold uppercase tracking-wider shadow-sm">Submit Test</button>
       </form>`;
@@ -290,13 +413,16 @@
     }
 
     else if (form.id === "testForm") {
-      const order = state.order || []; let score = 0, left = 0;
-      order.forEach(qi => { const c = form.querySelector(`input[name="q${qi}"]:checked`); if (!c) left++; else if (Number(c.value) === QUESTIONS[qi].answer) score++; });
-      if (left) return setErr("formErr", `Please answer all ${order.length} questions (${left} left).`);
-      const cert = await busy(btn, "Submitting…", () => Api.recordTestResult(state.user.id, score, order.length));
+      const test = state.test || [];
+      if (!test.length) { state.test = null; render(); return toast("Your test was refreshed. Please answer the new questions."); }
+      let score = 0, left = 0;
+      test.forEach((q, n) => { const c = form.querySelector(`input[name="q${n}"]:checked`); if (!c) left++; else if (q.opts[Number(c.value)] && q.opts[Number(c.value)].correct) score++; });
+      if (left) return setErr("formErr", `Please answer all ${test.length} questions (${left} left).`);
+      const total = test.length;
+      const cert = await busy(btn, "Submitting…", () => Api.recordTestResult(state.user.id, score, total));
       if (cert) {
-        state.order = null; state.cert = cert; render(); scrollToFlow();
-        toast(cert.test.passed ? `Test passed · ${score}/${order.length}` : `Score ${score}/${order.length}. Pass mark is ${CERT_CONFIG.passMark}.`);
+        state.test = null; state.cert = cert; render(); scrollToFlow();
+        toast(cert.test.passed ? `Test passed · ${score}/${total}` : `Score ${score}/${total}. Pass mark is ${CERT_CONFIG.passMark}.`);
       }
     }
 
@@ -350,7 +476,7 @@
 
   (async function init() {
     $("currentYear").textContent = new Date().getFullYear();
-    $("testFacts").textContent = `${QUESTIONS.length} questions (pass mark ${CERT_CONFIG.passMark})`;
+    $("testFacts").textContent = `${TEST_SIZE} questions (pass mark ${CERT_CONFIG.passMark})`;
     if (window.SRHelp) SRHelp.mount($("helpMount"), { tabs: ["faq", "support"], category: "certification", onContact: SR.contactSupport });
     if (window.SRCertificate) SRCertificate.mount($("certSample"), { sample: true });
     try { state.user = await Api.me(); if (state.user) { const d = await Api.getData(state.user.id); state.cert = d.cert; } } catch (e) {}
