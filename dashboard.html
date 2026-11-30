@@ -18,7 +18,7 @@
       } }
     };
   </script>
-  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="dashboard.css" />
 </head>
 <body class="selection:bg-brass/20 selection:text-forest">
   <noscript><div style="padding:24px;text-align:center;font-family:sans-serif;background:#EFECE4;">The dashboard needs JavaScript. Please enable it and reload the page.</div></noscript>
@@ -53,13 +53,13 @@
   window.addEventListener("error", function (e) { try { console.warn("StayReview script warning:", e.message, e.filename, e.lineno); } catch (x) {} window.__srErr = e.message; });
   setTimeout(function () { var m = document.getElementById("dashMain"); if (m && m.getAttribute("data-loading") === "1") m.innerHTML = '<div style="padding:20px;font:14px sans-serif"><b>The dashboard is taking too long to load.</b><br>Check your connection and refresh the page.' + (window.__srErr ? "<br><small>" + window.__srErr + "</small>" : "") + "</div>"; }, 12000);
   </script>
-  <script src="js/briefs.js"></script>
+  <script src="briefs.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-  <script src="js/supabase-config.js"></script>
-  <script src="js/core.js"></script>
-  <script src="js/backend.js"></script>
-  <script src="js/certificate.js"></script>
-  <script src="js/help.js"></script>
-  <script src="js/dashboard.js"></script>
+  <script src="supabase-config.js"></script>
+  <script src="core.js"></script>
+  <script src="backend.js"></script>
+  <script src="certificate.js"></script>
+  <script src="help.js"></script>
+  <script src="dashboard.js"></script>
 </body>
 </html>
