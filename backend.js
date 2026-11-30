@@ -173,7 +173,7 @@
   });
 
   /* ---- certification steps: same rules as before, stored in the certifications table ---- */
-  const COOLDOWN_MS = () => (CERT_CONFIG.cooldownHours || 24) * 3600000;
+  const COOLDOWN_MS = () => (CERT_CONFIG.cooldownHours == null ? 30 / 3600 : CERT_CONFIG.cooldownHours) * 3600000;
   const newCert = () => ({ status: "in_progress", application: null, test: { attempts: 0, passed: false, score: null, total: null, takenAt: null, lastFailedAt: null }, sample: null, payment: null, submittedAt: null, decidedAt: null, decisionNote: "" });
   async function loadCert(uid) { const r = ok(await sb.from("certifications").select("cert").eq("user_id", uid).maybeSingle()); return r ? r.cert : null; }
   async function saveCert(uid, cert) {
@@ -193,6 +193,7 @@
       if (!c || !c.application) throw new Error("Complete the application first.");
       if (c.status !== "in_progress") throw new Error("Your certification has already been submitted.");
       if (c.test.passed) throw new Error("You have already passed the test.");
+      if (!(total > 0)) throw new Error("The test could not be marked. Please reload and try again.");
       const wait = c.test.lastFailedAt ? new Date(c.test.lastFailedAt).getTime() + COOLDOWN_MS() - Date.now() : 0;
       if (wait > 0) throw new Error("Please wait before retaking the test.");
       const now = iso();
