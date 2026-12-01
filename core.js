@@ -232,20 +232,8 @@
       await this._saveData(userId, d); return d.cert;
     },
 
-    async recordTestResult(userId, score, total) {
-      const d = await this.getData(userId); const c = d.cert;
-      if (!c || !c.application) throw new Error("Complete the application first.");
-      if (c.status !== "in_progress") throw new Error("Your certification has already been submitted.");
-      if (c.test.passed) throw new Error("You have already passed the test.");
-      if (!(total > 0)) throw new Error("The test could not be marked. Please reload and try again.");
-      const wait = c.test.lastFailedAt ? new Date(c.test.lastFailedAt).getTime() + COOLDOWN_MS - Date.now() : 0;
-      if (wait > 0) throw new Error("Please wait before retaking the test.");
-      const now = new Date().toISOString();
-      c.test.attempts += 1; c.test.score = score; c.test.total = total; c.test.takenAt = now;
-      c.test.passed = score >= CERT_CONFIG.passMark; c.test.lastFailedAt = c.test.passed ? null : now;
-      await this._saveData(userId, d); return c;
-    },
-
+    async startTest() { throw new Error("The test needs the server connection."); },
+    async submitTest() { throw new Error("The test needs the server connection."); },
     async saveSampleDraft(userId, text) {
       const d = await this.getData(userId); const c = d.cert;
       if (!c || !c.test.passed) throw new Error("Pass the knowledge test first.");
