@@ -273,7 +273,18 @@
         <button type="button" data-act="print-cert" class="btn-primary px-6 py-3 rounded-xl text-xs font-semibold uppercase tracking-wider">Print / Save as PDF</button>
         <button type="button" data-act="download-cert" class="btn-ghost px-6 py-3 rounded-xl text-xs font-semibold uppercase tracking-wider">Download image (SVG)</button>
       </div>` : card(`<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3"><p class="text-xs text-muted leading-relaxed">Status: <strong class="text-forest">${{ none: "Not started", in_progress: "In progress", pending_review: "Verifying", rejected: "Needs changes" }[certStatus()]}</strong></p><a href="certification.html" class="btn-primary text-center px-5 py-2.5 rounded-lg text-xs font-semibold">${certStatus() === "none" ? "Start certification" : "Open certification"}</a></div>`)}`;
-    SRCertificate.mount($("certPrintArea"), certified ? { name: state.user.name, id: c.certificateId, date: fmtDate(c.issuedAt || c.decidedAt) } : { sample: true });
+    const opts = certified ? { name: state.user.name, id: c.certificateId, date: fmtDate(c.issuedAt || c.decidedAt) } : { sample: true };
+    const area = $("certPrintArea");
+    const draw = () => { try { SRCertificate.mount(area, opts); } catch (e) { area.innerHTML = `<p class="p-5 text-xs text-muted leading-relaxed">The certificate could not be drawn on this page (${esc(e.message)}). Please reload, or contact support and we will send it to you.</p>`; } };
+    if (window.SRCertificate) draw();
+    else {
+      // certificate.js did not load with the page; try once more before giving up, and say so if it is missing.
+      area.innerHTML = `<p class="p-5 text-xs text-muted">Loading your certificate…</p>`;
+      const sc = document.createElement("script"); sc.src = "certificate.js?v=" + Date.now();
+      sc.onload = () => { if (state.section === "certificate") draw(); };
+      sc.onerror = () => { area.innerHTML = `<p class="p-5 text-xs text-muted leading-relaxed">The certificate file could not be loaded. Please reload the page, or contact support.</p>`; };
+      document.head.appendChild(sc);
+    }
   }
 
   /* ---------- support ---------- */
@@ -337,8 +348,9 @@
     else if (act === "acc-toggle") { state.addAcc = !state.addAcc; render(); }
     else if (act === "acc-remove") { state.removing = state.removing === id ? null : id; render(); }
     else if (act === "wd-all") { const el = $("wdAmt"); if (el && state.bal) el.value = Number(state.bal.available).toFixed(2); }
-    else if (act === "print-cert") window.print();
+    else if (act === "print-cert") { if (!window.SRCertificate) return toast("The certificate is still loading. Try again in a moment."); window.print(); }
     else if (act === "download-cert") {
+      if (!window.SRCertificate || !state.data.cert) return toast("The certificate is still loading. Try again in a moment.");
       const blob = new Blob([SRCertificate.svg({ name: state.user.name, id: state.data.cert.certificateId, date: fmtDate(state.data.cert.issuedAt || state.data.cert.decidedAt) })], { type: "image/svg+xml" });
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "StayReview-Certificate-" + state.data.cert.certificateId + ".svg"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }
