@@ -200,13 +200,10 @@
     },
     // The questions and the answer key stay on the server; the browser only receives questions and sends back its choices.
     async startTest() {
-      await this._guard();
       return ok(await sb.rpc("start_test"));
     },
     async submitTest(userId, attempt, answers) {
-      await this._guard();
-      const cert = ok(await sb.rpc("submit_test", { p_attempt: attempt, p_answers: answers }));
-      return cert;
+      return ok(await sb.rpc("submit_test", { p_attempt: attempt, p_answers: answers }));
     },
     async saveSampleDraft(userId, text) {
       const c = await loadCert(userId);
@@ -380,3 +377,4 @@
     }
   });
 })();
+
