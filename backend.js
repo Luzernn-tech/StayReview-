@@ -178,7 +178,17 @@
   async function loadCert(uid) { const r = ok(await sb.from("certifications").select("cert").eq("user_id", uid).maybeSingle()); return r ? r.cert : null; }
   async function saveCert(uid, cert) {
     const upd = ok(await sb.from("certifications").update({ cert }).eq("user_id", uid).select("user_id"));
-    if (!upd || !upd.length) ok(await sb.from("certifications").insert({ user_id: uid, cert }));
+    if (upd && upd.length) return cert;
+    const ins = await sb.from("certifications").insert({ user_id: uid, cert });
+    if (ins.error) {
+      // The row already exists (a second request got there first): update it instead of failing.
+      if (ins.error.code === "23505" || /duplicate key/i.test(ins.error.message || "")) {
+        const again = ok(await sb.from("certifications").update({ cert }).eq("user_id", uid).select("user_id"));
+        if (again && again.length) return cert;
+        throw new Error("Your progress could not be saved. Please reload the page and try again.");
+      }
+      throw new Error(ins.error.message);
+    }
     return cert;
   }
 
