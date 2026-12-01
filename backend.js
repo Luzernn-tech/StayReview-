@@ -198,18 +198,15 @@
       if (c && c.status !== "in_progress") throw new Error("Your application can no longer be edited.");
       c = c || newCert(); c.application = application; c.status = "in_progress"; return saveCert(userId, c);
     },
-    async recordTestResult(userId, score, total) {
-      const c = await loadCert(userId);
-      if (!c || !c.application) throw new Error("Complete the application first.");
-      if (c.status !== "in_progress") throw new Error("Your certification has already been submitted.");
-      if (c.test.passed) throw new Error("You have already passed the test.");
-      if (!(total > 0)) throw new Error("The test could not be marked. Please reload and try again.");
-      const wait = c.test.lastFailedAt ? new Date(c.test.lastFailedAt).getTime() + COOLDOWN_MS() - Date.now() : 0;
-      if (wait > 0) throw new Error("Please wait before retaking the test.");
-      const now = iso();
-      c.test.attempts += 1; c.test.score = score; c.test.total = total; c.test.takenAt = now;
-      c.test.passed = score >= CERT_CONFIG.passMark; c.test.lastFailedAt = c.test.passed ? null : now;
-      return saveCert(userId, c);
+    // The questions and the answer key stay on the server; the browser only receives questions and sends back its choices.
+    async startTest() {
+      await this._guard();
+      return ok(await sb.rpc("start_test"));
+    },
+    async submitTest(userId, attempt, answers) {
+      await this._guard();
+      const cert = ok(await sb.rpc("submit_test", { p_attempt: attempt, p_answers: answers }));
+      return cert;
     },
     async saveSampleDraft(userId, text) {
       const c = await loadCert(userId);
