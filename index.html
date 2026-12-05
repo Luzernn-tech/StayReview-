@@ -262,7 +262,7 @@
             <div class="bg-charcoal/90 border border-white/10 rounded-2xl p-6 sm:p-7 space-y-3">
               <span class="font-serif text-3xl text-brass-light">02</span>
               <h3 class="font-serif text-xl text-white">Get Certified</h3>
-              <p class="text-xs text-parchment/75 leading-relaxed">Complete a short application, pass the knowledge test and submit a sample review. A one-time <span data-cert-price>$1 USD</span> review fee applies at the final step, and our team approves qualified reviewers.</p>
+              <p class="text-xs text-parchment/75 leading-relaxed">Complete one short application and pay the one-time <span data-cert-price>$1 USD</span> certificate fee. Our team verifies it, usually in about 10 minutes.</p>
             </div>
             <div class="bg-charcoal/90 border border-white/10 rounded-2xl p-6 sm:p-7 space-y-3">
               <span class="font-serif text-3xl text-brass-light">03</span>
@@ -329,11 +329,11 @@
           <div class="lg:col-span-8 p-7 sm:p-10 space-y-4">
             <div class="text-[11px] font-bold uppercase tracking-[0.18em] text-brass-light">Reviewer Certification</div>
             <h2 class="font-serif text-3xl sm:text-4xl font-medium leading-tight">Only certified reviewers take on briefs.</h2>
-            <p class="text-sm text-parchment/80 leading-relaxed max-w-2xl">Certification keeps report quality high for every reviewer. You apply, take a short knowledge test, write a sample review, then pay the one-time review fee. Your certificate is issued about 10 minutes after your payment is verified.</p>
+            <p class="text-sm text-parchment/80 leading-relaxed max-w-2xl">Certification keeps report quality high for every reviewer. You fill in one short application and pay the one-time certificate fee. Your certificate is issued about 10 minutes after your payment is verified.</p>
             <a href="certification.html" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-brass hover:bg-brass-dark text-white text-xs font-semibold uppercase tracking-wider transition-colors">Why &amp; how certification works <span>→</span></a>
           </div>
           <div class="lg:col-span-4 bg-charcoal p-7 sm:p-10 flex flex-col justify-center">
-            <div class="text-[10px] font-bold uppercase tracking-[0.18em] text-brass-light mb-2">One-time review fee</div>
+            <div class="text-[10px] font-bold uppercase tracking-[0.18em] text-brass-light mb-2">One-time certificate fee</div>
             <div class="font-serif text-5xl font-semibold" data-cert-price="short">$1</div>
             <div class="text-xs text-parchment/75 mt-1">USD · no subscription</div>
             <p class="text-[11px] text-parchment/65 leading-relaxed mt-3">Covers the review of your application. Verified in about 10 minutes.</p>
@@ -721,12 +721,12 @@
     terms: { title: "Terms of Use", sections: [
       ["Using StayReview", "StayReview lets registered reviewers browse assessment briefs, reserve a date, and submit reports. You must provide accurate information when you register and keep your login details private."],
       ["Reports and rewards", "Reports should be your own firsthand work and cover each point of the brief. A reward is credited once a report has been reviewed and approved by our team."],
-      ["Reviewer Certification", "Reserving briefs and submitting reports requires Reviewer Certification. Certification is granted after our team reviews your application, knowledge test result and sample review. A one-time review fee is paid at the final step, and payment questions are handled through Support. Certification is issued on the basis of the information you provide, which should be accurate and your own."],
+      ["Reviewer Certification", "Reserving briefs and submitting reports requires Reviewer Certification. Certification is granted after our team reviews your application and verifies your payment. A one-time certificate fee, which covers the production of your certificate document, is paid together with the application, and payment questions are handled through Support. Certification is issued on the basis of the information you provide, which should be accurate and your own."],
       ["Reservations", "A reservation records your intended assessment date. Reservations may be cancelled by you from your dashboard, or by StayReview if a brief is withdrawn."],
       ["Account", "You may close your account at any time from your dashboard. Accounts are expected to follow these terms."]
     ]},
     privacy: { title: "Privacy Policy", sections: [
-      ["What we collect", "Your name, email address, password (stored in protected form), optional location and strength, your certification application, test result, sample review and review fee payment reference, your shortlist, reservations and submitted reports."],
+      ["What we collect", "Your name, email address, password (stored in protected form), optional location and strength, your certification application, certificate fee payment email and reference, your shortlist, reservations and submitted reports."],
       ["How we use it", "To run your account, show your dashboard, review your reports and credit approved rewards. We do not sell your personal information."],
       ["Your choices", "You can edit your profile or delete your account at any time from your dashboard."],
       ["Contact", "Questions about your data can be sent to the contact address published on this site."]
@@ -1061,7 +1061,7 @@
   function renderGateView(job) {
     const st = certStatus();
     const copy = {
-      none: ["Certification required", "Reviewers are certified before they can reserve briefs. It takes a short application, a knowledge test, a sample review and a one-time " + priceText(true) + " review fee.", "Start Certification"],
+      none: ["Certification required", "Reviewers are certified before they can reserve briefs. It takes one short application and a one-time " + priceText(true) + " certificate fee.", "Start Certification"],
       in_progress: ["Finish your certification", "You have started your certification. Complete the remaining steps to unlock reservations.", "Continue Certification"],
       pending_review: ["Certification under review", "Your application is with our team. You will be able to reserve briefs once it is approved.", "View Status"],
       rejected: ["Certification needs changes", "Your application needs a few changes. Review the details and apply again.", "View Details"]
@@ -1255,8 +1255,7 @@
     login: { title: "Welcome back", sub: "Log in to your reviewer dashboard.", hint: `New to StayReview? <button type="button" data-switch-auth="register" class="text-brass-dark font-semibold underline">Register as a reviewer</button>` },
     forgot: { title: "Reset your password", sub: "We’ll help you get back in.", hint: "" }
   };
-
-  function setAuthMode(mode) {
+    function setAuthMode(mode) {
     state.authMode = mode;
     const copy = AUTH_COPY[mode];
     $("authTitle").textContent = copy.title; $("authSubtitle").textContent = copy.sub; $("authSwitchHint").innerHTML = copy.hint;
@@ -1500,3 +1499,4 @@
   </script>
 </body>
 </html>
+ 
