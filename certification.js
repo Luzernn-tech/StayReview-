@@ -4,14 +4,10 @@
   const { Api, Payments, CERT_CONFIG, priceText } = window.SR;
 
   /* =====================================================================
-     TEST CONTENT
-     BACKEND: grade the test on the server and never ship answers to the browser.
+     OPTIONS
   ====================================================================== */
   const BACKGROUNDS = ["Hospitality professional", "Interior design or architecture", "Travel and tourism", "Quality assurance, UX or research", "Frequent traveller / independent reviewer"];
   const YEARS = ["Under 1 year", "1–2 years", "3–5 years", "6–10 years", "10+ years"];
-  /* The questions and the answer key live on the server. The test is marked there, so nothing in this file can be used to look up an answer. */
-  const TEST_SIZE = 10;
-  const SCENARIO = "<strong>Fictional property: Harbour House Hotel.</strong> The published listing for the “Lakeview Deluxe Room” says: 38 m², blackout curtains, work desk, soaking tub, “quiet floor”. The photo gallery shows a bed and a window view, a shower-only bathroom, and no desk. The floor plan labels the room 31 m². The listing calls the cancellation policy “flexible”, but the rate page says non-refundable within 7 days of arrival. Write a short assessment: list the discrepancies you found, explain how you would record the evidence, and say what you would ask the hotel to clarify.";
 
   /* =====================================================================
      HELPERS + STATE
@@ -20,7 +16,7 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const fmtDate = (iso) => { try { return new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }); } catch (e) { return iso; } };
   const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const state = { user: null, cert: null, test: null, testLoading: false, testError: "", waitTimer: null };
+  const state = { user: null, cert: null, whyOpen: false };
 
   let toastTimer = null;
   function toast(msg) {
@@ -31,26 +27,23 @@
     toastTimer = setTimeout(() => { t.classList.add("opacity-0", "translate-y-3"); t.classList.remove("opacity-100", "translate-y-0"); }, 3200);
   }
 
-  // 1 application, 2 test, 3 sample, 4 fee & submit, "pending", "certified", "rejected"
+  // 1 application + certificate fee (one page), "pending", "certified", "rejected"
   function currentStep() {
     const c = state.cert;
     if (!c) return 1;
     if (c.status === "certified") return "certified";
     if (c.status === "pending_review") return "pending";
     if (c.status === "rejected") return "rejected";
-    if (!c.application) return 1;
-    if (!c.test.passed) return 2;
-    if (!c.sample) return 3;
-    return 4;
+    return 1;
   }
 
   function renderStepper(step) {
-    const labels = ["Application", "Test", "Sample", "Pay & Submit", "Verification"];
-    const idx = step === "certified" || step === "rejected" || step === "pending" ? 5 : step;
+    const labels = ["Apply & pay", "Verification", "Certified"];
+    const idx = step === "certified" ? 4 : step === "pending" || step === "rejected" ? 2 : 1;
     $("certStepper").innerHTML = labels.map((label, i) => {
-      const n = i + 1, done = step === "certified" ? true : n < idx, active = n === idx && step !== "certified";
+      const n = i + 1, done = n < idx, active = n === idx;
       const dot = done ? "bg-forest text-white" : active ? "bg-brass text-white" : "bg-parchment text-muted border border-sand";
-      return `<div class="flex items-center gap-2 shrink-0"><span class="w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center ${dot}">${done ? "✓" : n}</span><span class="text-[11px] font-semibold ${active ? "" : "hidden sm:inline"} ${active || done ? "text-forest" : "text-muted"}">${label}</span></div>${n < 5 ? '<span class="w-4 h-px bg-sand shrink-0"></span>' : ""}`;
+      return `<div class="flex items-center gap-2 shrink-0"><span class="w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center ${dot}">${done ? "✓" : n}</span><span class="text-[11px] font-semibold ${active || done ? "text-forest" : "text-muted"}">${label}</span></div>${n < 3 ? '<span class="w-6 h-px bg-sand shrink-0"></span>' : ""}`;
     }).join("");
   }
 
@@ -63,7 +56,7 @@
     const step = currentStep();
     renderStepper(step);
     if (step !== "pending") stopVerifyTimers();
-    ({ 1: renderApplication, 2: renderTest, 3: renderSample, 4: renderFee, pending: renderPending, certified: renderCertified, rejected: renderRejected })[step](body);
+    ({ 1: renderApplication, pending: renderPending, certified: renderCertified, rejected: renderRejected })[step](body);
   }
 
   function renderSignedOut(body) {
@@ -80,11 +73,15 @@
 
   function renderApplication(body) {
     const a = (state.cert && state.cert.application) || {};
+    const p = (state.cert && state.cert.payment) || {};
+    const live = Payments.isLive, price = priceText(true);
     const opts = (arr, sel) => arr.map(o => `<option ${o === sel ? "selected" : ""}>${esc(o)}</option>`).join("");
     body.innerHTML = `
-      <div><h3 class="font-serif text-xl text-forest">Step 1 · Application</h3>
-      <p class="text-xs text-muted mt-1 leading-relaxed">Tell us about your background. You only pay at the final step.</p></div>
+      <div><h3 class="font-serif text-xl text-forest">Apply for your certificate</h3>
+      <p class="text-xs text-muted mt-1 leading-relaxed">One short form and one payment. No test, no sample to write.</p></div>
+      ${state.cert && state.cert.paymentNote ? `<div class="bg-parchment border-l-4 border-brass rounded-r-xl p-4 text-xs text-muted leading-relaxed">${esc(state.cert.paymentNote)}</div>` : ""}
       <form id="appForm" class="space-y-3.5" novalidate>
+        <div class="text-[11px] font-bold uppercase tracking-wider text-brass-dark">1 · About you</div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div><label class="field-label" for="fBackground">Primary background *</label><select id="fBackground" class="field">${opts(BACKGROUNDS, a.background)}</select></div>
           <div><label class="field-label" for="fYears">Relevant experience *</label><select id="fYears" class="field">${opts(YEARS, a.years)}</select></div>
@@ -92,104 +89,36 @@
         <div><label class="field-label" for="fLanguages">Languages you can write reports in *</label><input id="fLanguages" class="field" value="${esc(a.languages || "")}" placeholder="e.g. English, Swahili" /></div>
         <div><label class="field-label" for="fPortfolio">Portfolio or LinkedIn link (optional)</label><input id="fPortfolio" class="field" value="${esc(a.portfolio || "")}" placeholder="https://" inputmode="url" /></div>
         <div>
-          <label class="field-label" for="fStatement">Relevant experience and why you would be a good reviewer *</label>
-          <textarea id="fStatement" rows="5" maxlength="1500" class="field" placeholder="Hospitality, design, travel or quality-review experience, and the kinds of properties you have assessed...">${esc(a.statement || "")}</textarea>
-          <div class="text-[11px] text-muted mt-1">At least 80 characters.</div>
+          <label class="field-label" for="fStatement">Why would you be a good reviewer? *</label>
+          <textarea id="fStatement" rows="3" maxlength="1500" class="field" placeholder="A few lines on your travel, hospitality, design or writing experience...">${esc(a.statement || "")}</textarea>
+          <div class="text-[11px] text-muted mt-1">At least 40 characters.</div>
         </div>
-        <label class="flex items-start gap-2.5 text-xs text-muted leading-relaxed cursor-pointer"><input type="checkbox" id="fConfirm" class="mt-0.5" /><span>I confirm the information above is accurate.</span></label>
-        <div class="field-error" id="formErr"></div>
-        <button type="submit" class="btn-primary w-full py-3.5 rounded-xl text-xs font-semibold uppercase tracking-wider shadow-sm">Save &amp; Continue to Test</button>
-      </form>`;
-  }
 
-  function renderTest(body) {
-    const t = state.cert.test, total = TEST_SIZE;
-    const wait = !t.passed && t.lastFailedAt ? new Date(t.lastFailedAt).getTime() + CERT_CONFIG.cooldownHours * 3600000 - Date.now() : 0;
-    clearTimeout(state.waitTimer);
-    if (wait > 0) {
-      const secs = Math.max(1, Math.ceil(wait / 1000));
-      state.waitTimer = setTimeout(() => { if (state.cert && !state.cert.test.passed && currentStep() === 2) render(); }, wait + 300);
-      body.innerHTML = `
-        <h3 class="font-serif text-xl text-forest">Step 2 · Knowledge Test</h3>
-        <div class="bg-parchment border-l-4 border-brass rounded-r-xl p-4 text-xs text-muted leading-relaxed">Your last score was <strong class="text-forest">${t.score}/${t.total}</strong>. The pass mark is <strong class="text-forest">${CERT_CONFIG.passMark}/${total}</strong>. You can retake the test in about <strong class="text-forest">${secs} ${secs === 1 ? "second" : "seconds"}</strong>, with a fresh set of questions. Nothing has been charged.</div>`;
-      return;
-    }
-    if (!state.test) {
-      body.innerHTML = state.testError
-        ? `<h3 class="font-serif text-xl text-forest">Step 2 · Knowledge Test</h3><div class="field-error">${esc(state.testError)}</div><button type="button" data-act="load-test" class="btn-primary px-6 py-3 rounded-xl text-xs font-semibold uppercase tracking-wider">Try again</button>`
-        : `<h3 class="font-serif text-xl text-forest">Step 2 · Knowledge Test</h3><p class="text-xs text-muted">Preparing your questions…</p>`;
-      if (!state.testLoading && !state.testError) {
-        state.testLoading = true;
-        Api.startTest(state.user.id).then(t => { state.test = t; state.testError = ""; })
-          .catch(e => { state.testError = e.message || "The test could not be loaded."; })
-          .finally(() => { state.testLoading = false; if (state.cert && !state.cert.test.passed && currentStep() === 2) render(); });
-      }
-      return;
-    }
-    body.innerHTML = `
-      <div><h3 class="font-serif text-xl text-forest">Step 2 · Knowledge Test</h3>
-      <p class="text-xs text-muted mt-1 leading-relaxed">${total} questions. You need ${CERT_CONFIG.passMark} correct answers to pass.${t.attempts ? ` Attempts so far: ${t.attempts}.` : ""}</p></div>
-      <form id="testForm" class="space-y-3" novalidate>
-        ${state.test.questions.map((q, n) => `
-          <fieldset class="bg-alabaster border border-sand rounded-xl p-4 space-y-2.5" data-q="${n}" aria-labelledby="ql${n}">
-            <div id="ql${n}" class="text-sm font-semibold text-forest leading-snug">${n + 1}. ${esc(q.q)}</div>
-            ${q.options.map((o, oi) => `<label class="flex items-start gap-2.5 text-xs text-muted leading-relaxed cursor-pointer"><input type="radio" name="q${n}" value="${oi}" class="mt-0.5" /><span>${esc(o)}</span></label>`).join("")}
-          </fieldset>`).join("")}
-        <div class="field-error" id="formErr"></div>
-        <button type="submit" class="btn-primary w-full py-3.5 rounded-xl text-xs font-semibold uppercase tracking-wider shadow-sm">Submit Test</button>
-      </form>`;
-  }
-
-  function renderSample(body) {
-    const t = state.cert.test;
-    body.innerHTML = `
-      <div><h3 class="font-serif text-xl text-forest">Step 3 · Sample Review</h3>
-      <p class="text-xs text-muted mt-1 leading-relaxed">You passed the test (${t.score}/${t.total}). Now show us how you write a report. Read the fictional listing and assess it.</p></div>
-      <div class="bg-parchment border-l-4 border-brass rounded-r-xl p-4 text-xs text-muted leading-relaxed">${SCENARIO}</div>
-      <form id="sampleForm" class="space-y-3.5" novalidate>
-        <div>
-          <label class="field-label" for="fSample">Your assessment *</label>
-          <textarea id="fSample" rows="9" maxlength="4000" class="field" placeholder="Discrepancies found, evidence you would record, and questions for the hotel..."></textarea>
-          <div class="flex justify-between mt-1"><div class="field-error" id="formErr"></div><div id="sampleCounter" class="text-[11px] text-muted">0 of 300 characters minimum</div></div>
+        <div class="text-[11px] font-bold uppercase tracking-wider text-brass-dark pt-1">2 · Certificate fee</div>
+        <div class="bg-alabaster border border-sand rounded-xl p-5 space-y-3">
+          <div class="flex items-baseline justify-between gap-3"><span class="text-xs text-muted">One-time certificate fee</span><span class="font-serif text-2xl text-forest">${esc(price)}</span></div>
+          <ul class="text-xs text-muted space-y-1.5 leading-relaxed border-t border-sand pt-3">
+            <li>• Covers the production of your personal certificate document</li>
+            <li>• One-time payment, no subscription</li>
+            <li>• Verified in about 10 minutes</li>
+          </ul>
+          <button type="button" data-act="why" class="text-xs font-semibold text-brass-dark underline underline-offset-2" aria-expanded="${state.whyOpen ? "true" : "false"}" aria-controls="whyBox">Why do I pay?</button>
+          <div id="whyBox" class="${state.whyOpen ? "" : "hidden"} bg-parchment border-l-4 border-brass rounded-r-xl p-4 text-xs text-muted leading-relaxed space-y-2">
+            <p>Your certificate is a personal document that is produced for you, with your name, date and a unique certificate ID.</p>
+            <p>Every application is handled by a person, not automatically. The fee covers that work and reduces applications that are not serious, which keeps briefs available for genuine reviewers.</p>
+            <p>You pay once. There is no subscription and no charge for anything else on StayReview.</p>
+          </div>
+          ${live ? "" : `<div class="bg-parchment border-l-4 border-brass rounded-r-xl p-4 text-xs text-muted leading-relaxed">Online payments are not available yet. Your details are saved. Come back once payments open.</div>`}
+          <button type="button" id="openCheckoutBtn" class="btn-ghost px-4 py-2.5 rounded-xl text-xs font-semibold" ${live ? "" : "disabled"}>Pay certificate fee · ${esc(price)} ↗</button>
+          <p class="text-[11px] text-muted leading-relaxed">Opens a secure checkout page in a new tab. When you have paid, come back here and send your application.</p>
         </div>
-        <label class="flex items-start gap-2.5 text-xs text-muted leading-relaxed cursor-pointer"><input type="checkbox" id="fOriginal" class="mt-0.5" /><span>I confirm this is my own work.</span></label>
-        <div class="field-error" id="formErr2"></div>
-        <button type="submit" class="btn-primary w-full py-3.5 rounded-xl text-xs font-semibold uppercase tracking-wider shadow-sm">Save &amp; Continue</button>
-      </form>`;
-  }
+        <div><label class="field-label" for="fPayEmail">Email you used at checkout *</label><input id="fPayEmail" class="field" type="email" value="${esc(p.email || (state.user ? state.user.email : ""))}" autocomplete="email" ${live ? "" : "disabled"} /><div class="text-[11px] text-muted mt-1">We match your payment using this email.</div></div>
+        <div><label class="field-label" for="fRef">Payment reference (optional)</label><input id="fRef" class="field" value="${esc(p.ref || "")}" placeholder="Order or receipt number" autocomplete="off" ${live ? "" : "disabled"} /></div>
 
-  function renderFee(body) {
-    const live = Payments.isLive, canPay = live;
-    const price = priceText(true);
-    const p = state.cert.payment || {};
-    body.innerHTML = `
-      <div><h3 class="font-serif text-xl text-forest">Step 4 · Pay &amp; submit</h3>
-      <p class="text-xs text-muted mt-1 leading-relaxed">Everything is ready. Pay the one-time review fee, add your payment reference, and we verify it in about 10 minutes.</p></div>
-      ${state.cert.paymentNote ? `<div class="bg-parchment border-l-4 border-brass rounded-r-xl p-4 text-xs text-muted leading-relaxed">${esc(state.cert.paymentNote)}</div>` : ""}
-      <div class="bg-alabaster border border-sand rounded-xl p-5 space-y-3">
-        <div class="flex items-baseline justify-between"><span class="text-xs text-muted">Reviewer Certification review fee</span><span class="font-serif text-2xl text-forest">${esc(price)}</span></div>
-        <ul class="text-xs text-muted space-y-1.5 leading-relaxed border-t border-sand pt-3">
-          <li>• Covers the review of your application and sample</li>
-          <li>• One-time payment, no subscription</li>
-          <li>• Verified in about 10 minutes</li>
-        </ul>
-      </div>
-      ${canPay ? "" : `<div class="bg-parchment border-l-4 border-brass rounded-r-xl p-4 text-xs text-muted leading-relaxed">Online payments are not available yet. Your progress is saved. Come back to this step once payments open.</div>`}
-      <div class="space-y-3.5 ${canPay ? "" : "opacity-60 pointer-events-none"}">
-        <div class="flex items-start gap-3"><span class="w-6 h-6 rounded-full bg-forest text-white text-[11px] font-bold flex items-center justify-center shrink-0">1</span>
-          <div class="flex-1"><div class="text-xs font-semibold text-forest mb-1.5">Pay on the secure checkout page</div>
-          <button type="button" id="openCheckoutBtn" class="btn-ghost px-4 py-2.5 rounded-xl text-xs font-semibold" ${canPay ? "" : "disabled"}>Open checkout · ${esc(price)} ↗</button>
-          <p class="text-[11px] text-muted mt-1.5 leading-relaxed">Opens in a new tab. Keep your receipt: you will need the payment reference from it.</p></div></div>
-        <div class="flex items-start gap-3"><span class="w-6 h-6 rounded-full bg-forest text-white text-[11px] font-bold flex items-center justify-center shrink-0">2</span>
-          <div class="flex-1 space-y-2.5"><div class="text-xs font-semibold text-forest">Enter your payment details</div>
-            <div><label class="field-label" for="fRef">Payment reference *</label><input id="fRef" class="field" value="${esc(p.ref || "")}" placeholder="Order or receipt number" autocomplete="off" ${canPay ? "" : "disabled"} /></div>
-            <div><label class="field-label" for="fPayEmail">Email used at checkout (optional)</label><input id="fPayEmail" class="field" type="email" value="${esc(p.email || (state.user ? state.user.email : ""))}" ${canPay ? "" : "disabled"} /></div></div></div>
-        <div class="flex items-start gap-3"><span class="w-6 h-6 rounded-full bg-forest text-white text-[11px] font-bold flex items-center justify-center shrink-0">3</span>
-          <div class="flex-1 space-y-2.5"><div class="text-xs font-semibold text-forest">Submit for verification</div>
-            <label class="flex items-start gap-2.5 text-xs text-muted leading-relaxed cursor-pointer"><input type="checkbox" id="fAgree" class="mt-0.5" /><span>The payment reference above is from my checkout receipt.</span></label>
-            <div class="field-error" id="formErr"></div>
-            <button type="button" id="submitCertBtn" class="btn-primary w-full py-3.5 rounded-xl text-xs font-semibold uppercase tracking-wider shadow-sm" ${canPay ? "" : "disabled"}>Submit for Verification</button></div></div>
-      </div>`;
+        <label class="flex items-start gap-2.5 text-xs text-muted leading-relaxed cursor-pointer"><input type="checkbox" id="fConfirm" class="mt-0.5" /><span>The information above is accurate, and I have paid the certificate fee.</span></label>
+        <div class="field-error" id="formErr"></div>
+        <button type="submit" class="btn-primary w-full py-3.5 rounded-xl text-xs font-semibold uppercase tracking-wider shadow-sm" ${live ? "" : "disabled"}>Send Application</button>
+      </form>`;
   }
 
   const VERIFY_MS = 10 * 60 * 1000;
@@ -246,8 +175,8 @@
     const c = state.cert;
     body.innerHTML = `
       <h3 class="font-serif text-2xl text-forest">Your application needs a few changes</h3>
-      <div class="bg-parchment border-l-4 border-brass rounded-r-xl p-4 text-xs text-muted leading-relaxed">${esc(c.decisionNote || "We could not approve this application yet. Review your answers and sample, then apply again.")}</div>
-      <p class="text-xs text-muted leading-relaxed">You can start a new application whenever you are ready. It follows the same steps.</p>
+      <div class="bg-parchment border-l-4 border-brass rounded-r-xl p-4 text-xs text-muted leading-relaxed">${esc(c.decisionNote || "We could not approve this application yet. Review your answers, then apply again.")}</div>
+      <p class="text-xs text-muted leading-relaxed">You can start a new application whenever you are ready. It is the same single page.</p>
       <button type="button" id="reapplyBtn" class="btn-primary w-full py-3 rounded-xl text-xs font-semibold uppercase tracking-wider">Start a New Application</button>`;
   }
 
@@ -263,65 +192,31 @@
   }
   const setErr = (id, msg) => { const el = $(id); if (el) el.textContent = msg || ""; };
 
-  $("certBody").addEventListener("input", (e) => {
-    if (e.target.id === "fSample") $("sampleCounter").textContent = `${e.target.value.trim().length} of 300 characters minimum`;
-  });
-
   $("certBody").addEventListener("submit", async (e) => {
     e.preventDefault();
     const form = e.target, btn = form.querySelector('button[type="submit"]');
-    setErr("formErr"); setErr("formErr2");
-
-    if (form.id === "appForm") {
-      const languages = $("fLanguages").value.trim(), statement = $("fStatement").value.trim(), portfolio = $("fPortfolio").value.trim();
-      if (languages.length < 2) return setErr("formErr", "Please list the languages you can write reports in.");
-      if (portfolio && !/^https?:\/\/\S+\.\S+/i.test(portfolio)) return setErr("formErr", "Enter a full link starting with http:// or https://, or leave it blank.");
-      if (statement.length < 80) return setErr("formErr", "Please write at least 80 characters about your experience.");
-      if (!$("fConfirm").checked) return setErr("formErr", "Please confirm the information is accurate.");
-      const cert = await busy(btn, "Saving…", () => Api.saveApplication(state.user.id, { background: $("fBackground").value, years: $("fYears").value, languages, portfolio, statement, savedAt: new Date().toISOString() }));
-      if (cert) { state.cert = cert; render(); scrollToFlow(); }
-    }
-
-    else if (form.id === "testForm") {
-      const test = state.test && state.test.questions;
-      if (!test || !test.length) { state.test = null; render(); return toast("Your test was refreshed. Please answer the new questions."); }
-      const answers = []; let left = 0;
-      test.forEach((q, n) => { const c = form.querySelector(`input[name="q${n}"]:checked`); if (!c) { left++; answers.push(-1); } else answers.push(Number(c.value)); });
-      if (left) return setErr("formErr", `Please answer all ${test.length} questions (${left} left).`);
-      const cert = await busy(btn, "Marking…", () => Api.submitTest(state.user.id, state.test.attempt, answers));
-      if (cert) {
-        state.test = null; state.cert = cert; render(); scrollToFlow();
-        const t = cert.test;
-        toast(t.passed ? `Test passed · ${t.score}/${t.total}` : `Score ${t.score}/${t.total}. Pass mark is ${CERT_CONFIG.passMark}.`);
-      }
-    }
-
-    else if (form.id === "sampleForm") {
-      const text = $("fSample").value.trim(); let ok = true;
-      if (text.length < 300) { setErr("formErr", "Please write at least 300 characters."); ok = false; }
-      if (!$("fOriginal").checked) { setErr("formErr2", "Please confirm this is your own work."); ok = false; }
-      if (!ok) return;
-      const cert = await busy(btn, "Saving…", () => Api.saveSampleDraft(state.user.id, text));
-      if (cert) { state.cert = cert; render(); scrollToFlow(); }
-    }
+    setErr("formErr");
+    if (form.id !== "appForm") return;
+    const languages = $("fLanguages").value.trim(), statement = $("fStatement").value.trim(), portfolio = $("fPortfolio").value.trim();
+    const email = $("fPayEmail").value.trim(), ref = $("fRef").value.trim();
+    if (languages.length < 2) return setErr("formErr", "Please list the languages you can write reports in.");
+    if (portfolio && !/^https?:\/\/\S+\.\S+/i.test(portfolio)) return setErr("formErr", "Enter a full link starting with http:// or https://, or leave it blank.");
+    if (statement.length < 40) return setErr("formErr", "Please write at least 40 characters about your experience.");
+    if (!window.SR.EMAIL_RE.test(email)) return setErr("formErr", "Enter the email you used at checkout.");
+    if (ref && ref.length < 4) return setErr("formErr", "That payment reference looks too short. Check your receipt, or leave it blank.");
+    if (!$("fConfirm").checked) return setErr("formErr", "Please confirm the details and that you have paid.");
+    await busy(btn, "Sending…", async () => {
+      await Api.saveApplication(state.user.id, { background: $("fBackground").value, years: $("fYears").value, languages, portfolio, statement, savedAt: new Date().toISOString() });
+      await Api.recordPayment(state.user.id, { ref, email });
+      state.cert = await Api.submitCertification(state.user.id);
+      render(); scrollToFlow(); toast("Application sent");
+    });
   });
 
   $("certBody").addEventListener("click", async (e) => {
     if (e.target.closest("#openCheckoutBtn")) { Payments.open(); return; }
-    if (e.target.closest("[data-act=load-test]")) { state.testError = ""; state.test = null; render(); return; }
-    const submit = e.target.closest("#submitCertBtn");
-    if (submit) {
-      setErr("formErr");
-      const ref = $("fRef").value.trim();
-      if (ref.length < 4) return setErr("formErr", "Enter the payment reference from your receipt.");
-      if (!$("fAgree").checked) return setErr("formErr", "Please confirm the payment reference is from your receipt.");
-      await busy(submit, "Submitting…", async () => {
-        await Api.recordPayment(state.user.id, { ref, email: $("fPayEmail").value });
-        state.cert = await Api.submitCertification(state.user.id);
-        render(); scrollToFlow(); toast("Submitted for verification");
-      });
-      return;
-    }
+    const why = e.target.closest("[data-act=why]");
+    if (why) { state.whyOpen = !state.whyOpen; const box = $("whyBox"); if (box) box.classList.toggle("hidden", !state.whyOpen); why.setAttribute("aria-expanded", state.whyOpen ? "true" : "false"); return; }
     if (e.target.closest("#reapplyBtn")) {
       try { await Api.reapplyCertification(state.user.id); state.cert = null; render(); scrollToFlow(); }
       catch (err) { toast(err.message); }
@@ -347,7 +242,6 @@
 
   (async function init() {
     $("currentYear").textContent = new Date().getFullYear();
-    $("testFacts").textContent = `${TEST_SIZE} questions (pass mark ${CERT_CONFIG.passMark})`;
     if (window.SRHelp) SRHelp.mount($("helpMount"), { tabs: ["faq", "support"], category: "certification", onContact: SR.contactSupport });
     if (window.SRCertificate) SRCertificate.mount($("certSample"), { sample: true });
     try { state.user = await Api.me(); if (state.user) { const d = await Api.getData(state.user.id); state.cert = d.cert; } } catch (e) {}
