@@ -9,11 +9,11 @@
 
   /* ---- Certification settings (shown on both pages) ---- */
   const CERT_CONFIG = {
-    price: 1,            // one-time review fee
+    price: 1,            // one-time certificate fee
     currency: "USD",
     passMark: 8,         // correct answers needed in the knowledge test
     cooldownHours: 30 / 3600,   // wait before retaking a failed test (30 seconds)
-    // Hosted checkout for the review fee. Paste the FULL link from your payment provider.
+    // Hosted checkout for the certificate fee. Paste the FULL link from your payment provider.
     checkoutUrl: "https://uzaqeqhk.mychariow.shop",
     supportEmail: ""     // optional: shown as a fallback for people who cannot log in
   };
@@ -127,7 +127,7 @@
   };
 
   /* =======================================================================
-     PAYMENTS — the review fee is paid on a hosted checkout page (a link).
+     PAYMENTS — the certificate fee is paid on a hosted checkout page (a link).
      A link cannot tell this site that a payment happened, so the applicant enters
      the payment reference from their receipt and our team verifies it during review.
      BACKEND: confirm payments from the provider's webhook/API and mark them verified;
@@ -245,10 +245,11 @@
     async recordPayment(userId, payment) {
       // The applicant reports the receipt reference; staff verify it. BACKEND: replace with provider verification.
       const d = await this.getData(userId); const c = d.cert;
-      if (!c || !c.sample) throw new Error("Complete the sample review first.");
+      if (!c || !c.application) throw new Error("Complete the application first.");
       if (c.status !== "in_progress") throw new Error("Your certification has already been submitted.");
-      const ref = String(payment.ref || "").trim();
-      if (ref.length < 4) throw new Error("Enter the payment reference from your receipt.");
+      const ref = String(payment.ref || "").trim(), mail = String(payment.email || "").trim();
+      if (!ref && !mail) throw new Error("Enter the email you used at checkout.");
+      if (ref && ref.length < 4) throw new Error("That payment reference looks too short.");
       c.payment = { status: "claimed", amount: CERT_CONFIG.price, currency: CERT_CONFIG.currency, ref, email: String(payment.email || "").trim(), method: "checkout-link", claimedAt: new Date().toISOString(), verifiedAt: null };
       await this._saveData(userId, d); return c;
     },
@@ -256,9 +257,7 @@
     async submitCertification(userId) {
       const d = await this.getData(userId); const c = d.cert;
       if (!c || !c.application) throw new Error("Complete the application first.");
-      if (!c.test.passed) throw new Error("Pass the knowledge test first.");
-      if (!c.sample) throw new Error("Complete the sample review first.");
-      if (!c.payment || !c.payment.ref) throw new Error("Add your payment reference first.");
+      if (!c.payment || (!c.payment.ref && !c.payment.email)) throw new Error("Enter the email you used at checkout.");
       if (c.status !== "in_progress") throw new Error("Your certification has already been submitted.");
       c.status = "pending_review"; c.submittedAt = new Date().toISOString();
       await this._saveData(userId, d); return c;
