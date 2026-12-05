@@ -217,19 +217,18 @@
     },
     async recordPayment(userId, payment) {
       const c = await loadCert(userId);
-      if (!c || !c.sample) throw new Error("Complete the sample review first.");
+      if (!c || !c.application) throw new Error("Complete the application first.");
       if (c.status !== "in_progress") throw new Error("Your certification has already been submitted.");
-      const ref = String(payment.ref || "").trim();
-      if (ref.length < 4) throw new Error("Enter the payment reference from your receipt.");
+      const ref = String(payment.ref || "").trim(), mail = String(payment.email || "").trim();
+      if (!ref && !mail) throw new Error("Enter the email you used at checkout.");
+      if (ref && ref.length < 4) throw new Error("That payment reference looks too short.");
       c.payment = { status: "claimed", amount: CERT_CONFIG.price, currency: CERT_CONFIG.currency, ref, email: String(payment.email || "").trim(), method: "checkout-link", claimedAt: iso(), verifiedAt: null };
       c.paymentNote = ""; return saveCert(userId, c);
     },
     async submitCertification(userId) {
       const c = await loadCert(userId);
       if (!c || !c.application) throw new Error("Complete the application first.");
-      if (!c.test.passed) throw new Error("Pass the knowledge test first.");
-      if (!c.sample) throw new Error("Complete the sample review first.");
-      if (!c.payment || !c.payment.ref) throw new Error("Add your payment reference first.");
+      if (!c.payment || (!c.payment.ref && !c.payment.email)) throw new Error("Enter the email you used at checkout.");
       if (c.status !== "in_progress") throw new Error("Your certification has already been submitted.");
       c.status = "pending_review"; c.submittedAt = iso(); return saveCert(userId, c);
     },
