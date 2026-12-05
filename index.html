@@ -65,6 +65,7 @@
     .btn-primary:hover:not(:disabled) { background: #7D6443; }
     .btn-primary:disabled { opacity: .6; cursor: not-allowed; }
   </style>
+  <link rel="stylesheet" href="premium.css" />
 </head>
 <body class="selection:bg-brass/20 selection:text-forest">
 
@@ -1255,7 +1256,8 @@
     login: { title: "Welcome back", sub: "Log in to your reviewer dashboard.", hint: `New to StayReview? <button type="button" data-switch-auth="register" class="text-brass-dark font-semibold underline">Register as a reviewer</button>` },
     forgot: { title: "Reset your password", sub: "We’ll help you get back in.", hint: "" }
   };
-    function setAuthMode(mode) {
+
+  function setAuthMode(mode) {
     state.authMode = mode;
     const copy = AUTH_COPY[mode];
     $("authTitle").textContent = copy.title; $("authSubtitle").textContent = copy.sub; $("authSwitchHint").innerHTML = copy.hint;
@@ -1391,7 +1393,7 @@
   $("closeLegalBtn").addEventListener("click", () => closeOverlay(legalModal));
   legalModal.addEventListener("click", (e) => { if (e.target === legalModal) closeOverlay(legalModal); });
 
-  /* =====================================================================
+/* =====================================================================
      NUDGE (honest: shortlist reminder for logged-out visitors only)
   ====================================================================== */
   let nudgeTimer = null;
@@ -1499,4 +1501,3 @@
   </script>
 </body>
 </html>
- 
