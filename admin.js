@@ -204,8 +204,8 @@
     return `<div class="adm-card adm-stack" style="gap:16px">
       <div class="adm-between" style="align-items:center"><h2 class="adm-h2">${esc(p.user.name)}</h2>${status}</div>
       <div class="kv">
-        <div><div class="k">Knowledge test</div><div class="v">${c.test && c.test.score != null ? c.test.score + " / " + c.test.total : "—"}</div></div>
-        <div><div class="k">Sample review</div><div class="v">${sample.length} chars</div></div>
+        <div><div class="k">Payment reference</div><div class="v" style="font-size:13px">${esc(pay.ref || "—")}</div></div>
+        <div><div class="k">Applied</div><div class="v" style="font-size:13px">${esc(c.submittedAt ? ago(c.submittedAt) : "—")}</div></div>
         <div><div class="k">Email at checkout</div><div class="v" style="font-size:13px">${esc(pay.email || p.user.email)}</div></div>
       </div>
       ${f === "notfound" ? `<div class="quote">${esc(c.paymentNote || "")}</div>` : ""}
@@ -225,20 +225,20 @@
     const rows = (by[f] || all).filter(p => match(q, p.user.name, p.user.email, p.cert.certificateId));
     const sel = rows.find(p => p.user.id === state.sel.certifications) || rows[0];
     const label = { in_progress: ["In progress", "mute"], pending_review: ["Verifying", "amber"], certified: ["Certified", "green"], rejected: ["Needs changes", "red"] };
-    const stepOf = (c) => !c.application ? "Application" : !c.test.passed ? "Test" : !c.sample ? "Sample" : "Pay & submit";
+    const stepOf = (c) => !c.application ? "Application" : "Pay & submit";
     const row = (p) => { const c = p.cert, l = label[c.status] || label.in_progress; return `<div class="tr ${sel && sel.user.id === p.user.id ? "on" : ""}">
       <div class="cell full"><b>${esc(p.user.name)}</b><small>${esc(p.user.email)}</small></div>
       <div class="cell"><span class="lbl">Status</span>${chip(l[0], l[1])}</div>
-      <div class="cell"><span class="lbl">Test</span>${c.test.attempts ? c.test.score + "/" + c.test.total + " · " + c.test.attempts + (c.test.attempts === 1 ? " try" : " tries") : "—"}</div>
+      <div class="cell"><span class="lbl">Payment</span>${c.payment ? (c.payment.status === "verified" ? "Verified" : "Claimed") : "—"}</div>
       <div class="cell"><span class="lbl">Step / ID</span>${c.status === "certified" ? `<span class="mono">${esc(c.certificateId)}</span>` : c.status === "in_progress" ? esc(stepOf(c)) : "—"}</div>
       <div class="cell full"><button type="button" class="abtn sm" data-act="sel" data-kind="certifications" data-id="${esc(p.user.id)}">Details</button></div></div>`; };
     let detail = "";
     if (sel) {
-      const c = sel.cert, a = c.application || {}, cool = c.test.lastFailedAt && !c.test.passed && (new Date(c.test.lastFailedAt).getTime() + CERT_CONFIG.cooldownHours * 3600000 > Date.now());
+      const c = sel.cert, a = c.application || {}, cool = false;
       const appLines = Object.keys(a).filter(k => a[k] && typeof a[k] !== "object").map(k => `<div class="rule"><span>${esc(k.replace(/([A-Z])/g, " $1").replace(/^./, s => s.toUpperCase()))}</span><span>${esc(a[k])}</span></div>`).join("");
       const l = label[c.status] || label.in_progress;
       detail = `<div class="adm-card adm-stack" style="gap:16px"><div class="adm-between" style="align-items:center"><h2 class="adm-h2">${esc(sel.user.name)}</h2>${chip(l[0], l[1])}</div>
-        <div class="kv"><div><div class="k">Test attempts</div><div class="v">${c.test.attempts}</div></div><div><div class="k">Best score</div><div class="v">${c.test.score != null ? c.test.score + " / " + c.test.total : "—"}</div></div><div><div class="k">Certificate</div><div class="v mono" style="font-size:13px">${esc(c.certificateId || "—")}</div></div></div>
+        <div class="kv"><div><div class="k">Payment</div><div class="v" style="font-size:13px">${c.payment ? esc((c.payment.status === "verified" ? "Verified" : "Claimed") + (c.payment.email ? " · " + c.payment.email : "")) : "—"}</div></div><div><div class="k">Certificate</div><div class="v mono" style="font-size:13px">${esc(c.certificateId || "—")}</div></div></div>
         ${c.decisionNote ? `<div class="quote">${esc(c.decisionNote)}</div>` : ""}
         ${appLines ? `<div>${appLines}</div>` : ""}
         <div class="adm-actions">${cool ? `<button type="button" class="abtn" data-act="cooldown" data-id="${esc(sel.user.id)}">Reset test wait</button>` : ""}${c.status === "pending_review" ? `<button type="button" class="abtn pri" data-act="go" data-view="payments" data-id="${esc(sel.user.id)}">Open in Payments</button>` : ""}${c.status === "certified" ? `<button type="button" class="abtn" data-act="req-open" data-id="${esc(sel.user.id)}">Withdraw with a note</button>` : ""}</div>
@@ -247,7 +247,7 @@
     }
     return `${head("Certifications", "Reviewer certifications", "Every application, from first step to certificate. Payments waiting for verification are handled in Payments.")}
       ${pills("certifications", [["all", "All", all.length], ["progress", "In progress", by.progress.length], ["pending", "Verifying", by.pending.length], ["certified", "Certified", by.certified.length], ["changes", "Needs changes", by.changes.length]])}
-      ${rows.length ? `<div class="tbl tbl-cert"><div class="tr head"><span>Applicant</span><span>Status</span><span>Test</span><span>Step / ID</span><span></span></div>${rows.map(row).join("")}</div>` : empty("No certification records match. They appear here when someone starts an application.")}
+      ${rows.length ? `<div class="tbl tbl-cert"><div class="tr head"><span>Applicant</span><span>Status</span><span>Payment</span><span>Step / ID</span><span></span></div>${rows.map(row).join("")}</div>` : empty("No certification records match. They appear here when someone starts an application.")}
       ${detail}`;
   }
 
@@ -464,7 +464,7 @@
         </div>
         <h2 class="adm-h2" style="margin-top:4px">Certification &amp; payments</h2>
         <div class="arow">
-          <div><label class="alabel" for="sPrice">Review fee (USD)</label><input id="sPrice" name="price" class="afield" inputmode="decimal" value="${esc(CERT_CONFIG.price)}" /></div>
+          <div><label class="alabel" for="sPrice">Certificate fee (USD)</label><input id="sPrice" name="price" class="afield" inputmode="decimal" value="${esc(CERT_CONFIG.price)}" /></div>
           <div><label class="alabel" for="sSupport">Support email</label><input id="sSupport" name="supportEmail" class="afield" type="email" value="${esc(CERT_CONFIG.supportEmail || "")}" placeholder="support@yourdomain.com" /></div>
         </div>
         <div><label class="alabel" for="sCheckout">Checkout link</label><input id="sCheckout" name="checkoutUrl" class="afield" value="${esc(CERT_CONFIG.checkoutUrl || "")}" placeholder="https://…" /></div>
@@ -572,7 +572,7 @@
     const minW = Number(v("minWords")), maxW = Number(v("maxWords")), minP = num(v("minPayout"));
     if (!(Number.isInteger(minW) && Number.isInteger(maxW) && minW >= 20 && maxW > minW && maxW <= 2000)) { err.textContent = "Word limits must be whole numbers, with the maximum above the minimum."; return; }
     if (!(minP >= 1 && minP <= 1000)) { err.textContent = "Enter a minimum withdrawal between $1 and $1000."; return; }
-    if (!(price > 0 && price <= 100)) { err.textContent = "Enter a review fee between $0.01 and $100."; return; }
+    if (!(price > 0 && price <= 100)) { err.textContent = "Enter a certificate fee between $0.01 and $100."; return; }
     if (v("supportEmail") && !window.SR.EMAIL_RE.test(v("supportEmail"))) { err.textContent = "Enter a valid support email."; return; }
     for (const n of ["checkoutUrl", "dashboardUrl"]) { if (v(n) && !/^https:\/\/\S+$/.test(v(n))) { err.textContent = "Links must start with https://"; return; } }
     try { await Admin.saveRules({ budget, activeCount: active, dailyLimit: daily }, { price, supportEmail: v("supportEmail"), checkoutUrl: v("checkoutUrl"), dashboardUrl: v("dashboardUrl") }, { minWords: minW, maxWords: maxW, minPayout: minP }); flashReload("Settings saved."); }
