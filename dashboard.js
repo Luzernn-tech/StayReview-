@@ -69,7 +69,7 @@
   function certBanner() {
     const st = certStatus(), c = state.data.cert;
     const m = {
-      none: ["Complete Reviewer Certification", "Certification unlocks reservations and reports. Apply, take a short test, write a sample review and pay the one-time " + priceText(true) + " review fee. Verified in about 10 minutes.", "Start Certification", "certification.html"],
+      none: ["Complete Reviewer Certification", "Certification unlocks reservations and reports. Fill in one short application and pay the one-time " + priceText(true) + " certificate fee. Verified in about 10 minutes.", "Start Certification", "certification.html"],
       in_progress: ["Continue your certification", "Your progress is saved. Pick up where you left off.", "Continue", "certification.html"],
       pending_review: ["Verifying your payment", "We are verifying your payment and application, usually in about 10 minutes. This updates by itself.", "View status", "certification.html"],
       rejected: ["Your application needs changes", (c && c.decisionNote) || "Your application needs a few changes. You can start a new application whenever you are ready.", "View details", "certification.html"],
