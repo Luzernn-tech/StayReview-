@@ -186,6 +186,7 @@
       ${card(`<h2 class="font-serif text-xl text-forest mb-3">Approved rewards</h2>
         ${approved.length ? `<div class="divide-y divide-sand">${approved.map(x => `<div class="py-3 flex items-center justify-between gap-3"><div class="min-w-0"><div class="text-sm font-semibold text-forest truncate">${esc(x.title)}</div><div class="text-[11px] text-muted">${esc(x.code)} · ${esc(fmtDate(x.r.reviewedAt || x.r.report && x.r.report.submittedAt))}</div></div><div class="font-serif text-lg text-forest shrink-0">+${money(x.reward)}</div></div>`).join("")}</div>`
         : `<p class="text-sm text-muted py-4">No approved rewards yet. Your balance grows when a submitted report is approved.</p>`}`)}
+      ${state.bal && Number(state.bal.adjustments) ? card(`<div class="flex items-center justify-between gap-3"><div><h2 class="font-serif text-xl text-forest">Adjustments</h2><p class="text-xs text-muted mt-1 leading-relaxed">Credits or corrections added by the StayReview team. They are included in your balance.</p></div><div class="font-serif text-lg text-forest shrink-0">${Number(state.bal.adjustments) > 0 ? "+" : "−"}${money(Math.abs(Number(state.bal.adjustments)))}</div></div>`) : ""}
       ${card(`<h2 class="font-serif text-xl text-forest mb-1.5">Withdraw your earnings</h2><p class="text-xs text-muted leading-relaxed mb-3">Add a payout account and request a withdrawal from the Payouts section.</p><a href="#payouts" class="btn-primary inline-block px-5 py-3 rounded-xl text-xs font-semibold uppercase tracking-wider">Go to Payouts</a>`)}`;
   }
 
