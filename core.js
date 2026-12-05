@@ -117,7 +117,7 @@
     capacity(data) {
       const R = this.rules(), res = Object.values((data && data.reservations) || {});
       const approved = res.filter(r => r.status === "approved").length;
-      const level = this.levelFor(approved);
+      const level = (data && data.levelOverride != null && R.levels.find(l => l.level === data.levelOverride)) || this.levelFor(approved);
       const open = res.filter(r => r.status === "reserved").length;
       const dayAgo = Date.now() - 24 * 60 * 60 * 1000;
       const usedToday = ((data && data.applyLog) || []).filter(t => new Date(t).getTime() > dayAgo).length;
@@ -395,6 +395,10 @@
       LS.set(ADMIN_KEY, { userIds: [userId] });
     },
     async _guard() { const a = await this.currentAdmin(); if (!a) throw new Error("Admin access is required."); return a; },
+    async setDisabled() { throw new Error("Account actions need the server connection."); },
+    async setLevel() { throw new Error("Account actions need the server connection."); },
+    async adjustBalance() { throw new Error("Account actions need the server connection."); },
+    async revokeCertification() { throw new Error("Account actions need the server connection."); },
 
     /* Every reviewer account with its data. */
     async all() {
