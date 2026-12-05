@@ -368,25 +368,48 @@
   }
 
   /* ---------- REVIEWERS ---------- */
+  function accountActions(sel, bal) {
+    const id = sel.user.id, k = (n) => n + ":" + id, v = (key, d) => esc(state.notes[key] !== undefined ? state.notes[key] : (d || ""));
+    const open = state.acct && state.acct.id === id ? state.acct.kind : null;
+    const levels = (SR.Opportunities.rules().levels || []);
+    const curLevel = state.notes[k("lvl")] !== undefined ? state.notes[k("lvl")] : (sel.user.levelOverride == null ? "" : String(sel.user.levelOverride));
+    const certState = sel.cert && sel.cert.status;
+    const adj = (sel.data.adjustments || []).slice(0, 4);
+    const status = sel.user.disabled
+      ? `<div class="rule"><span><b>Account deactivated</b>${sel.user.disabledNote ? `<br><span class="adm-muted">${esc(sel.user.disabledNote)}</span>` : ""}</span><button type="button" class="abtn sm pri" data-act="acct-enable" data-id="${esc(id)}">Reactivate</button></div>`
+      : (open === "disable"
+        ? `<div class="adm-stack" style="gap:8px"><label class="alabel" for="dn-${esc(id)}">Reason (kept in the admin record)</label><input id="dn-${esc(id)}" class="afield" data-note="${esc(k("dn"))}" value="${v(k("dn"))}" placeholder="e.g. Duplicate account" /><div class="ahint">They are signed out and cannot reserve, submit, or withdraw until reactivated. Their data is kept.</div><div class="adm-actions"><button type="button" class="abtn pri sm" data-act="acct-disable" data-id="${esc(id)}">Deactivate account</button><button type="button" class="abtn sm" data-act="acct-cancel">Cancel</button></div></div>`
+        : `<div class="rule"><span>Account is active</span><button type="button" class="abtn sm" data-act="acct-open" data-kind="disable" data-id="${esc(id)}">Deactivate</button></div>`);
+    const level = `<div class="adm-stack" style="gap:8px"><label class="alabel" for="lv-${esc(id)}">Reviewer level</label><div style="display:flex;gap:8px;flex-wrap:wrap"><select id="lv-${esc(id)}" class="afield" style="flex:1 1 200px" data-note="${esc(k("lvl"))}"><option value="">Automatic (by approved reports)</option>${levels.map(l => `<option value="${l.level}"${String(l.level) === curLevel ? " selected" : ""}>Level ${l.level} · ${esc(l.name)}</option>`).join("")}</select><button type="button" class="abtn sm pri" data-act="acct-level" data-id="${esc(id)}">Save level</button></div><div class="ahint">A level set here stays until you switch back to Automatic.</div></div>`;
+    const balance = `<div class="adm-stack" style="gap:8px"><label class="alabel" for="ba-${esc(id)}">Credit or debit balance (USD)</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="ba-${esc(id)}" class="afield" style="flex:1 1 90px" inputmode="decimal" data-note="${esc(k("ba"))}" value="${v(k("ba"))}" placeholder="Amount, e.g. 2.50" /><input class="afield" style="flex:2 1 160px" data-note="${esc(k("bn"))}" value="${v(k("bn"))}" placeholder="Note, e.g. Bonus for quality" aria-label="Note" /></div><div class="adm-actions"><button type="button" class="abtn sm pri" data-act="acct-credit" data-id="${esc(id)}">Credit</button><button type="button" class="abtn sm" data-act="acct-debit" data-id="${esc(id)}">Debit</button></div>${adj.length ? `<div class="adm-muted" style="font-size:12px">${adj.map(a => `${a.amount > 0 ? "+" : "−"}${money(Math.abs(a.amount))} · ${esc(a.note)} · ${esc(ago(a.at))}`).join("<br>")}</div>` : ""}</div>`;
+    const revoke = certState === "certified" || certState === "pending_review"
+      ? (open === "revoke"
+        ? `<div class="adm-stack" style="gap:8px"><label class="alabel" for="rv-${esc(id)}">Note shown to the applicant</label><textarea id="rv-${esc(id)}" class="afield" data-note="${esc(k("rv"))}" placeholder="We could not confirm your payment. Please complete the certificate fee to continue.">${v(k("rv"))}</textarea><div class="ahint">Removes the certificate and sends them back to the payment step. Unsubmitted reservations are released. Submitted and approved reports stay.</div><div class="adm-actions"><button type="button" class="abtn pri sm" data-act="acct-revoke" data-id="${esc(id)}">Revoke certification</button><button type="button" class="abtn sm" data-act="acct-cancel">Cancel</button></div></div>`
+        : `<div class="rule"><span>Certification is ${certState === "certified" ? "active" : "being verified"}</span><button type="button" class="abtn sm" data-act="acct-open" data-kind="revoke" data-id="${esc(id)}">Revoke certification</button></div>`)
+      : "";
+    return `<div class="adm-stack" style="gap:14px;border-top:1px solid #E4DFD3;padding-top:14px"><div class="adm-kicker">Account actions</div>${status}${level}${balance}${revoke}</div>`;
+  }
+
   function reviewers() {
     const q = state.q;
     const rows = state.all.filter(p => match(q, p.user.name, p.user.email));
     const sel = rows.find(p => p.user.id === state.sel.reviewers) || rows[0];
-    const balance = (p) => p.res.filter(x => x.r.status === "approved").reduce((t, x) => t + (x.r.reward || 0), 0);
+    const balance = (p) => p.res.filter(x => x.r.status === "approved").reduce((t, x) => t + (x.r.reward || 0), 0) + ((p.data.adjustments || []).reduce((t, a) => t + a.amount, 0));
     const label = (p) => p.cert ? ({ certified: ["Certified", "green"], pending_review: ["Verifying", "amber"], rejected: ["Needs changes", "red"], in_progress: ["In progress", "mute"] }[p.cert.status] || ["—", "mute"]) : ["No application", "mute"];
     const row = (p) => { const l = label(p); return `<div class="tr ${sel && sel.user.id === p.user.id ? "on" : ""}">
-      <div class="cell full"><b>${esc(p.user.name)}</b><small>${esc(p.user.email)}</small></div>
+      <div class="cell full"><b>${esc(p.user.name)}${p.user.disabled ? ' ' + chip("Deactivated", "red") : ""}</b><small>${esc(p.user.email)}</small></div>
       <div class="cell"><span class="lbl">Certification</span>${chip(l[0], l[1])}</div>
-      <div class="cell"><span class="lbl">Level</span>${p.cap.level.level} · ${esc(p.cap.level.name)}</div>
+      <div class="cell"><span class="lbl">Level</span>${p.cap.level.level} · ${esc(p.cap.level.name)}${p.user.levelOverride != null ? " *" : ""}</div>
       <div class="cell"><span class="lbl">Approved</span>${p.cap.approved}</div>
       <div class="cell"><span class="lbl">Balance</span>${money(balance(p))}</div></div>`; };
     let detail = "";
     if (sel) {
       const l = label(sel), reps = sel.res.filter(x => x.r.report);
-      detail = `<div class="adm-card adm-stack" style="gap:16px"><div class="adm-between" style="align-items:center"><div><h2 class="adm-h2">${esc(sel.user.name)}</h2><div class="adm-muted" style="margin-top:4px;font-size:12px">${esc(sel.user.email)}${sel.user.location ? " · " + esc(sel.user.location) : ""} · joined ${esc(ago(sel.user.createdAt))}</div></div>${chip(l[0], l[1])}</div>
-        <div class="kv"><div><div class="k">Level</div><div class="v">${sel.cap.level.level} · ${esc(sel.cap.level.name)}</div></div><div><div class="k">Approved</div><div class="v">${sel.cap.approved}</div></div><div><div class="k">Balance</div><div class="v">${money(balance(sel))}</div></div><div><div class="k">Open reservations</div><div class="v">${sel.cap.open} of ${sel.cap.maxOpen}</div></div><div><div class="k">Applications (24 h)</div><div class="v">${sel.cap.usedToday} of ${sel.cap.dailyLimit}</div></div></div>
+      detail = `<div class="adm-card adm-stack" style="gap:16px"><div class="adm-between" style="align-items:center"><div><h2 class="adm-h2">${esc(sel.user.name)}</h2><div class="adm-muted" style="margin-top:4px;font-size:12px">${esc(sel.user.email)}${sel.user.location ? " · " + esc(sel.user.location) : ""} · joined ${esc(ago(sel.user.createdAt))}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${sel.user.disabled ? chip("Deactivated", "red") : ""}${chip(l[0], l[1])}</div></div>
+        <div class="kv"><div><div class="k">Level</div><div class="v">${sel.cap.level.level} · ${esc(sel.cap.level.name)}${sel.user.levelOverride != null ? " (set by admin)" : ""}</div></div><div><div class="k">Approved</div><div class="v">${sel.cap.approved}</div></div><div><div class="k">Balance</div><div class="v">${money(balance(sel))}</div></div><div><div class="k">Open reservations</div><div class="v">${sel.cap.open} of ${sel.cap.maxOpen}</div></div><div><div class="k">Applications (24 h)</div><div class="v">${sel.cap.usedToday} of ${sel.cap.dailyLimit}</div></div></div>
         ${reps.length ? `<div><div class="adm-kicker" style="margin-bottom:6px">Reports</div>${reps.map(x => `<div class="rule"><span>${esc(repCode(x))} · ${esc(repTitle(x))}</span><span>${esc({ submitted: "In review", approved: "Approved", rejected: "Needs changes" }[x.r.status] || x.r.status)}</span></div>`).join("")}</div>` : `<div class="adm-muted">No reports submitted yet.</div>`}
-        ${sel.tickets.length ? `<div class="adm-muted">${sel.tickets.length} support ${sel.tickets.length === 1 ? "request" : "requests"} · <a href="#support" style="font-weight:600;color:#7D6443">Open Support</a></div>` : ""}</div>`;
+        ${sel.tickets.length ? `<div class="adm-muted">${sel.tickets.length} support ${sel.tickets.length === 1 ? "request" : "requests"} · <a href="#support" style="font-weight:600;color:#7D6443">Open Support</a></div>` : ""}
+        ${accountActions(sel, balance(sel))}</div>`;
     }
     return `${head("Reviewers", "Reviewers", "Every account created on this site, with level, approved reports and balance.")}
       ${rows.length ? `<div class="adm-split"><div class="l adm-stack" style="flex:1 1 320px;gap:10px"><div class="tbl tbl-rev"><div class="tr head"><span>Reviewer</span><span>Certification</span><span>Level</span><span>Approved</span><span>Balance</span></div>${rows.map(r => row(r).replace('class="tr', 'data-act="sel" data-kind="reviewers" data-id="' + esc(r.user.id) + '" style="cursor:pointer" class="tr')).join("")}</div></div><div class="r">${detail}</div></div>` : empty(state.all.length ? "No reviewers match your search." : "No reviewer accounts yet. They appear here when people register.")}`;
@@ -469,7 +492,7 @@
     if (act === "logout") { Api.logout().then(() => location.reload()); return; }
     if (act === "login-tab") { gateMode = d.mode; renderGate(); return; }
     if (act === "filter") { state.filter[d.kind] = d.val; state.sel[d.kind] = null; render(); return; }
-    if (act === "sel") { state.sel[d.kind] = id; state.reqOpen = null; render(); return; }
+    if (act === "sel") { state.sel[d.kind] = id; state.reqOpen = null; state.acct = null; render(); return; }
     if (act === "go") { state.sel[d.view] = id; if (d.view === "payments") state.filter.payments = "waiting"; if (d.view === "reports") state.filter.reports = "review"; if (d.view === "support") state.filter.support = "open"; if (d.view === "payouts") state.filter.payouts = "pending"; if (location.hash.slice(1) === d.view) { render(); } else location.hash = d.view; return; }
     if (act === "verify") return run(() => Admin.verifyPayment(id), "Payment verified. Certificate issued.");
     if (act === "notfound") return run(() => Admin.paymentNotFound(id), "Marked not found. The applicant can enter the reference again.");
@@ -486,6 +509,18 @@
     if (act === "reopen") return run(() => Admin.setTicketStatus(d.uid, id, "open"), "Request reopened.");
     if (act === "wd-paid") return run(async () => { await Admin.processWithdrawal(Number(id), "paid", state.notes[d.key + ":ref"], state.notes[d.key]); delete state.notes[d.key]; delete state.notes[d.key + ":ref"]; }, "Marked as paid.");
     if (act === "wd-reject") return run(async () => { await Admin.processWithdrawal(Number(id), "rejected", "", state.notes[d.key]); delete state.notes[d.key]; }, "Marked as not paid. The amount is back in the reviewer's balance.");
+    if (act === "acct-open") { state.acct = { id, kind: d.kind }; render(); return; }
+    if (act === "acct-cancel") { state.acct = null; render(); return; }
+    if (act === "acct-disable") return run(async () => { await Admin.setDisabled(id, true, state.notes["dn:" + id]); delete state.notes["dn:" + id]; state.acct = null; }, "Account deactivated. They are signed out.");
+    if (act === "acct-enable") return run(() => Admin.setDisabled(id, false), "Account reactivated.");
+    if (act === "acct-level") return run(async () => { await Admin.setLevel(id, state.notes["lvl:" + id]); delete state.notes["lvl:" + id]; }, "Level saved.");
+    if (act === "acct-credit" || act === "acct-debit") {
+      const raw = String(state.notes["ba:" + id] || "").replace(",", ".").trim(), n = Number(raw);
+      if (!raw || !isFinite(n) || n <= 0) { toast("Enter an amount greater than zero."); return; }
+      const sign = act === "acct-debit" ? -1 : 1;
+      return run(async () => { await Admin.adjustBalance(id, sign * n, state.notes["bn:" + id]); delete state.notes["ba:" + id]; delete state.notes["bn:" + id]; }, sign > 0 ? "Balance credited." : "Balance debited.");
+    }
+    if (act === "acct-revoke") return run(async () => { await Admin.revokeCertification(id, state.notes["rv:" + id]); delete state.notes["rv:" + id]; state.acct = null; }, "Certification revoked. They are back at the payment step.");
     if (act === "brief-new") { state.editing = "new"; render(); return; }
     if (act === "brief-edit") { state.editing = Number(id); render(); return; }
     if (act === "brief-close") { state.editing = null; render(); return; }
