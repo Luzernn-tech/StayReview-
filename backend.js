@@ -33,7 +33,7 @@
   }
   function ok(res) { if (res && res.error) throw new Error(friendly(res.error)); return res ? res.data : null; }
   const iso = () => new Date().toISOString();
-  const pub = (p, email) => p ? { id: p.id, name: p.name, email: p.email || email, strength: p.strength, location: p.location, createdAt: p.created_at, isAdmin: !!p.is_admin } : null;
+  const pub = (p, email) => p ? { id: p.id, name: p.name, email: p.email || email, strength: p.strength, location: p.location, createdAt: p.created_at, isAdmin: !!p.is_admin, disabled: !!p.disabled, disabledNote: p.disabled_note || "", levelOverride: p.level_override == null ? null : Number(p.level_override) } : null;
 
   /* ---------- public data: briefs, rules and settings (loaded once per page) ---------- */
   let settingsCache = { cert: {} };
@@ -73,6 +73,7 @@
     async me() {
       if (meCache && Date.now() - meAt < 15000) return meCache;
       try { meCache = await currentProfile(); } catch (e) { meCache = null; }
+      if (meCache && meCache.disabled && !meCache.isAdmin) { meCache = null; try { await sb.auth.signOut(); } catch (e) {} }
       meAt = Date.now(); return meCache;
     },
     async register({ name, email, password, strength, location }) {
@@ -91,7 +92,10 @@
     async login(email, password) {
       const res = await sb.auth.signInWithPassword({ email: String(email || "").trim().toLowerCase(), password: String(password || "") });
       if (res.error) throw new Error(friendly(res.error));
-      meCache = null; return Api.me();
+      meCache = null;
+      const prof = await currentProfile().catch(() => null);
+      if (prof && prof.disabled && !prof.isAdmin) { try { await sb.auth.signOut(); } catch (e) {} throw new Error("This account has been deactivated. Please contact support."); }
+      return Api.me();
     },
     async logout() { meCache = null; try { await sb.auth.signOut(); } catch (e) {} },
     async changePassword(userId, current, next) {
@@ -124,7 +128,7 @@
       await ready();
       const dayAgo = new Date(Date.now() - 864e5).toISOString();
       const [p, c, r, t, a] = await Promise.all([
-        sb.from("profiles").select("saved").eq("id", userId).maybeSingle(),
+        sb.from("profiles").select("saved,level_override").eq("id", userId).maybeSingle(),
         sb.from("certifications").select("cert").eq("user_id", userId).maybeSingle(),
         sb.from("reservations").select("brief_id,data").eq("user_id", userId),
         sb.from("tickets").select("data,created_at").eq("user_id", userId).order("created_at", { ascending: false }),
@@ -132,7 +136,7 @@
       ]);
       const reservations = {}; (ok(r) || []).forEach(x => { reservations[x.brief_id] = x.data; });
       const pr = ok(p), cr = ok(c);
-      return { saved: (pr && pr.saved) || [], reservations, cert: cr ? cr.cert : null, tickets: (ok(t) || []).map(x => x.data), applyLog: (ok(a) || []).map(x => x.created_at) };
+      return { saved: (pr && pr.saved) || [], levelOverride: pr && pr.level_override != null ? Number(pr.level_override) : null, reservations, cert: cr ? cr.cert : null, tickets: (ok(t) || []).map(x => x.data), applyLog: (ok(a) || []).map(x => x.created_at) };
     },
     async _saveData() { throw new Error("Not available with the server backend."); },
     async setSaved(userId, ids) { ok(await sb.from("profiles").update({ saved: ids }).eq("id", userId)); return Api.getData(userId); },
@@ -247,23 +251,28 @@
     async claimFirstAdmin() { throw new Error("Admin accounts are set up in the database."); },
     async all() {
       await this._guard(); await ready();
-      const [p, c, r, t, a, b] = await Promise.all([
+      const [p, c, r, t, a, b, adj] = await Promise.all([
         sb.from("profiles").select("*").eq("is_admin", false),
         sb.from("certifications").select("user_id,cert"),
         sb.from("reservations").select("user_id,brief_id,data"),
         sb.from("tickets").select("user_id,data,created_at"),
         sb.from("apply_log").select("user_id,created_at").gt("created_at", new Date(Date.now() - 864e5).toISOString()),
-        sb.from("briefs").select("id,position,paused,data").order("position", { ascending: true })
+        sb.from("briefs").select("id,position,paused,data").order("position", { ascending: true }),
+        sb.from("balance_adjustments").select("user_id,amount,note,created_at").order("created_at", { ascending: false })
       ]);
       adminBriefs = ok(b) || [];
       const by = (rows) => { const m = {}; (rows || []).forEach(x => { (m[x.user_id] = m[x.user_id] || []).push(x); }); return m; };
       const certs = {}; (ok(c) || []).forEach(x => { certs[x.user_id] = x.cert; });
-      const res = by(ok(r)), tix = by(ok(t)), log = by(ok(a));
+      const res = by(ok(r)), tix = by(ok(t)), log = by(ok(a)), adjs = by(ok(adj));
       return (ok(p) || []).map(pr => {
         const reservations = {}; (res[pr.id] || []).forEach(x => { reservations[x.brief_id] = x.data; });
-        return { user: pub(pr), data: { saved: pr.saved || [], reservations, cert: certs[pr.id] || null, tickets: (tix[pr.id] || []).sort((x, y) => new Date(y.created_at) - new Date(x.created_at)).map(x => x.data), applyLog: (log[pr.id] || []).map(x => x.created_at) } };
+        return { user: pub(pr), data: { saved: pr.saved || [], levelOverride: pr.level_override == null ? null : Number(pr.level_override), adjustments: (adjs[pr.id] || []).map(x => ({ amount: Number(x.amount), note: x.note, at: x.created_at })), reservations, cert: certs[pr.id] || null, tickets: (tix[pr.id] || []).sort((x, y) => new Date(y.created_at) - new Date(x.created_at)).map(x => x.data), applyLog: (log[pr.id] || []).map(x => x.created_at) } };
       });
     },
+    async setDisabled(userId, disabled, note) { await this._guard(); ok(await sb.rpc("admin_set_disabled", { p_user: userId, p_disabled: !!disabled, p_note: note || "" })); },
+    async setLevel(userId, level) { await this._guard(); ok(await sb.rpc("admin_set_level", { p_user: userId, p_level: level == null || level === "" ? null : Number(level) })); },
+    async adjustBalance(userId, amount, note) { await this._guard(); return ok(await sb.rpc("admin_adjust_balance", { p_user: userId, p_amount: Number(amount), p_note: note || "" })); },
+    async revokeCertification(userId, note) { await this._guard(); ok(await sb.rpc("admin_revoke_certification", { p_user: userId, p_note: note || "" })); },
     async _mutateCert(userId, fn) { await this._guard(); const c = await loadCert(userId); if (!c) throw new Error("No certification record."); const out = fn(c); await saveCert(userId, c); return out || c; },
     async _mutateRes(userId, jobId, fn) {
       await this._guard();
@@ -377,4 +386,3 @@
     }
   });
 })();
-
