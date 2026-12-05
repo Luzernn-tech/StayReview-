@@ -49,6 +49,7 @@ body .rounded-2xl.bg-ivory, body .rounded-xl.bg-ivory { transition: transform .3
 body .bg-alabaster.border, body .bg-parchment.border-l-4 { box-shadow: 0 1px 0 rgba(255, 255, 255, .7) inset; }
 
 /* 5. Dark panels: depth with a brass glow in the corner and fine grain */
+body .price-ring { background-color: #1D231E; }
 body .bg-forest, body .price-ring, body .bg-charcoal\/90 {
   background-image:
     radial-gradient(620px 300px at 100% 0%, rgba(158, 130, 92, .20), transparent 65%),
