@@ -241,6 +241,32 @@
       </div>
     </section>
 
+    <!-- EARNINGS ESTIMATOR -->
+    <section id="earnings" class="py-16 sm:py-24 border-t border-sand/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="sr-earn rounded-3xl overflow-hidden text-ivory p-6 sm:p-10 lg:p-14 grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14">
+          <div class="space-y-5 min-w-0">
+            <div class="text-[11px] font-bold uppercase tracking-[0.18em] text-brass-light">Earnings estimator</div>
+            <h2 class="font-serif text-3xl sm:text-4xl font-medium leading-tight">See what a week could look like.</h2>
+            <p class="text-sm text-parchment/75 leading-relaxed">Pick a level and how many reports you plan to submit. Rewards are paid only for approved reports, so treat this as a range, not a promise.</p>
+            <div id="earnLevels" class="flex flex-wrap gap-2" role="group" aria-label="Reviewer level"></div>
+            <div>
+              <div class="flex justify-between text-xs text-parchment/80 mb-1.5"><label for="earnWeek">Reports per week</label><strong id="earnWeekVal" class="text-white">8</strong></div>
+              <input id="earnWeek" type="range" min="1" max="20" value="8" class="sr-range w-full" />
+            </div>
+          </div>
+          <div class="space-y-4 min-w-0">
+            <div class="rounded-2xl p-6 sm:p-7 border border-brass-light/40 bg-white/5">
+              <div class="text-[11px] uppercase tracking-[0.14em] text-parchment/70">Estimated per week</div>
+              <div class="font-serif text-4xl sm:text-5xl mt-2 leading-none"><span id="earnLow">$8</span><span class="text-parchment/50 text-2xl sm:text-3xl"> to </span><span id="earnHigh" class="text-brass-light">$32</span></div>
+              <p id="earnNote" class="text-xs text-parchment/70 mt-3 leading-relaxed"></p>
+            </div>
+            <div id="earnLadder" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- HOW IT WORKS -->
     <section id="how-it-works" class="py-20 sm:py-28 bg-forest text-ivory relative overflow-hidden">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -1499,5 +1525,24 @@
     if (state.guestSaved.size) scheduleNudge();
   })();
   </script>
+<script>
+(function () {
+  try {
+    var R = (window.SR_RULES && window.SR_RULES.levels) || [{level:1,name:"Starter",minApproved:0,maxOpen:2,maxReward:4},{level:2,name:"Trusted",minApproved:3,maxOpen:3,maxReward:5},{level:3,name:"Senior",minApproved:8,maxOpen:4,maxReward:6}];
+    var lv = R[0].level, wk = 8;
+    var $ = function (id) { return document.getElementById(id); };
+    function draw() {
+      var cur = R.filter(function (l) { return l.level === lv; })[0] || R[0];
+      $("earnLevels").innerHTML = R.map(function (l) { var on = l.level === lv; return '<button type="button" data-l="' + l.level + '" aria-pressed="' + on + '" class="sr-chip' + (on ? ' is-on' : '') + '">Level ' + l.level + ' · ' + l.name + '</button>'; }).join("");
+      $("earnLadder").innerHTML = R.map(function (l) { var on = l.level === lv; return '<div class="sr-rung' + (on ? ' is-on' : '') + '"><span class="sr-rung-n">' + l.level + '</span><div class="min-w-0"><div class="text-sm font-semibold">' + l.name + '</div><div class="text-xs text-parchment/70">' + (l.minApproved ? 'After ' + l.minApproved + ' approved reports' : 'Start here') + ' · ' + l.maxOpen + ' open at once · briefs up to $' + l.maxReward + '</div></div></div>'; }).join("");
+      $("earnWeekVal").textContent = wk; $("earnLow").textContent = "$" + wk; $("earnHigh").textContent = "$" + (wk * cur.maxReward);
+      $("earnNote").textContent = wk + " approved reports at $1 to $" + cur.maxReward + " each. Level " + cur.level + " briefs go up to $" + cur.maxReward + ". Only approved reports are paid.";
+    }
+    $("earnLevels").addEventListener("click", function (e) { var b = e.target.closest("button[data-l]"); if (b) { lv = Number(b.getAttribute("data-l")); draw(); } });
+    $("earnWeek").addEventListener("input", function (e) { wk = Number(e.target.value); draw(); });
+    draw();
+  } catch (e) {}
+})();
+</script>
 </body>
 </html>

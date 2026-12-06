@@ -112,3 +112,27 @@ body .font-serif.text-4xl, body .font-serif.text-5xl, body .font-serif.text-6xl 
   body .rounded-2xl.bg-ivory.shadow-editorial:not(:has(form)):hover { transform: none; }
 }
 @media print { body::before { display: none; } body { background: #fff; } }
+
+/* ===== Colour and touch upgrade (approved homepage redesign) ===== */
+/* Brass gradient on key accents, same palette values, richer finish */
+body .btn-primary { border: 1px solid rgba(199, 174, 139, .25); }
+body .text-brass-dark.uppercase { background: linear-gradient(90deg, #7D6443, #9E825C 60%, #B79C73); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+body .bg-brass\/90 { background-image: linear-gradient(180deg, #B79C73, #9E825C); }
+/* Hero: warm glow behind the headline and a deeper lift on the picture */
+body #home { background-image: radial-gradient(760px 420px at 8% 0%, rgba(199, 174, 139, .30), transparent 62%), radial-gradient(520px 420px at 96% 90%, rgba(40, 90, 72, .10), transparent 65%); }
+body #home .shadow-floating { box-shadow: 0 50px 90px -34px rgba(29, 35, 30, .55), 0 0 0 1px rgba(158, 130, 92, .25); }
+/* Statistic numbers in brass gradient */
+body #statBriefs, body #statRewards, body #statSlots { background: linear-gradient(180deg, #1D231E, #4A3F2B); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+/* Dark workflow band: forest with emerald depth */
+body #how-it-works.bg-forest { background-image: radial-gradient(760px 420px at 100% 0%, rgba(158, 130, 92, .26), transparent 62%), radial-gradient(700px 480px at 0% 100%, rgba(31, 90, 70, .45), transparent 62%), linear-gradient(180deg, #1D231E, #16201A); }
+body #how-it-works .bg-charcoal\/90 { background-image: linear-gradient(180deg, rgba(255, 255, 255, .05), transparent 50%); border-color: rgba(199, 174, 139, .22); transition: transform .35s var(--sr-ease), border-color .35s; }
+@media (hover: hover) { body #how-it-works .bg-charcoal\/90:hover { transform: translateY(-4px); border-color: rgba(199, 174, 139, .6); } }
+/* Earnings estimator */
+.sr-earn { background: radial-gradient(700px 400px at 100% 0%, rgba(158, 130, 92, .28), transparent 62%), radial-gradient(600px 420px at 0% 100%, rgba(31, 90, 70, .40), transparent 62%), linear-gradient(160deg, #1D231E, #16201A); box-shadow: 0 40px 80px -40px rgba(29, 35, 30, .6), 0 0 0 1px rgba(158, 130, 92, .25); }
+.sr-chip { padding: 9px 16px; border-radius: 999px; border: 1px solid rgba(247, 245, 240, .3); background: transparent; color: #F7F5F0; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+.sr-chip:hover { border-color: #C7AE8B; }
+.sr-chip.is-on { background: linear-gradient(180deg, #C7AE8B, #9E825C); color: #1D231E; border-color: transparent; }
+.sr-rung { display: flex; align-items: center; gap: 14px; padding: 13px 16px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, .12); transition: border-color .25s, background .25s; }
+.sr-rung.is-on { border-color: rgba(199, 174, 139, .7); background: rgba(199, 174, 139, .10); }
+.sr-rung-n { width: 34px; height: 34px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-family: "Playfair Display", Georgia, serif; font-size: 17px; background: rgba(199, 174, 139, .18); color: #C7AE8B; flex-shrink: 0; }
+.sr-range { accent-color: #C7AE8B; height: 28px; }
