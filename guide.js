@@ -103,6 +103,19 @@
       idle: ["Touchez-moi pour une blague !", "Envie d'être charrié ? Touchez-moi."]
     }
   };
+  var EM = { joke: "😂", roast: "🔥", quiz: "🎯", fact: "💡", earn: "💰", another: "🔁", nice: "🥺", briefs: "📋", cert: "🎓", again: "🔁", surprise: "🎲", otherType: "🎭", rb: "🌐", rt: "🏨", rp: "⏰", back: "↩" };
+  ["en", "sw", "fr"].forEach(function (l) { var u = T[l].ui; Object.keys(EM).forEach(function (k) { if (u[k] && u[k].indexOf(EM[k]) < 0) u[k] = EM[k] + " " + u[k]; }); });
+  var EMOJI_RE = /\p{Extended_Pictographic}/u;
+  var KW = [[/Christmas|festive|holiday|season|tree|carol/i, "🎄"], [/cocoa/i, "☕"], [/pillow|sleep|nap\b|bed\b|mattress|dreams/i, "😴"], [/buffet|croissant|breakfast|toast/i, "🥐"], [/Wi-Fi|wifi/i, "📶"], [/pool|ocean|water|hydration/i, "💧"], [/ghost|boo/i, "👻"], [/elevator/i, "🛗"], [/passport|travel|suitcase|plane|pilot|map/i, "✈️"], [/register|certif|application|apply/i, "📝"], [/brief|reserve/i, "📋"], [/reward|\$|earn|paid|approved|balance/i, "💰"], [/star|rating|five/i, "⭐"], [/lobby|hotel|room|suite/i, "🏨"], [/review/i, "📝"]];
+  var POOLS = { roast: ["😏", "🔥", "😅", "🙃"], tease: ["😏", "😂", "🔔", "😤"], charm: ["✨", "💛", "😌", "🥹"], tip: ["💡", "👀", "📌"], greet: ["👋"], fact: ["🤓", "💡"], earn: ["💰"], noel: ["🙂"] };
+  function emo(t, k) {
+    if (!k || EMOJI_RE.test(t)) return t;
+    var e = "";
+    if (k === "noel") { e = /^\.{2,}/.test(t) ? "😴" : /quiet|silence|peace/i.test(t) ? "🤫" : /Christmas/i.test(t) ? "🎄" : /cocoa/i.test(t) ? "☕" : /lights/i.test(t) ? "✨" : "🙂"; }
+    else if (k === "tip" || k === "charm" || k === "fact" || k === "earn") { for (var i = 0; i < KW.length; i++) { if (KW[i][0].test(t)) { e = KW[i][1]; break; } } }
+    if (!e) { var p = POOLS[k] || POOLS.charm; e = p[Math.floor(Math.random() * p.length)]; }
+    return t + " " + e;
+  }
   function L() { return T[lang] || T.en; }
   function S(k) { return (L().ui && L().ui[k]) || T.en.ui[k]; }
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
@@ -126,7 +139,8 @@
     "contact.html": ["Got a question? A real person reads every message."],
     "terms.html": ["Legal stuff. Take your time, it's here so everyone knows the rules."],
     "privacy.html": ["Your details are handled with care. Questions? Use the Contact page."],
-    "cookies.html": ["Just a small note about cookies. Nothing scary."]
+    "cookies.html": ["Just a small note about cookies. Nothing scary."],
+    "404.html": ["Lost? Even I get lost in big hotels. Head back to the homepage.", "This page checked out early. The briefs are still open."]
   };
 
   /* ---------------- UI ---------------- */
@@ -165,6 +179,11 @@
     "@keyframes srgWave{0%,100%{transform:rotate(0)}50%{transform:rotate(-28deg)}}" +
     "@media (prefers-reduced-motion:reduce){.srg.move{transition:none}.srg-bell svg,.srg-bell .eye,.srg.talk .srg-bell .arm{animation:none}.srg-pop{transition:none}}" +
     ".srn .srg-pop{background:linear-gradient(160deg,#F6FBF4,#E2F0E1);border-color:#9DBF9D;box-shadow:0 0 0 3px rgba(157,191,157,.2),0 22px 44px -16px rgba(20,32,26,.5);font-size:13.5px}.srn .srg-pop:before{background:#EEF7EC;border-color:#9DBF9D}.srn .srg-name{color:#2E6B4A}.srn .srg-name:before{background:linear-gradient(145deg,#E25A64,#B3202A)}.srn .srg-msg{margin:0;color:#1F3A2C}.srn .srg-bell{cursor:pointer}.srn.tip .srg-head{position:static;margin-bottom:3px}.srn.tip .srg-name{display:block}" +
+    ".srg-bell .bhat{display:none;transform-origin:34px 30px}.srg.hat .srg-bell .bhat{display:block;animation:srgPop .5s cubic-bezier(.16,1,.3,1)}" +
+    ".srn .zzz{display:none;position:absolute;left:44px;top:-8px;font:700 13px 'DM Sans',system-ui,sans-serif;color:#2E6B4A;letter-spacing:.05em;animation:srgZ 2.6s ease-in-out infinite;pointer-events:none}.srn.sleep .zzz{display:block}.srn.sleep .srg-bell svg{animation-duration:6s}" +
+    ".srn.hop .srg-bell svg{animation:srgHop .7s ease-out 2}" +
+    "@keyframes srgPop{0%{transform:translateY(-14px) scale(.6);opacity:0}100%{transform:none;opacity:1}}@keyframes srgHop{0%,100%{transform:translateY(0)}40%{transform:translateY(-16px)}}@keyframes srgZ{0%{opacity:0;transform:translate(0,6px)}30%{opacity:1}100%{opacity:0;transform:translate(8px,-10px)}}" +
+    "@media (prefers-reduced-motion:reduce){.srn .zzz,.srn.hop .srg-bell svg,.srg.hat .srg-bell .bhat{animation:none}}" +
     "@media print{.srg{display:none}}";
   var svg = '<svg viewBox="0 0 68 76" width="68" height="76" aria-hidden="true">' +
     '<ellipse cx="34" cy="71" rx="20" ry="3.5" fill="rgba(20,32,26,.25)"/><rect x="12" y="60" width="44" height="8" rx="4" fill="#7D6443"/>' +
@@ -175,6 +194,7 @@
     '<g class="eye"><ellipse cx="27" cy="46" rx="3.2" ry="4.2" fill="#14201A"/><circle cx="28" cy="44.5" r="1.1" fill="#fff"/></g><g class="eye"><ellipse cx="41" cy="46" rx="3.2" ry="4.2" fill="#14201A"/><circle cx="42" cy="44.5" r="1.1" fill="#fff"/></g>' +
     '<circle cx="22" cy="52" r="3" fill="#E9A58F" opacity=".6"/><circle cx="46" cy="52" r="3" fill="#E9A58F" opacity=".6"/><path d="M29 53c2 3 8 3 10 0" stroke="#14201A" stroke-width="1.8" stroke-linecap="round" fill="none"/>' +
     '<g class="arm"><path d="M57 50c5-2 8-7 7-12" stroke="#8A6B3B" stroke-width="3.2" stroke-linecap="round" fill="none"/><circle cx="64" cy="37" r="3.6" fill="#fff" stroke="#E2DAC8"/></g>' +
+    '<g class="bhat"><path d="M19 31c1-13 9-21 19-19 6 1 11 6 11 19z" fill="#C4202C"/><rect x="17" y="28" width="34" height="7" rx="3.5" fill="#fff"/><path d="M40 11c4-3 8-1 9 3" stroke="#C4202C" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="49" cy="15" r="4.4" fill="#fff"/></g>' +
     '<defs><linearGradient id="srgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EBD3A2"/><stop offset="1" stop-color="#B08D57"/></linearGradient></defs></svg>';
 
   var root, pop, headEl, msgBox, optsBox, offBtn, langBox;
@@ -213,7 +233,7 @@
   function show(lines, opts, mode) {
     if (!root) return;
     root.classList.remove("tip", "open", "talk"); root.classList.add(mode === "tip" ? "tip" : "open"); if (mode === "tip") root.classList.add("talk");
-    msgBox.innerHTML = ""; lines.forEach(function (l) { var s = document.createElement("span"); s.className = "srg-msg" + (l.cls ? " " + l.cls : ""); s.textContent = l.t || l; msgBox.appendChild(s); });
+    msgBox.innerHTML = ""; lines.forEach(function (l) { var s = document.createElement("span"); s.className = "srg-msg" + (l.cls ? " " + l.cls : ""); var tx = l.t || l; if (l.cls === "q" && !EMOJI_RE.test(tx)) tx += " 🤔"; else if (l.cls === "a" && !EMOJI_RE.test(tx)) tx += " 😂"; else if (l.k) tx = emo(tx, l.k); s.textContent = tx; msgBox.appendChild(s); });
     optsBox.innerHTML = "";
     (opts || []).forEach(function (o) { var b = document.createElement("button"); b.type = "button"; b.className = "srg-opt" + (o.cls ? " " + o.cls : ""); b.textContent = o.l; b.addEventListener("click", function (e) { e.stopPropagation(); o.f(); }); optsBox.appendChild(b); });
     setHead(); requestAnimationFrame(fitPop); fitPop();
@@ -228,7 +248,7 @@
   }
   function go(hash, url) { close(); if (path === "index.html" || path === "") { var el = document.querySelector(hash); if (el) el.scrollIntoView({ behavior: "smooth" }); } else location.href = url; }
   function menu(first) {
-    busy = true; clearTimeout(tipT);
+    busy = true; clearTimeout(tipT); scriptId++; tipBusy = false;
     var o = [{ l: S("joke"), f: jokeMenu }, { l: S("roast"), f: roastMenu }];
     if (lang === "en") o.push({ l: S("quiz"), f: quiz1 });
     o.push({ l: S("fact"), f: fact }, { l: S("earn"), f: earn });
@@ -257,14 +277,14 @@
     show([{ t: S("pickRoast") }], [{ l: S("rb"), f: function () { roast("roastB"); } }, { l: S("rt"), f: function () { roast("roastT"); } }, { l: S("rp"), f: function () { roast("roastP"); } }, { l: S("back"), cls: "ghost", f: function () { menu(false); } }]);
   }
   function roast(k) {
-    show([{ t: pick(G(k)) }], [{ l: S("again"), f: function () { roast(k); } }, { l: S("nice"), f: nice }, { l: S("back"), cls: "ghost", f: function () { menu(false); } }]);
+    show([{ t: pick(G(k)), k: "roast" }], [{ l: S("again"), f: function () { roast(k); } }, { l: S("nice"), f: nice }, { l: S("back"), cls: "ghost", f: function () { menu(false); } }]);
   }
-  function nice() { show([{ t: G("nicer") }], ctas().concat([{ l: S("back"), cls: "ghost", f: function () { menu(false); } }])); }
+  function nice() { show([{ t: G("nicer"), k: "charm" }], ctas().concat([{ l: S("back"), cls: "ghost", f: function () { menu(false); } }])); }
   function fact() {
     var a = G("facts"), i; do { i = Math.floor(Math.random() * a.length); } while (a.length > 1 && i === factI); factI = i;
-    show([{ t: a[i] }], more(S("another"), fact));
+    show([{ t: a[i], k: "fact" }], more(S("another"), fact));
   }
-  function earn() { show([{ t: G("earn") }], ctas().concat([{ l: S("back"), cls: "ghost", f: function () { menu(false); } }])); }
+  function earn() { show([{ t: G("earn"), k: "earn" }], ctas().concat([{ l: S("back"), cls: "ghost", f: function () { menu(false); } }])); }
   function quiz1() {
     show([{ t: T.en.ui.q1, cls: "q" }], T.en.q1.map(function (p) { return { l: p[0], f: function () { qa.p = p[1]; quiz2(); } }; }));
   }
@@ -298,26 +318,26 @@
   function banter() {
     if (!root || document.hidden || busy || root.classList.contains("open") || modalOpen() || tipBusy) { sched(5000); return; }
     var r = Math.random(), en = lang === "en";
-    if (noel && en && r < .3) { return duo(); }
+    if (noel && en && r < .3) { return Math.random() < .35 ? advice() : duo(); }
     if (r < .38) { /* joke */
       var j = freshPick("j", allJokes()); tipBusy = true;
       speak([{ t: j[0], cls: "q" }], 2300);
       setTimeout(function () { if (!root || root.classList.contains("open")) { tipBusy = false; return; } speak([{ t: j[0], cls: "q" }, { t: j[1], cls: "a" }], 5200, function () { tipBusy = false; }); }, 2300);
     } else if (r < .66) { /* roast */
       var k = ["roastB", "roastT", "roastP"][Math.floor(Math.random() * 3)]; var rr = freshPick(k, G(k));
-      speak([{ t: rr }], Math.max(5200, rr.length * 70));
+      speak([{ t: rr, k: "roast" }], Math.max(5200, rr.length * 70));
     } else if (r < .84 && en) { /* charm / festive */
       var pool = festive() && Math.random() < .5 ? FEST : CHARM; var c = freshPick("c", pool);
-      speak([{ t: c }], Math.max(5200, c.length * 68));
+      speak([{ t: c, k: "charm" }], Math.max(5200, c.length * 68));
     } else { /* section / page tip */
-      var a = tips(); if (a.length) { var m = a[tipIdx++ % a.length]; speak([{ t: m }], Math.max(5200, m.length * 66)); }
+      var a = tips(); if (a.length) { var m = a[tipIdx++ % a.length]; speak([{ t: m, k: "tip" }], Math.max(5200, m.length * 66)); }
     }
     sched(13000 + Math.random() * 9000);
   }
   function tip() { banter(); }
   function greet() {
     var g = lang === "sw" ? "Habari, mkaguzi! Mimi ni Bellamy, mhudumu wako. Nibonyeze!" : lang === "fr" ? "Bonjour, testeur ! Moi, c'est Bellamy. Touchez-moi !" : (festive() ? "Merry Christmas, reviewer! I'm Bellamy, your concierge. Tap me, or just stay and I'll entertain you." : "Hey there, reviewer! I'm Bellamy, your concierge. Tap me, or just stay and I'll entertain you.");
-    speak([{ t: g }], 6500);
+    speak([{ t: g, k: "greet" }], 6500);
     sched(9000);
   }
   function sched(ms) { clearTimeout(tipT); tipT = setTimeout(banter, ms); }
@@ -339,7 +359,60 @@
   }
 
   /* ---- festive friend: Noel ---- */
-  var nroot, nmsg, npop, noel = false, nWander, nHide;
+  var nroot, nmsg, npop, noel = false, nWander, nHide, scriptId = 0;
+  function NG() {
+    var li = loggedIn();
+    if (path === "index.html" || path === "") return li ? ["1️⃣ Open your dashboard. 🏠", "2️⃣ Reserve a brief you like. 📋", "3️⃣ Submit before your reserved date. ⭐"] : ["1️⃣ Tap Register and finish the short application. 📝", "2️⃣ Browse the briefs and reserve one you like. 📋", "3️⃣ Rate, write your review, get paid once it's approved. ⭐"];
+    if (path === "dashboard.html") return ["1️⃣ Check your reservations. 📋", "2️⃣ Submit before the reserved date. ⏰", "3️⃣ Watch your balance after approval. 💰"];
+    if (path === "certification.html") return ["1️⃣ Fill in the short application. 📝", "2️⃣ Pay the one-time certificate fee. 💳", "3️⃣ We verify it in about ten minutes. ⏱️"];
+    if (path === "contact.html") return ["1️⃣ Give us your account email. 📧", "2️⃣ Describe your question. 💬", "3️⃣ A real person replies. 🙂"];
+    if (path === "404.html") return ["1️⃣ Don't panic. 🙂", "2️⃣ Use the menu or go home. 🏠", "3️⃣ The briefs are waiting. 📋"];
+    return ["1️⃣ Read at your own pace. 📖", "2️⃣ Questions? Use the Contact page. 💬", "3️⃣ Then head back to the briefs. 📋"];
+  }
+  function play(steps, done) {
+    var id = ++scriptId, i = 0; tipBusy = true;
+    (function next() {
+      if (id !== scriptId || !root) return;
+      if (i >= steps.length) { tipBusy = false; if (done) done(); return; }
+      var st = steps[i++], hold = st.hold || 3200; if (typeof st.t === "function") st = { who: st.who, t: st.t(), hold: st.hold, fn: st.fn, k: st.k };
+      if (st.fn) st.fn();
+      if (st.who === "b") speak([{ t: st.t, k: st.k || "tease" }], hold); else if (st.who === "n") nSay(st.t, hold);
+      setTimeout(next, hold + 380);
+    })();
+  }
+  function wakeNoel() { if (!nroot) return; nroot.classList.remove("sleep"); nroot.classList.add("hop"); setTimeout(function () { if (nroot) nroot.classList.remove("hop"); }, 1500); }
+  function hatOn() { if (!root) return; root.classList.add("hat"); try { sessionStorage.setItem("sr_bhat", "1"); } catch (e) {} }
+  function opening() {
+    var first = true; try { first = sessionStorage.getItem("sr_guide_seen") !== "1"; sessionStorage.setItem("sr_guide_seen", "1"); } catch (e) {}
+    if (!noel) { greet(); return; }
+    if (first) {
+      play([
+        { who: "b", t: "Hey there, reviewer! I'm Bellamy, your concierge.", k: "greet", hold: 3000 },
+        { who: "b", t: "Ahem. Wake up, Noel... 🔔", hold: 2400 },
+        { who: "b", t: "NOEL! We have guests! 😤🔔", hold: 2400 },
+        { who: "n", t: "...I'm up. Merry Christmas, everyone. 🎄", hold: 3000, fn: wakeNoel },
+        { who: "b", t: "There he is! Noel, tell them how this place works.", hold: 3000 },
+        { who: "n", t: function () { return NG()[0]; }, hold: 3600 }, { who: "n", t: function () { return NG()[1]; }, hold: 3600 },
+        { who: "b", t: "Two whole sentences. Who is this?! 😂", hold: 2800 },
+        { who: "n", t: function () { return NG()[2]; }, hold: 3600 },
+        { who: "b", t: "Okay, my turn. Let me put on a hat and match you, Noel. 🎅", hold: 3300, fn: function () { setTimeout(hatOn, 1500); } },
+        { who: "n", t: "...Suits you. 🙂", hold: 2400 },
+        { who: "b", t: "I look incredible. You're welcome, reviewers. ✨", hold: 3200 }
+      ], function () { sched(9000); });
+    } else {
+      if (root) { try { if (sessionStorage.getItem("sr_bhat") === "1") root.classList.add("hat"); } catch (e) {} }
+      wakeNoel();
+      play([
+        { who: "b", t: "Back again? Noel, what do we do on this page? 🤔", hold: 3200 },
+        { who: "n", t: function () { return NG()[0]; }, hold: 3400 }, { who: "n", t: function () { return NG()[1]; }, hold: 3400 },
+        { who: "b", t: "Noel, you're on fire today. 😏🔥", hold: 2800 }
+      ], function () { sched(9000); });
+    }
+  }
+  function advice() {
+    var g = NG(); tipBusy = true;
+    play([{ who: "b", t: "Noel, any advice for this page? 🤔", hold: 3000 }, { who: "n", t: g[Math.floor(Math.random() * g.length)], hold: 3600 }, { who: "b", t: pick(["Wise as ever. Hardly speaks, always right. 😌", "See? Quiet people give the best directions. 👏", "Noel, that was a lot of words. Take a nap. 😴"]), hold: 3200 }], function () { sched(14000 + Math.random() * 8000); });
+  }
   function festive() { var d = new Date(), m = d.getMonth(), day = d.getDate(); return (m === 11) || (m === 0 && day <= 6) || /[?&]noel=1/.test(location.search); }
   var NSVG = '<svg viewBox="0 0 68 76" width="68" height="76" aria-hidden="true"><ellipse cx="34" cy="71" rx="20" ry="3.5" fill="rgba(20,32,26,.25)"/><rect x="12" y="60" width="44" height="8" rx="4" fill="#6E7A82"/>' +
     '<path d="M10 60c0-17 10-30 24-30s24 13 24 30z" fill="url(#srnG)" stroke="#6E7A82" stroke-width="1.5"/><path d="M18 52c1-9 6-16 13-19" stroke="rgba(255,255,255,.75)" stroke-width="3" stroke-linecap="round" fill="none"/>' +
@@ -377,28 +450,28 @@
   }
   var nPos = { x: 0, y: 0 };
   function nSay(t, hold) {
-    if (!nroot) return; nmsg.textContent = t; nroot.classList.add("talk");
+    if (!nroot) return; nmsg.textContent = emo(t, "noel"); nroot.classList.add("talk");
     var h = npop.offsetHeight, top = 0; if (nPos.y + h > vh() - 8) top = (vh() - 8) - (nPos.y + h); npop.style.top = top + "px";
     clearTimeout(nHide); nHide = setTimeout(function () { if (nroot) nroot.classList.remove("talk"); }, hold || 3200);
   }
   function duo() {
     var sc = freshPick("s", SCENES); tipBusy = true; nPlace(false);
-    speak([{ t: sc[0] }], 3500, function () {
+    speak([{ t: sc[0], k: "tease" }], 3500, function () {
       setTimeout(function () {
         nSay(sc[1], 3000);
-        if (sc[2]) setTimeout(function () { speak([{ t: sc[2] }], 3000, function () { tipBusy = false; }); }, 3300); else tipBusy = false;
+        if (sc[2]) setTimeout(function () { speak([{ t: sc[2], k: "tease" }], 3000, function () { tipBusy = false; }); }, 3300); else tipBusy = false;
       }, 250);
     });
     sched(15000 + Math.random() * 9000);
   }
   function buildNoel() {
-    nroot = document.createElement("div"); nroot.className = "srg srn r"; nroot.setAttribute("role", "complementary"); nroot.setAttribute("aria-label", "Noel, the quiet festive bell");
-    nroot.innerHTML = '<button type="button" class="srg-bell" aria-label="Noel, the quiet festive bell. Tap">' + NSVG + '</button><div class="srg-pop"><div class="srg-head"><span class="srg-name">Noel</span></div><span class="srg-msg"></span></div>';
-    document.body.appendChild(nroot); npop = nroot.querySelector(".srg-pop"); nmsg = nroot.querySelector(".srg-msg");
+    nroot = document.createElement("div"); nroot.className = "srg srn r sleep"; nroot.setAttribute("role", "complementary"); nroot.setAttribute("aria-label", "Noel, the quiet festive bell");
+    nroot.innerHTML = '<span class="zzz" aria-hidden="true">Zzz</span><button type="button" class="srg-bell" aria-label="Noel, the quiet festive bell. Tap">' + NSVG + '</button><div class="srg-pop"><div class="srg-head"><span class="srg-name">Noel</span></div><span class="srg-msg"></span></div>';
+    noel = true; document.body.appendChild(nroot); npop = nroot.querySelector(".srg-pop"); nmsg = nroot.querySelector(".srg-msg");
     nroot.classList.add("tip");
     nroot.querySelector(".srg-bell").addEventListener("click", function () {
       nSay(pick(NSOLO), 2600);
-      if (Math.random() < .45 && root && !root.classList.contains("open")) setTimeout(function () { speak([{ t: pick(["Did Noel just talk? Someone write that down.", "Noel speaks! The tree must be listening.", "He said it with such confidence, too.", "Noel, you're glowing. It's the scarf."]) }], 3800); }, 2900);
+      if (Math.random() < .45 && root && !root.classList.contains("open")) setTimeout(function () { speak([{ k: "tease", t: pick(["Did Noel just talk? Someone write that down.", "Noel speaks! The tree must be listening.", "He said it with such confidence, too.", "Noel, you're glowing. It's the scarf."]) }], 3800); }, 2900);
     });
     nPlace(false);
     nroot.style.opacity = "0"; setTimeout(function () { if (nroot) { nroot.style.transition = "opacity .6s"; nroot.style.opacity = "1"; } }, 60);
@@ -434,8 +507,8 @@
   }
   function start() {
     build(); wander();
-    setTimeout(function () { started = true; greet(); }, 350);
-    if (festive()) setTimeout(function () { if (!root) return; noel = true; buildNoel(); }, 1400);
+    if (festive() && lang === "en") setTimeout(function () { if (root) buildNoel(); }, 250);
+    setTimeout(function () { started = true; opening(); }, 380);
   }
   function boot() { if (napping()) wakeBtn(); else start(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
