@@ -422,8 +422,8 @@
     bell.addEventListener("pointerdown", function (e) { down = true; drag = false; sx = e.clientX; sy = e.clientY; ox = pos.x; oy = pos.y; bell.setPointerCapture(e.pointerId); root.classList.remove("move"); });
     bell.addEventListener("pointermove", function (e) { if (!down) return; var dx = e.clientX - sx, dy = e.clientY - sy; if (!drag && Math.abs(dx) + Math.abs(dy) > 7) drag = true; if (drag) place(ox + dx, oy + dy, false); });
     bell.addEventListener("pointerup", function (e) { down = false; if (!drag) { if (root.classList.contains("open")) close(); else menu(true); } });
-    document.addEventListener("click", function (e) { if (root.classList.contains("open") && !root.contains(e.target)) { close(); sched(40000); } });
-    window.addEventListener("resize", function () { place(pos.x, pos.y, false); });
+    document.addEventListener("click", function (e) { if (root && root.classList.contains("open") && !root.contains(e.target)) { close(); sched(40000); } });
+    window.addEventListener("resize", function () { if (root) place(pos.x, pos.y, false); });
     pos.y = Math.max(110, vh() - 190); pos.x = 10; place(pos.x, pos.y, false);
     watch();
   }
