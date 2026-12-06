@@ -20,7 +20,7 @@ body #how-it-works .bg-charcoal\/90 { background-image: linear-gradient(180deg, 
 
 /* ===== Match the approved design exactly ===== */
 body { background-color: #F5F1E8; background-image: radial-gradient(1000px 500px at 10% -5%, rgba(199,174,139,.16), transparent 62%), linear-gradient(180deg, #F5F1E8, #F1ECDF); background-attachment: fixed, scroll; }
-body header.sticky { background: rgba(245,241,232,.84); border-bottom: 1px solid rgba(176,141,87,.35); }
+body header.sticky { background: rgba(245,241,232,.97); border-bottom: 1px solid rgba(176,141,87,.35); }
 .sr-logo { background: linear-gradient(145deg, #E6CB98, #A47F45); color: #14201A; }
 /* Header buttons: outlined log in, gold register */
 body header .btn-primary { background-image: linear-gradient(180deg, #E3C78F, #B08D57); color: #14201A; border: 0; box-shadow: 0 10px 24px -12px rgba(176,141,87,.9); font-weight: 700; }
