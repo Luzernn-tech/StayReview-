@@ -1,6 +1,6 @@
-/* StayReview guide: "Bell", a small concierge-bell character that floats around the page, cracks jokes,
-   offers choices and (gently) roasts you. No account needed. Drag Bell anywhere; tap for the menu.
-   "Don't show Bell" is remembered on this device. Languages: English, Kiswahili, Francais. */
+/* StayReview guide: "Bellamy", a small concierge-bell character that floats around the page, cracks jokes,
+   offers choices and (gently) roasts you. No account needed. Drag Bellamy anywhere; tap for the menu.
+   "Don't show Bellamy" is remembered on this device. Languages: English, Kiswahili, Francais. */
 (function () {
   "use strict";
   var KEY = "sr_guide_off", LKEY = "sr_guide_lang";
@@ -13,20 +13,57 @@
   var T = {
     en: {
       name: "English",
-      greet: "Hey there, reviewer! I'm Bell. Pick something and let's have fun.",
-      ui: { joke: "Tell me a joke", roast: "Roast me", quiz: "Which reviewer am I?", fact: "Hotel fun fact", earn: "How do I earn?", back: "Back", another: "Another", nice: "Too harsh, be nice", briefs: "See briefs", cert: "Start certification", close: "Close", off: "Don't show Bell", again: "Roast again", pickRoast: "Okay, brave one. What should I roast?", rb: "My browsing habits", rt: "My taste in hotels", rp: "My procrastination", q1: "Dream hotel perk?", q2: "How do you review?", menu: "What shall we do?" },
-      jokes: [
-        ["Why are hotel pillows so confident?", "They always know how to support you."],
-        ["What did the towel say to the bathroom?", "Nothing. It just hung around."],
-        ["Why did the star rating go to the gym?", "It wanted to be a five."],
-        ["Where do ghosts like to stay?", "Boo-tique hotels."],
-        ["Why is the elevator a great reviewer?", "It honestly reports the ups and the downs."],
-        ["Why did the bellhop get promoted?", "He had a great ring to him. Just like me."],
-        ["Why did the guest bring a ladder to the hotel?", "He heard the rooms had high ratings."],
-        ["What is a reviewer's favorite exercise?", "Checking in and checking out."],
-        ["Why did the minibar go to therapy?", "Too many unresolved issues, and a very high price tag."],
-        ["How does a hotel keep a secret?", "It says nothing. Just a do-not-disturb sign."]
-      ],
+      greet: "Hey there, reviewer! I'm Bellamy, your personal concierge. Pick something and let's have fun.",
+      ui: { joke: "Tell me a joke", jokeType: "What kind of joke?", surprise: "Surprise me", otherType: "Other type", roast: "Roast me", quiz: "Which reviewer am I?", fact: "Hotel fun fact", earn: "How do I earn?", back: "Back", another: "Another", nice: "Too harsh, be nice", briefs: "See briefs", cert: "Start certification", close: "Close", off: "Don't show Bellamy", again: "Roast again", pickRoast: "Okay, brave one. What should I roast?", rb: "My browsing habits", rt: "My taste in hotels", rp: "My procrastination", q1: "Dream hotel perk?", q2: "How do you review?", menu: "What shall we do?" },
+      jokeCats: {
+        puns: ["Hotel puns", [
+          ["Why are hotel pillows so confident?", "They always know how to support you."],
+          ["What did the towel say to the bathroom?", "Nothing. It just hung around."],
+          ["Why did the star rating go to the gym?", "It wanted to be a five."],
+          ["Where do ghosts like to stay?", "Boo-tique hotels."],
+          ["Why is the elevator a great reviewer?", "It honestly reports the ups and the downs."],
+          ["Why did the bellhop get promoted?", "He had a great ring to him."],
+          ["What does a hotel say at bedtime?", "Suite dreams."],
+          ["Why did the mattress get promoted?", "It was great at laying the groundwork."],
+          ["What is a hotel's favourite game?", "Check-ers."],
+          ["Why did the minibar go to therapy?", "Too many unresolved issues, and a very high price tag."]]],
+        dad: ["Dad jokes", [
+          ["I'd tell you a joke about hotel Wi-Fi...", "but it keeps dropping out."],
+          ["What do you call a fake noodle?", "An impasta."],
+          ["Why don't eggs tell jokes?", "They'd crack each other up."],
+          ["I used to hate facial hair...", "but then it grew on me."],
+          ["Why did the scarecrow win an award?", "He was outstanding in his field."],
+          ["Why can't you trust stairs?", "They're always up to something."],
+          ["What did the ocean say to the beach?", "Nothing. It just waved."],
+          ["What do you call cheese that isn't yours?", "Nacho cheese."]]],
+        review: ["Review life", [
+          ["How many reviewers does it take to change a lightbulb?", "One. The review will mention the lighting for three paragraphs."],
+          ["How did the reviewer rate their own nap?", "Four stars. Excellent pillow, but the snoring lacked professionalism."],
+          ["What do reviewers do when they're upset?", "Write a very detailed, very polite complaint."],
+          ["Why did the reviewer sit in the lobby for an hour?", "Research. Also the sofa was very good."],
+          ["How can you tell a reviewer is at the buffet?", "They're photographing the croissant from three angles."],
+          ["What's the hardest part of a five-star review?", "Stopping at five paragraphs."],
+          ["Why did the reviewer bring a ruler to the hotel?", "To check the room size against the brochure."],
+          ["What's a reviewer's favourite music?", "Anything with a strong lobby... sorry, chorus."]]],
+        travel: ["Travel", [
+          ["Why was the suitcase so stressed?", "It was carrying too much baggage."],
+          ["What does a pilot order for breakfast?", "Plane toast."],
+          ["Why don't mountains check in to hotels?", "They already have a summit."],
+          ["Why did the traveller bring a pencil to bed?", "To draw the curtains."],
+          ["What do maps sleep on?", "A map-ress."],
+          ["What is a snail's favourite hotel?", "One with a slow check-in."],
+          ["Why did the passport go to the party?", "It wanted to get stamped."],
+          ["What kind of room has no doors or windows?", "A mushroom."]]],
+        me: ["About me", [
+          ["Why am I never invited to quiet hotels?", "I always ring in with a scene."],
+          ["What do I do on weekends?", "Hang out. Ding about."],
+          ["What is my favourite exercise?", "Ring-ups."],
+          ["What do you call me when I'm sad?", "A dull bell."],
+          ["Why can't I keep a secret?", "Everything I hear rings out."],
+          ["How do I greet new guests?", "With a warm ding-dong welcome."],
+          ["Why am I great at my job?", "I always answer on the first ring."],
+          ["Why do I love certified reviewers?", "They never leave me hanging."]]]
+      },
       roastB: ["You scroll this page like it's a buffet. Pick something and register.", "I counted your scrolls. Even my bell is dizzy.", "You read the FAQ and still haven't registered? Bold to window-shop in a lobby.", "Your browser has tabs, and those tabs have tabs, don't they?", "You've hovered over that button so long it's catching feelings."],
       roastT: ["You'd give a palace three stars because the towel was folded left.", "Five-star taste, snack-size attention span.", "You'd judge a marble lobby by the font on the menu.", "You say you love luxury. Your last luxury was a free pen, wasn't it?", "You'd rate a cloud four stars for being slightly damp."],
       roastP: ["Certification takes about ten minutes. You've spent longer picking a profile photo.", "'I'll do it later' is the one room you never check out of.", "Your to-do list called. It wants a day off.", "Tomorrow-you sounds very busy. Let's help today-you.", "You've been 'about to start' since before I was polished."],
@@ -41,8 +78,8 @@
     },
     sw: {
       name: "Kiswahili",
-      greet: "Karibu, mkaguzi! Mimi ni Bell. Chagua kitu tufurahi pamoja.",
-      ui: { joke: "Nichekeshe", roast: "Nitanie!", fact: "Fahamu hoteli", earn: "Nitapataje pesa?", back: "Rudi", another: "Nyingine", nice: "Punguza makali", briefs: "Tazama kazi", cert: "Anza uthibitisho", close: "Funga", off: "Usinionyeshe Bell", again: "Nitanie tena", pickRoast: "Sawa, jasiri. Nitanie kuhusu nini?", rb: "Tabia yangu ya kuvinjari", rt: "Ladha yangu ya hoteli", rp: "Uahirishaji wangu", menu: "Tufanye nini?" },
+      greet: "Karibu, mkaguzi! Mimi ni Bellamy, mhudumu wako. Chagua kitu tufurahi pamoja.",
+      ui: { joke: "Nichekeshe", roast: "Nitanie!", fact: "Fahamu hoteli", earn: "Nitapataje pesa?", back: "Rudi", another: "Nyingine", nice: "Punguza makali", briefs: "Tazama kazi", cert: "Anza uthibitisho", close: "Funga", off: "Usinionyeshe Bellamy", again: "Nitanie tena", pickRoast: "Sawa, jasiri. Nitanie kuhusu nini?", rb: "Tabia yangu ya kuvinjari", rt: "Ladha yangu ya hoteli", rp: "Uahirishaji wangu", menu: "Tufanye nini?" },
       jokes: [["Kwa nini mto wa hoteli unajiamini?", "Kwa sababu kila mara unakuunga mkono."], ["Taulo ilimwambia nini bafu?", "Hakuna. Ilining'inia tu."], ["Kwa nini nyota ya tathmini ilienda gym?", "Ilitaka kuwa tano."], ["Kwa nini lifti ni mkaguzi mzuri?", "Husema ukweli kuhusu kupanda na kushuka."]],
       roastB: ["Unashuka ukurasa huu kama bufee. Chagua kitu ujiandikishe!", "Umesoma maswali yote lakini hujajiandikisha? Unatembea lobi tu bila kukodi chumba."],
       roastT: ["Ungetoa nyota tatu kwa kasri kwa sababu taulo imekunjwa kushoto.", "Ladha ya nyota tano, lakini umakini wa vitafunio."],
@@ -54,8 +91,8 @@
     },
     fr: {
       name: "Français",
-      greet: "Bienvenue, testeur ! Moi, c'est Bell. Choisissez et amusons-nous.",
-      ui: { joke: "Fais-moi rire", roast: "Charrie-moi", fact: "Anecdote d'hôtel", earn: "Comment gagner ?", back: "Retour", another: "Encore", nice: "Sois gentil", briefs: "Voir les missions", cert: "Commencer la certification", close: "Fermer", off: "Ne plus afficher Bell", again: "Encore un coup", pickRoast: "D'accord, courageux. Sur quoi je vous charrie ?", rb: "Ma façon de naviguer", rt: "Mon goût en hôtels", rp: "Ma procrastination", menu: "On fait quoi ?" },
+      greet: "Bienvenue, testeur ! Moi, c'est Bellamy, votre concierge. Choisissez et amusons-nous.",
+      ui: { joke: "Fais-moi rire", roast: "Charrie-moi", fact: "Anecdote d'hôtel", earn: "Comment gagner ?", back: "Retour", another: "Encore", nice: "Sois gentil", briefs: "Voir les missions", cert: "Commencer la certification", close: "Fermer", off: "Ne plus afficher Bellamy", again: "Encore un coup", pickRoast: "D'accord, courageux. Sur quoi je vous charrie ?", rb: "Ma façon de naviguer", rt: "Mon goût en hôtels", rp: "Ma procrastination", menu: "On fait quoi ?" },
       jokes: [["Pourquoi les oreillers d'hôtel sont-ils si sûrs d'eux ?", "Parce qu'ils vous soutiennent toujours."], ["Que dit la serviette à la salle de bain ?", "Rien. Elle traînait juste par là."], ["Pourquoi l'étoile est-elle allée à la salle de sport ?", "Pour en avoir cinq."], ["Pourquoi l'ascenseur est-il un bon testeur ?", "Il raconte honnêtement les hauts et les bas."]],
       roastB: ["Vous faites défiler cette page comme un buffet. Choisissez et inscrivez-vous !", "Vous avez lu la FAQ sans vous inscrire ? Du lèche-vitriness dans un hall."],
       roastT: ["Vous donneriez trois étoiles a un palace parce que la serviette est pliée a gauche.", "Goût cinq étoiles, concentration format snack."],
@@ -73,7 +110,7 @@
 
   function loggedIn() { var a = document.getElementById("headerAuthArea"); return !!(a && a.children.length && !a.querySelector("[data-open-auth]")); }
   var HOME = {
-    home: function () { return loggedIn() ? ["Welcome back, reviewer! Your dashboard keeps reservations and balance in one place."] : ["Hey there, reviewer! I'm Bell. Tap me for jokes and fun."]; },
+    home: function () { return loggedIn() ? ["Welcome back, reviewer! Your dashboard keeps reservations and balance in one place."] : ["Hey there, reviewer! I'm Bellamy, your concierge. Tap me for jokes and fun."]; },
     "how-it-works": function () { return ["Three steps: apply, reserve, rate. That's the whole game."]; },
     opportunities: function () { return ["Each brief shows its reward up top. Tap View Opportunity for the details.", "Tap a card's bookmark to save it to your shortlist."]; },
     earnings: function () { return ["Slide it around! Only approved reports are paid, so it's a range, not a promise."]; },
@@ -93,40 +130,42 @@
   };
 
   /* ---------------- UI ---------------- */
-  var css = ".srg{position:fixed;left:0;top:0;z-index:45;width:56px;height:62px;pointer-events:none;font-family:'DM Sans',system-ui,sans-serif;will-change:transform}" +
+  var css = ".srg{position:fixed;left:0;top:0;z-index:45;width:68px;height:76px;pointer-events:none;font-family:'DM Sans',system-ui,sans-serif;will-change:transform}" +
     ".srg.move{transition:transform 3.2s cubic-bezier(.45,.05,.25,1)}" +
     ".srg *{box-sizing:border-box}" +
-    ".srg-bell{pointer-events:auto;touch-action:none;position:absolute;left:0;top:0;width:56px;height:62px;border:0;background:none;padding:0;cursor:grab;filter:drop-shadow(0 8px 10px rgba(20,32,26,.35));-webkit-tap-highlight-color:transparent}" +
+    ".srg-bell{pointer-events:auto;touch-action:none;position:absolute;left:0;top:0;width:68px;height:76px;border:0;background:none;padding:0;cursor:grab;filter:drop-shadow(0 8px 10px rgba(20,32,26,.35));-webkit-tap-highlight-color:transparent}" +
     ".srg-bell:active{cursor:grabbing}.srg-bell:focus-visible{outline:2px solid #B08D57;outline-offset:3px;border-radius:14px}" +
     ".srg-bell svg{display:block;animation:srgBob 3.4s ease-in-out infinite}" +
     ".srg-bell .eye{transform-box:fill-box;transform-origin:center;animation:srgBlink 5s infinite}" +
     ".srg-bell .arm{transform-box:fill-box;transform-origin:10% 90%}" +
     ".srg.talk .srg-bell .arm{animation:srgWave .7s ease-in-out 3}" +
-    ".srg-pop{pointer-events:auto;position:absolute;top:0;width:min(252px,calc(100vw - 84px));padding:11px 12px 12px;border-radius:16px;background:#fff;color:#14201A;border:1px solid #E2DAC8;box-shadow:0 18px 40px -16px rgba(20,32,26,.5);font-size:13px;line-height:1.45;opacity:0;visibility:hidden;transform:scale(.94);transition:opacity .25s,transform .3s cubic-bezier(.16,1,.3,1),visibility .25s}" +
-    ".srg.r .srg-pop{left:62px;transform-origin:0 20%}.srg.l .srg-pop{right:62px;transform-origin:100% 20%}" +
+    ".srg-pop{pointer-events:auto;position:absolute;top:0;width:min(268px,calc(100vw - 100px));padding:13px 14px 13px;border-radius:20px;background:linear-gradient(160deg,#FFFAEC 0%,#F5E9CC 100%);color:#2A2218;border:1px solid #D9B982;box-shadow:0 0 0 3px rgba(217,185,130,.18),0 22px 44px -16px rgba(20,32,26,.55);font-family:'Playfair Display',Georgia,serif;font-size:14.5px;line-height:1.5;opacity:0;visibility:hidden;transform:scale(.92) translateY(6px);transition:opacity .25s,transform .35s cubic-bezier(.16,1,.3,1),visibility .25s}" +
+    ".srg-pop:before{content:'';position:absolute;top:26px;width:14px;height:14px;background:#F9EFD6;border:1px solid #D9B982;transform:rotate(45deg)}" +
+    ".srg.r .srg-pop:before{left:-8px;border-right:0;border-top:0}.srg.l .srg-pop:before{right:-8px;border-left:0;border-bottom:0}" +
+    ".srg.r .srg-pop{left:78px;transform-origin:0 20%}.srg.l .srg-pop{right:78px;transform-origin:100% 20%}" +
     ".srg.open .srg-pop,.srg.talk .srg-pop{opacity:1;visibility:visible;transform:none}" +
-    ".srg.tip .srg-pop{width:min(200px,calc(100vw - 84px));padding:9px 26px 9px 11px;font-size:12px}" +
-    ".srg-head{display:flex;align-items:center;gap:6px;margin-bottom:6px}" +
-    ".srg-name{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#B08D57;flex:1}" +
+    ".srg.tip .srg-pop{width:min(222px,calc(100vw - 100px));padding:11px 28px 11px 14px;font-size:14px}" +
+".srg-head{display:flex;align-items:center;gap:6px;margin-bottom:6px}" +
+    ".srg-name{font-family:'DM Sans',system-ui,sans-serif;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#8A6B3B;flex:1}.srg-name:before{content:'';display:inline-block;width:6px;height:6px;border-radius:99px;background:linear-gradient(145deg,#E6CB98,#A47F45);margin-right:6px;vertical-align:1px}" +
     ".srg.tip .srg-name,.srg.tip .srg-langs{display:none}.srg.tip .srg-head{position:absolute;top:3px;right:3px;margin:0}" +
-    ".srg-langs{display:flex;gap:3px}.srg-langs button{border:1px solid #E2DAC8;background:#fff;border-radius:99px;padding:1px 7px;font-size:10px;font-weight:700;color:#5A645C;cursor:pointer}" +
+    ".srg-langs{display:flex;gap:3px}.srg-langs button{border:1px solid #D9B982;background:rgba(255,255,255,.55);border-radius:99px;padding:1px 7px;font-size:10px;font-weight:700;color:#5A645C;cursor:pointer}" +
     ".srg-langs button.on{background:linear-gradient(180deg,#E3C78F,#B08D57);color:#14201A;border-color:transparent}" +
-    ".srg-x{position:absolute;top:6px;right:6px;width:22px;height:22px;border:0;border-radius:99px;background:transparent;color:#5A645C;font-size:15px;line-height:1;cursor:pointer}.srg-x:hover{background:#EFE9DA}" +
+    ".srg-x{position:absolute;top:6px;right:6px;width:22px;height:22px;border:0;border-radius:99px;background:transparent;color:#7D6443;font-size:16px;line-height:1;cursor:pointer}.srg-x:hover{background:rgba(255,255,255,.7)}" +
     ".srg-head .srg-x{position:static;flex-shrink:0}" +
-    ".srg-msg{display:block;margin:0 0 8px;word-wrap:break-word}.srg-msg.q{font-weight:600}.srg-msg.a{color:#7D6443;font-style:italic}" +
+    ".srg-msg{display:block;margin:0 0 9px;word-wrap:break-word;font-style:italic}.srg-msg.q{font-style:normal;font-weight:600;color:#1B2A22}.srg-msg.a{color:#8A5A1E;font-weight:600;font-style:italic;padding-left:10px;border-left:2px solid #D9B982}" +
     ".srg.tip .srg-msg{margin:0}" +
     ".srg-opts{display:flex;flex-wrap:wrap;gap:6px}.srg.tip .srg-opts{display:none}" +
-    ".srg-opt{border:1px solid #E2DAC8;background:#fff;border-radius:99px;padding:7px 12px;font-size:12px;font-weight:600;color:#14201A;cursor:pointer;font-family:inherit;transition:background .2s,border-color .2s,transform .2s;text-align:left}" +
-    ".srg-opt:hover{border-color:#B08D57;background:#FBF8F1;transform:translateY(-1px)}" +
+    ".srg-opt{border:1px solid #D9B982;background:rgba(255,255,255,.6);border-radius:99px;padding:7px 12px;font-size:12px;font-weight:600;color:#2A2218;cursor:pointer;font-family:'DM Sans',system-ui,sans-serif;transition:background .2s,border-color .2s,transform .2s;text-align:left}" +
+    ".srg-opt:hover{border-color:#B08D57;background:#fff;transform:translateY(-1px)}" +
     ".srg-opt.pri{background:linear-gradient(180deg,#E3C78F,#B08D57);color:#14201A;border-color:transparent;font-weight:700}" +
     ".srg-opt.ghost{color:#7D6443;background:transparent}" +
-    ".srg-off{display:none;margin-top:8px;padding:0;border:0;background:none;color:#7D6443;font-size:11px;text-decoration:underline;cursor:pointer;font-family:inherit}.srg.open .srg-off{display:block}" +
+    ".srg-off{display:none;margin-top:8px;padding:0;border:0;background:none;color:#8A6B3B;font-family:'DM Sans',system-ui,sans-serif;font-size:11px;text-decoration:underline;cursor:pointer;font-family:inherit}.srg.open .srg-off{display:block}" +
     "@keyframes srgBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}" +
     "@keyframes srgBlink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}" +
     "@keyframes srgWave{0%,100%{transform:rotate(0)}50%{transform:rotate(-28deg)}}" +
     "@media (prefers-reduced-motion:reduce){.srg.move{transition:none}.srg-bell svg,.srg-bell .eye,.srg.talk .srg-bell .arm{animation:none}.srg-pop{transition:none}}" +
     "@media print{.srg{display:none}}";
-  var svg = '<svg viewBox="0 0 68 76" width="56" height="62" aria-hidden="true">' +
+  var svg = '<svg viewBox="0 0 68 76" width="68" height="76" aria-hidden="true">' +
     '<ellipse cx="34" cy="71" rx="20" ry="3.5" fill="rgba(20,32,26,.25)"/><rect x="12" y="60" width="44" height="8" rx="4" fill="#7D6443"/>' +
     '<path d="M10 60c0-17 10-30 24-30s24 13 24 30z" fill="url(#srgG)" stroke="#8A6B3B" stroke-width="1.5"/>' +
     '<path d="M18 52c1-9 6-16 13-19" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linecap="round" fill="none"/>' +
@@ -138,7 +177,7 @@
     '<defs><linearGradient id="srgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EBD3A2"/><stop offset="1" stop-color="#B08D57"/></linearGradient></defs></svg>';
 
   var root, pop, headEl, msgBox, optsBox, offBtn, langBox;
-  var BW = 56, BH = 62, pos = { x: 10, y: 0 }, section = "home", started = false;
+  var BW = 68, BH = 76, pos = { x: 10, y: 0 }, section = "home", started = false;
   var tipT, hideT, wanderT, busy = false, qa = {}, seenSec = {}, tipIdx = 0, jokeI = -1, factI = -1;
 
   function vw() { return window.innerWidth; } function vh() { return window.innerHeight; }
@@ -188,16 +227,29 @@
   function go(hash, url) { close(); if (path === "index.html" || path === "") { var el = document.querySelector(hash); if (el) el.scrollIntoView({ behavior: "smooth" }); } else location.href = url; }
   function menu(first) {
     busy = true; clearTimeout(tipT);
-    var o = [{ l: S("joke"), f: joke }, { l: S("roast"), f: roastMenu }];
+    var o = [{ l: S("joke"), f: jokeMenu }, { l: S("roast"), f: roastMenu }];
     if (lang === "en") o.push({ l: S("quiz"), f: quiz1 });
     o.push({ l: S("fact"), f: fact }, { l: S("earn"), f: earn });
     show([{ t: first ? G("greet") : S("menu") }], o);
   }
   function more(label, fn) { return [{ l: label, f: fn }, { l: S("back"), cls: "ghost", f: function () { menu(false); } }]; }
-  function joke() {
-    var a = G("jokes"); var i; do { i = Math.floor(Math.random() * a.length); } while (a.length > 1 && i === jokeI); jokeI = i;
-    show([{ t: a[i][0], cls: "q" }], []);
-    setTimeout(function () { if (!root.classList.contains("open")) return; show([{ t: a[i][0], cls: "q" }, { t: a[i][1], cls: "a" }], more(S("another"), joke)); }, 1700);
+  function jokeMenu() {
+    if (lang !== "en") return joke();
+    var cats = T.en.jokeCats, o = Object.keys(cats).map(function (k) { return { l: cats[k][0], f: function () { joke(k); } }; });
+    o.push({ l: S("surprise"), cls: "pri", f: function () { joke(); } }, { l: S("back"), cls: "ghost", f: function () { menu(false); } });
+    show([{ t: S("jokeType") }], o);
+  }
+  function jokePool(cat) {
+    if (lang === "en") { var c = T.en.jokeCats; if (cat && c[cat]) return c[cat][1]; var all = []; Object.keys(c).forEach(function (k) { all = all.concat(c[k][1]); }); return all; }
+    return G("jokes");
+  }
+  function joke(cat) {
+    var a = jokePool(cat), i; do { i = Math.floor(Math.random() * a.length); } while (a.length > 1 && i === jokeI); jokeI = i;
+    var j = a[i]; show([{ t: j[0], cls: "q" }], []);
+    var again = [{ l: S("another"), f: function () { joke(cat); } }];
+    if (lang === "en") again.push({ l: S("otherType"), f: jokeMenu });
+    again.push({ l: S("back"), cls: "ghost", f: function () { menu(false); } });
+    setTimeout(function () { if (!root.classList.contains("open")) return; show([{ t: j[0], cls: "q" }, { t: j[1], cls: "a" }], again); }, 1700);
   }
   function roastMenu() {
     show([{ t: S("pickRoast") }], [{ l: S("rb"), f: function () { roast("roastB"); } }, { l: S("rt"), f: function () { roast("roastT"); } }, { l: S("rp"), f: function () { roast("roastP"); } }, { l: S("back"), cls: "ghost", f: function () { menu(false); } }]);
@@ -236,14 +288,20 @@
     clearTimeout(hideT); hideT = setTimeout(function () { if (!root.classList.contains("open")) close(); }, Math.max(5200, m.length * 65));
     sched(32000);
   }
+  function greet() {
+    var g = lang === "sw" ? "Habari, mkaguzi! Mimi ni Bellamy, mhudumu wako. Nibonyeze!" : lang === "fr" ? "Bonjour, testeur ! Moi, c'est Bellamy. Touchez-moi !" : "Hey there, reviewer! I'm Bellamy, your concierge. Tap me for jokes and fun.";
+    show([{ t: g }], [], "tip"); root.classList.add("talk");
+    clearTimeout(hideT); hideT = setTimeout(function () { if (!root.classList.contains("open")) close(); }, 7000);
+    sched(26000);
+  }
   function sched(ms) { clearTimeout(tipT); tipT = setTimeout(tip, ms); }
 
   /* ---- build ---- */
   function build() {
     var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
     root = document.createElement("div"); root.className = "srg r"; root.setAttribute("role", "complementary"); root.setAttribute("aria-label", "StayReview guide");
-    root.innerHTML = '<button type="button" class="srg-bell" aria-label="Bell, your guide. Tap to chat, drag to move">' + svg + '</button>' +
-      '<div class="srg-pop" aria-live="polite"><div class="srg-head"><span class="srg-name">Bell</span><span class="srg-langs"></span><button type="button" class="srg-x" aria-label="Close">×</button></div><div class="srg-body"></div><div class="srg-opts"></div><button type="button" class="srg-off"></button></div>';
+    root.innerHTML = '<button type="button" class="srg-bell" aria-label="Bellamy, your guide. Tap to chat, drag to move">' + svg + '</button>' +
+      '<div class="srg-pop" aria-live="polite"><div class="srg-head"><span class="srg-name">Bellamy</span><span class="srg-langs"></span><button type="button" class="srg-x" aria-label="Close">×</button></div><div class="srg-body"></div><div class="srg-opts"></div><button type="button" class="srg-off"></button></div>';
     document.body.appendChild(root);
     pop = root.querySelector(".srg-pop"); msgBox = root.querySelector(".srg-body"); optsBox = root.querySelector(".srg-opts"); langBox = root.querySelector(".srg-langs"); offBtn = root.querySelector(".srg-off");
     offBtn.textContent = S("off");
@@ -265,6 +323,6 @@
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting && e.intersectionRatio > .35 && section !== e.target.id) { section = e.target.id; if (started && !seenSec[section] && !busy) { seenSec[section] = 1; tipIdx = 0; sched(1200); } } }); }, { threshold: [.35, .6] });
     ["home", "how-it-works", "opportunities", "earnings", "standards", "certification", "faq", "cta"].forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
   }
-  function start() { build(); wander(); setTimeout(function () { started = true; tip(); }, 3000); }
+  function start() { build(); wander(); setTimeout(function () { started = true; greet(); }, 350); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
