@@ -68,3 +68,20 @@ body #certification a.bg-brass { background-image: linear-gradient(180deg, #E3C7
 #how-it-works > div { display: flex; flex-direction: column; gap: 44px; }
 #how-it-works .sr-kicker { margin-bottom: 12px; }
 #how-it-works > div > div:first-child h2 { margin-top: 0; }
+
+/* Small phones: keep the header on one row, no sideways scroll */
+html { overflow-x: hidden; }
+@media (max-width: 480px) {
+  body header.sticky > div:first-child { padding-left: 12px; padding-right: 12px; gap: 6px; }
+  body header.sticky a[href="#home"] { gap: 6px; min-width: 0; }
+  body header.sticky a[href="#home"] > span:last-child { font-size: 19px; white-space: nowrap; }
+  body header.sticky .sr-logo { width: 30px; height: 30px; font-size: 15px; flex-shrink: 0; }
+  body header.sticky #openShortlistBtn { padding: 8px 9px; gap: 6px; }
+  body header.sticky #headerAuthArea { gap: 6px; }
+  body header.sticky #headerAuthArea .btn-primary { padding: 9px 12px; font-size: 12px; white-space: nowrap; }
+  body header.sticky #mobileMenuBtn { width: 40px; height: 40px; flex-shrink: 0; }
+}
+@media (max-width: 360px) {
+  body header.sticky a[href="#home"] > span:last-child { font-size: 17px; }
+  body header.sticky #headerAuthArea .btn-primary { padding: 8px 10px; }
+}
