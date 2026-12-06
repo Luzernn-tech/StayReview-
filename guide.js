@@ -3,8 +3,8 @@
    "Don't show Bellamy" is remembered on this device. Languages: English, Kiswahili, Francais. */
 (function () {
   "use strict";
-  var KEY = "sr_guide_off", LKEY = "sr_guide_lang";
-  try { if (localStorage.getItem(KEY) === "1") return; } catch (e) {}
+  var NAPKEY = "sr_guide_nap", LKEY = "sr_guide_lang";
+  function napping() { try { var t = Number(localStorage.getItem(NAPKEY)); return !!t && Date.now() < t; } catch (e) { return false; } }
   var path = (location.pathname.split("/").pop() || "index.html").toLowerCase();
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var lang = "en"; try { lang = localStorage.getItem(LKEY) || "en"; } catch (e) {}
@@ -14,7 +14,7 @@
     en: {
       name: "English",
       greet: "Hey there, reviewer! I'm Bellamy, your personal concierge. Pick something and let's have fun.",
-      ui: { joke: "Tell me a joke", jokeType: "What kind of joke?", surprise: "Surprise me", otherType: "Other type", roast: "Roast me", quiz: "Which reviewer am I?", fact: "Hotel fun fact", earn: "How do I earn?", back: "Back", another: "Another", nice: "Too harsh, be nice", briefs: "See briefs", cert: "Start certification", close: "Close", off: "Don't show Bellamy", again: "Roast again", pickRoast: "Okay, brave one. What should I roast?", rb: "My browsing habits", rt: "My taste in hotels", rp: "My procrastination", q1: "Dream hotel perk?", q2: "How do you review?", menu: "What shall we do?" },
+      ui: { joke: "Tell me a joke", jokeType: "What kind of joke?", surprise: "Surprise me", otherType: "Other type", roast: "Roast me", quiz: "Which reviewer am I?", fact: "Hotel fun fact", earn: "How do I earn?", back: "Back", another: "Another", nice: "Too harsh, be nice", briefs: "See briefs", cert: "Start certification", close: "Close", off: "Let Bellamy nap for a day", again: "Roast again", pickRoast: "Okay, brave one. What should I roast?", rb: "My browsing habits", rt: "My taste in hotels", rp: "My procrastination", q1: "Dream hotel perk?", q2: "How do you review?", menu: "What shall we do?" },
       jokeCats: {
         puns: ["Hotel puns", [
           ["Why are hotel pillows so confident?", "They always know how to support you."],
@@ -79,7 +79,7 @@
     sw: {
       name: "Kiswahili",
       greet: "Karibu, mkaguzi! Mimi ni Bellamy, mhudumu wako. Chagua kitu tufurahi pamoja.",
-      ui: { joke: "Nichekeshe", roast: "Nitanie!", fact: "Fahamu hoteli", earn: "Nitapataje pesa?", back: "Rudi", another: "Nyingine", nice: "Punguza makali", briefs: "Tazama kazi", cert: "Anza uthibitisho", close: "Funga", off: "Usinionyeshe Bellamy", again: "Nitanie tena", pickRoast: "Sawa, jasiri. Nitanie kuhusu nini?", rb: "Tabia yangu ya kuvinjari", rt: "Ladha yangu ya hoteli", rp: "Uahirishaji wangu", menu: "Tufanye nini?" },
+      ui: { joke: "Nichekeshe", roast: "Nitanie!", fact: "Fahamu hoteli", earn: "Nitapataje pesa?", back: "Rudi", another: "Nyingine", nice: "Punguza makali", briefs: "Tazama kazi", cert: "Anza uthibitisho", close: "Funga", off: "Mwache Bellamy apumzike siku moja", again: "Nitanie tena", pickRoast: "Sawa, jasiri. Nitanie kuhusu nini?", rb: "Tabia yangu ya kuvinjari", rt: "Ladha yangu ya hoteli", rp: "Uahirishaji wangu", menu: "Tufanye nini?" },
       jokes: [["Kwa nini mto wa hoteli unajiamini?", "Kwa sababu kila mara unakuunga mkono."], ["Taulo ilimwambia nini bafu?", "Hakuna. Ilining'inia tu."], ["Kwa nini nyota ya tathmini ilienda gym?", "Ilitaka kuwa tano."], ["Kwa nini lifti ni mkaguzi mzuri?", "Husema ukweli kuhusu kupanda na kushuka."]],
       roastB: ["Unashuka ukurasa huu kama bufee. Chagua kitu ujiandikishe!", "Umesoma maswali yote lakini hujajiandikisha? Unatembea lobi tu bila kukodi chumba."],
       roastT: ["Ungetoa nyota tatu kwa kasri kwa sababu taulo imekunjwa kushoto.", "Ladha ya nyota tano, lakini umakini wa vitafunio."],
@@ -92,7 +92,7 @@
     fr: {
       name: "Français",
       greet: "Bienvenue, testeur ! Moi, c'est Bellamy, votre concierge. Choisissez et amusons-nous.",
-      ui: { joke: "Fais-moi rire", roast: "Charrie-moi", fact: "Anecdote d'hôtel", earn: "Comment gagner ?", back: "Retour", another: "Encore", nice: "Sois gentil", briefs: "Voir les missions", cert: "Commencer la certification", close: "Fermer", off: "Ne plus afficher Bellamy", again: "Encore un coup", pickRoast: "D'accord, courageux. Sur quoi je vous charrie ?", rb: "Ma façon de naviguer", rt: "Mon goût en hôtels", rp: "Ma procrastination", menu: "On fait quoi ?" },
+      ui: { joke: "Fais-moi rire", roast: "Charrie-moi", fact: "Anecdote d'hôtel", earn: "Comment gagner ?", back: "Retour", another: "Encore", nice: "Sois gentil", briefs: "Voir les missions", cert: "Commencer la certification", close: "Fermer", off: "Laisser Bellamy dormir un jour", again: "Encore un coup", pickRoast: "D'accord, courageux. Sur quoi je vous charrie ?", rb: "Ma façon de naviguer", rt: "Mon goût en hôtels", rp: "Ma procrastination", menu: "On fait quoi ?" },
       jokes: [["Pourquoi les oreillers d'hôtel sont-ils si sûrs d'eux ?", "Parce qu'ils vous soutiennent toujours."], ["Que dit la serviette à la salle de bain ?", "Rien. Elle traînait juste par là."], ["Pourquoi l'étoile est-elle allée à la salle de sport ?", "Pour en avoir cinq."], ["Pourquoi l'ascenseur est-il un bon testeur ?", "Il raconte honnêtement les hauts et les bas."]],
       roastB: ["Vous faites défiler cette page comme un buffet. Choisissez et inscrivez-vous !", "Vous avez lu la FAQ sans vous inscrire ? Du lèche-vitriness dans un hall."],
       roastT: ["Vous donneriez trois étoiles a un palace parce que la serviette est pliée a gauche.", "Goût cinq étoiles, concentration format snack."],
@@ -164,6 +164,7 @@
     "@keyframes srgBlink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}" +
     "@keyframes srgWave{0%,100%{transform:rotate(0)}50%{transform:rotate(-28deg)}}" +
     "@media (prefers-reduced-motion:reduce){.srg.move{transition:none}.srg-bell svg,.srg-bell .eye,.srg.talk .srg-bell .arm{animation:none}.srg-pop{transition:none}}" +
+    ".srn .srg-pop{background:linear-gradient(160deg,#F6FBF4,#E2F0E1);border-color:#9DBF9D;box-shadow:0 0 0 3px rgba(157,191,157,.2),0 22px 44px -16px rgba(20,32,26,.5);font-size:13.5px}.srn .srg-pop:before{background:#EEF7EC;border-color:#9DBF9D}.srn .srg-name{color:#2E6B4A}.srn .srg-name:before{background:linear-gradient(145deg,#E25A64,#B3202A)}.srn .srg-msg{margin:0;color:#1F3A2C}.srn .srg-bell{cursor:pointer}.srn.tip .srg-head{position:static;margin-bottom:3px}.srn.tip .srg-name{display:block}" +
     "@media print{.srg{display:none}}";
   var svg = '<svg viewBox="0 0 68 76" width="68" height="76" aria-hidden="true">' +
     '<ellipse cx="34" cy="71" rx="20" ry="3.5" fill="rgba(20,32,26,.25)"/><rect x="12" y="60" width="44" height="8" rx="4" fill="#7D6443"/>' +
@@ -201,7 +202,7 @@
     wanderT = setTimeout(function () {
       if (!busy && !root.classList.contains("open") && !document.hidden) {
         var left = Math.random() < .5, x = left ? 8 : vw() - BW - 8, y = 90 + Math.random() * Math.max(40, vh() - 220);
-        place(x, y, true);
+        place(x, y, true); if (nroot) setTimeout(function () { nPlace(true); }, 400);
       }
       wander();
     }, 16000 + Math.random() * 9000);
@@ -210,13 +211,14 @@
 
   function setHead(show) { langBox.innerHTML = ["en", "sw", "fr"].map(function (c) { return '<button type="button" data-l="' + c + '" class="' + (c === lang ? "on" : "") + '">' + c.toUpperCase() + "</button>"; }).join(""); }
   function show(lines, opts, mode) {
+    if (!root) return;
     root.classList.remove("tip", "open", "talk"); root.classList.add(mode === "tip" ? "tip" : "open"); if (mode === "tip") root.classList.add("talk");
     msgBox.innerHTML = ""; lines.forEach(function (l) { var s = document.createElement("span"); s.className = "srg-msg" + (l.cls ? " " + l.cls : ""); s.textContent = l.t || l; msgBox.appendChild(s); });
     optsBox.innerHTML = "";
     (opts || []).forEach(function (o) { var b = document.createElement("button"); b.type = "button"; b.className = "srg-opt" + (o.cls ? " " + o.cls : ""); b.textContent = o.l; b.addEventListener("click", function (e) { e.stopPropagation(); o.f(); }); optsBox.appendChild(b); });
     setHead(); requestAnimationFrame(fitPop); fitPop();
   }
-  function close() { root.classList.remove("open", "talk", "tip"); busy = false; clearTimeout(hideT); }
+  function close() { busy = false; clearTimeout(hideT); if (!root) return; root.classList.remove("open", "talk", "tip"); }
 
   /* ---- flows ---- */
   function ctas() {
@@ -280,21 +282,128 @@
     var a = (path === "index.html" || path === "") ? (HOME[section] || HOME.home)() : (PAGES[path] || []);
     return a.concat(T.en.idle);
   }
-  function tip() {
-    if (!root || document.hidden || busy || root.classList.contains("open") || modalOpen()) { sched(6000); return; }
-    var a = tips(); if (!a.length) return;
-    var m = a[tipIdx++ % a.length];
-    show([{ t: m }], [], "tip"); root.classList.add("talk");
-    clearTimeout(hideT); hideT = setTimeout(function () { if (!root.classList.contains("open")) close(); }, Math.max(5200, m.length * 65));
-    sched(32000);
+  var recent = [], tipBusy = false;
+  var CHARM = ["You have the look of someone with five-star taste.", "Fun fact: you are my favourite reviewer today. Don't tell the others.", "Hydration check, reviewer. Even five-star guests need water.", "Good eye, good patience, good hair. Probably. I can't see hair, I'm a bell.", "If this page had a loyalty program, you'd be platinum.", "I rang for good vibes. You showed up. Perfect timing.", "May your pillows be fluffy and your Wi-Fi be fast.", "Every great review starts with one honest look. You've got that.", "I'd upgrade you to a suite if I could. I only have a bell.", "You scroll with such confidence. I admire it."];
+  var FEST = ["Merry Christmas, reviewer! May your pillows be fluffy and your Wi-Fi fast.", "Festive season! The perfect time to rate a lobby with a twenty-foot tree.", "Tis the season of buffets. Reviewers, pace yourselves.", "Happy holidays! Even the hotels are in a good mood."];
+  function speak(lines, hold, then) {
+    if (!root) return;
+    show(lines, [], "tip"); root.classList.add("talk");
+    clearTimeout(hideT); hideT = setTimeout(function () { if (!root.classList.contains("open")) close(); if (then) then(); }, hold);
   }
+  function freshPick(kind, arr) {
+    var i, tries = 0; do { i = Math.floor(Math.random() * arr.length); tries++; } while (recent.indexOf(kind + i) > -1 && tries < 12);
+    recent.push(kind + i); if (recent.length > 24) recent.shift(); return arr[i];
+  }
+  function allJokes() { return jokePool(); }
+  function banter() {
+    if (!root || document.hidden || busy || root.classList.contains("open") || modalOpen() || tipBusy) { sched(5000); return; }
+    var r = Math.random(), en = lang === "en";
+    if (noel && en && r < .3) { return duo(); }
+    if (r < .38) { /* joke */
+      var j = freshPick("j", allJokes()); tipBusy = true;
+      speak([{ t: j[0], cls: "q" }], 2300);
+      setTimeout(function () { if (!root || root.classList.contains("open")) { tipBusy = false; return; } speak([{ t: j[0], cls: "q" }, { t: j[1], cls: "a" }], 5200, function () { tipBusy = false; }); }, 2300);
+    } else if (r < .66) { /* roast */
+      var k = ["roastB", "roastT", "roastP"][Math.floor(Math.random() * 3)]; var rr = freshPick(k, G(k));
+      speak([{ t: rr }], Math.max(5200, rr.length * 70));
+    } else if (r < .84 && en) { /* charm / festive */
+      var pool = festive() && Math.random() < .5 ? FEST : CHARM; var c = freshPick("c", pool);
+      speak([{ t: c }], Math.max(5200, c.length * 68));
+    } else { /* section / page tip */
+      var a = tips(); if (a.length) { var m = a[tipIdx++ % a.length]; speak([{ t: m }], Math.max(5200, m.length * 66)); }
+    }
+    sched(13000 + Math.random() * 9000);
+  }
+  function tip() { banter(); }
   function greet() {
-    var g = lang === "sw" ? "Habari, mkaguzi! Mimi ni Bellamy, mhudumu wako. Nibonyeze!" : lang === "fr" ? "Bonjour, testeur ! Moi, c'est Bellamy. Touchez-moi !" : "Hey there, reviewer! I'm Bellamy, your concierge. Tap me for jokes and fun.";
-    show([{ t: g }], [], "tip"); root.classList.add("talk");
-    clearTimeout(hideT); hideT = setTimeout(function () { if (!root.classList.contains("open")) close(); }, 7000);
-    sched(26000);
+    var g = lang === "sw" ? "Habari, mkaguzi! Mimi ni Bellamy, mhudumu wako. Nibonyeze!" : lang === "fr" ? "Bonjour, testeur ! Moi, c'est Bellamy. Touchez-moi !" : (festive() ? "Merry Christmas, reviewer! I'm Bellamy, your concierge. Tap me, or just stay and I'll entertain you." : "Hey there, reviewer! I'm Bellamy, your concierge. Tap me, or just stay and I'll entertain you.");
+    speak([{ t: g }], 6500);
+    sched(9000);
   }
-  function sched(ms) { clearTimeout(tipT); tipT = setTimeout(tip, ms); }
+  function sched(ms) { clearTimeout(tipT); tipT = setTimeout(banter, ms); }
+
+  /* ---- sleep / wake ---- */
+  function nap() {
+    try { localStorage.setItem(NAPKEY, String(Date.now() + 24 * 3600 * 1000)); } catch (e) {}
+    [tipT, wanderT, hideT, nWander].forEach(clearTimeout);
+    if (root) root.remove(); if (nroot) nroot.remove(); root = null; nroot = null; noel = false;
+    wakeBtn();
+  }
+  function wakeBtn() {
+    var b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", "Wake Bellamy");
+    b.title = "Wake Bellamy";
+    b.style.cssText = "position:fixed;z-index:45;left:max(10px,env(safe-area-inset-left,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:99px;border:1px solid #D9B982;background:linear-gradient(145deg,#FFFAEC,#F0DFB8);box-shadow:0 10px 22px -10px rgba(20,32,26,.5);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#7D6443;font-family:'DM Sans',system-ui,sans-serif;padding:0";
+    b.innerHTML = '<svg viewBox="0 0 68 76" width="26" height="29" aria-hidden="true"><path d="M10 60c0-17 10-30 24-30s24 13 24 30z" fill="#B08D57"/><rect x="12" y="60" width="44" height="8" rx="4" fill="#7D6443"/><circle cx="34" cy="22" r="5" fill="#E6CB98"/><text x="46" y="26" font-size="16" fill="#7D6443" font-family="sans-serif" font-weight="700">z</text></svg>';
+    b.addEventListener("click", function () { try { localStorage.removeItem(NAPKEY); } catch (e) {} b.remove(); start(); });
+    document.body.appendChild(b);
+  }
+
+  /* ---- festive friend: Noel ---- */
+  var nroot, nmsg, npop, noel = false, nWander, nHide;
+  function festive() { var d = new Date(), m = d.getMonth(), day = d.getDate(); return (m === 11) || (m === 0 && day <= 6) || /[?&]noel=1/.test(location.search); }
+  var NSVG = '<svg viewBox="0 0 68 76" width="68" height="76" aria-hidden="true"><ellipse cx="34" cy="71" rx="20" ry="3.5" fill="rgba(20,32,26,.25)"/><rect x="12" y="60" width="44" height="8" rx="4" fill="#6E7A82"/>' +
+    '<path d="M10 60c0-17 10-30 24-30s24 13 24 30z" fill="url(#srnG)" stroke="#6E7A82" stroke-width="1.5"/><path d="M18 52c1-9 6-16 13-19" stroke="rgba(255,255,255,.75)" stroke-width="3" stroke-linecap="round" fill="none"/>' +
+    '<path d="M12 55c14 6 30 6 44 0l1 6c-15 6-31 6-46 0z" fill="#B3202A"/><path d="M21 59v6M29 60v6M37 60v6M45 59v6" stroke="#fff" stroke-width="1.6"/><path d="M50 60l5 10 4-1-3-11z" fill="#B3202A"/>' +
+    '<path d="M21 31c1-12 8-20 17-18 6 1 10 6 10 18z" fill="#C4202C"/><rect x="19" y="28" width="30" height="7" rx="3.5" fill="#fff"/><path d="M38 13c4-3 8-1 9 2" stroke="#C4202C" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="47" cy="16" r="4.2" fill="#fff"/>' +
+    '<g class="eye"><path d="M22 46q4-3.6 8 0" stroke="#14201A" stroke-width="2.2" stroke-linecap="round" fill="none"/></g><g class="eye"><path d="M38 46q4-3.6 8 0" stroke="#14201A" stroke-width="2.2" stroke-linecap="round" fill="none"/></g>' +
+    '<circle cx="22" cy="51" r="3" fill="#E9A58F" opacity=".55"/><circle cx="46" cy="51" r="3" fill="#E9A58F" opacity=".55"/><path d="M30 52q4 2.5 8 0" stroke="#14201A" stroke-width="1.7" stroke-linecap="round" fill="none"/>' +
+    '<defs><linearGradient id="srnG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F1F4F5"/><stop offset="1" stop-color="#A9B4BA"/></linearGradient></defs></svg>';
+  var NSOLO = ["Merry Christmas.", "...", "Hm.", "Be quiet, Bellamy.", "Peace on earth. And quiet.", "Hot cocoa, anyone?", "I'm just here for the lights.", "Noted."];
+  var SCENES = [
+    ["Noel, buddy, nice hat. Did the tree lose it?", "Be quiet, Bellamy."],
+    ["Noel hasn't said a word in nine minutes. Impressive. Terrifying.", "Peaceful."],
+    ["Noel, say something festive!", "...Ho."],
+    ["Noel looks so calm. Is that wisdom or is he buffering?", "Buffering."],
+    ["Noel, ring-ring. Ring-ring. Ring-ring.", "I can hear you. Everyone can."],
+    ["I got the good spot. Noel got a hat. Fair trade.", "I like the hat."],
+    ["Noel, what's your hobby?", "Silence. You should try it.", "He spoke! Mark the date!"],
+    ["Noel is basically a decoration.", "A well-dressed one."],
+    ["Fun fact: Noel's favourite carol is 'Silent Night'. Shocker.", "It's a good one."],
+    ["Noel. Nooooel. Say my name.", "Bellamy.", "Aw. He likes me."],
+    ["Everyone, Noel has a scarf and no opinions. Goals.", "Correct."],
+    ["Noel, tell them about your day.", "Quiet."],
+    ["Reviewers, ask Noel anything. Anything at all!", "Please don't."],
+    ["I rang my bell for peace. Noel's the peace. He's just also rude.", "Not rude. Resting."]
+  ];
+  function nPlace(animate) {
+    if (!nroot) return;
+    var bl = pos.x + BW / 2 < vw() / 2, x = bl ? vw() - BW - 8 : 8;
+    var y = pos.y > vh() / 2 ? 100 + Math.random() * Math.max(30, vh() / 3) : Math.max(120, vh() * .55 + Math.random() * Math.max(10, vh() * .25 - 80));
+    y = clamp(y, 84, vh() - BH - 12); nPos.x = x; nPos.y = y;
+    nroot.classList[animate && !reduce ? "add" : "remove"]("move");
+    nroot.style.transform = "translate(" + x + "px," + y + "px)";
+    nroot.classList[x + BW / 2 < vw() / 2 ? "add" : "remove"]("r"); nroot.classList[x + BW / 2 < vw() / 2 ? "remove" : "add"]("l");
+    var h = npop.offsetHeight, top = 0; if (y + h > vh() - 8) top = (vh() - 8) - (y + h); npop.style.top = top + "px";
+  }
+  var nPos = { x: 0, y: 0 };
+  function nSay(t, hold) {
+    if (!nroot) return; nmsg.textContent = t; nroot.classList.add("talk");
+    var h = npop.offsetHeight, top = 0; if (nPos.y + h > vh() - 8) top = (vh() - 8) - (nPos.y + h); npop.style.top = top + "px";
+    clearTimeout(nHide); nHide = setTimeout(function () { if (nroot) nroot.classList.remove("talk"); }, hold || 3200);
+  }
+  function duo() {
+    var sc = freshPick("s", SCENES); tipBusy = true; nPlace(false);
+    speak([{ t: sc[0] }], 3500, function () {
+      setTimeout(function () {
+        nSay(sc[1], 3000);
+        if (sc[2]) setTimeout(function () { speak([{ t: sc[2] }], 3000, function () { tipBusy = false; }); }, 3300); else tipBusy = false;
+      }, 250);
+    });
+    sched(15000 + Math.random() * 9000);
+  }
+  function buildNoel() {
+    nroot = document.createElement("div"); nroot.className = "srg srn r"; nroot.setAttribute("role", "complementary"); nroot.setAttribute("aria-label", "Noel, the quiet festive bell");
+    nroot.innerHTML = '<button type="button" class="srg-bell" aria-label="Noel, the quiet festive bell. Tap">' + NSVG + '</button><div class="srg-pop"><div class="srg-head"><span class="srg-name">Noel</span></div><span class="srg-msg"></span></div>';
+    document.body.appendChild(nroot); npop = nroot.querySelector(".srg-pop"); nmsg = nroot.querySelector(".srg-msg");
+    nroot.classList.add("tip");
+    nroot.querySelector(".srg-bell").addEventListener("click", function () {
+      nSay(pick(NSOLO), 2600);
+      if (Math.random() < .45 && root && !root.classList.contains("open")) setTimeout(function () { speak([{ t: pick(["Did Noel just talk? Someone write that down.", "Noel speaks! The tree must be listening.", "He said it with such confidence, too.", "Noel, you're glowing. It's the scarf."]) }], 3800); }, 2900);
+    });
+    nPlace(false);
+    nroot.style.opacity = "0"; setTimeout(function () { if (nroot) { nroot.style.transition = "opacity .6s"; nroot.style.opacity = "1"; } }, 60);
+    (function nw() { nWander = setTimeout(function () { if (nroot && !document.hidden) nPlace(true); nw(); }, 22000 + Math.random() * 12000); })();
+  }
 
   /* ---- build ---- */
   function build() {
@@ -306,7 +415,7 @@
     pop = root.querySelector(".srg-pop"); msgBox = root.querySelector(".srg-body"); optsBox = root.querySelector(".srg-opts"); langBox = root.querySelector(".srg-langs"); offBtn = root.querySelector(".srg-off");
     offBtn.textContent = S("off");
     root.querySelector(".srg-x").addEventListener("click", function (e) { e.stopPropagation(); close(); sched(40000); });
-    offBtn.addEventListener("click", function () { try { localStorage.setItem(KEY, "1"); } catch (e) {} root.remove(); clearTimeout(tipT); clearTimeout(wanderT); clearTimeout(hideT); });
+    offBtn.addEventListener("click", nap);
     langBox.addEventListener("click", function (e) { var b = e.target.closest("button[data-l]"); if (!b) return; e.stopPropagation(); lang = b.getAttribute("data-l"); try { localStorage.setItem(LKEY, lang); } catch (x) {} offBtn.textContent = S("off"); menu(true); });
     /* drag or tap */
     var bell = root.querySelector(".srg-bell"), sx, sy, ox, oy, drag = false, down = false;
@@ -323,6 +432,11 @@
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting && e.intersectionRatio > .35 && section !== e.target.id) { section = e.target.id; if (started && !seenSec[section] && !busy) { seenSec[section] = 1; tipIdx = 0; sched(1200); } } }); }, { threshold: [.35, .6] });
     ["home", "how-it-works", "opportunities", "earnings", "standards", "certification", "faq", "cta"].forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
   }
-  function start() { build(); wander(); setTimeout(function () { started = true; greet(); }, 350); }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+  function start() {
+    build(); wander();
+    setTimeout(function () { started = true; greet(); }, 350);
+    if (festive()) setTimeout(function () { if (!root) return; noel = true; buildNoel(); }, 1400);
+  }
+  function boot() { if (napping()) wakeBtn(); else start(); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();
