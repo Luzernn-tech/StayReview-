@@ -14,7 +14,7 @@
 
   const state = {
     admin: null, all: [], taken: {}, view: "overview", q: "",
-    sel: {}, filter: { activity: "all", actwin: "24h", payments: "waiting", certifications: "all", reports: "review", payouts: "pending", support: "open" }, wd: [],
+    sel: {}, filter: { ovrange: "14d", activity: "all", actwin: "24h", payments: "waiting", certifications: "all", reports: "review", payouts: "pending", support: "open" }, wd: [],
     notes: {}, reqOpen: null, editing: null, updatedAt: null, busy: false
   };
   let toastTimer = null;
@@ -112,6 +112,114 @@
     renderNav(L);
     const fn = { overview, activity, payments, certifications, reports, payouts, briefs, reviewers, support, settings }[state.view] || overview;
     $("view").innerHTML = fn(L);
+    if (state.view === "overview") hydrateCharts();
+  }
+
+
+  /* ---------- ANALYTICS: charts for the overview (inline SVG, no libraries) ---------- */
+  const CC = { gold: "#C28A1A", green: "#1E8E5E", blue: "#2F6DB5" };
+  const charts = {};
+  const RANGES = { "24h": "last 24 hours", "14d": "last 14 days", "30d": "last 30 days" };
+  const msOf = (iso) => { const t = iso ? new Date(iso).getTime() : NaN; return isNaN(t) ? null : t; };
+  function makeBuckets(range) {
+    const out = [], now = new Date();
+    if (range === "24h") {
+      const end = new Date(now); end.setMinutes(0, 0, 0); end.setHours(end.getHours() + 1);
+      for (let i = 24; i > 0; i--) { const e = end.getTime() - (i - 1) * 36e5, st = e - 36e5, d = new Date(st); out.push({ s: st, e, label: d.toLocaleTimeString([], { hour: "numeric" }), full: d.toLocaleString([], { month: "short", day: "numeric", hour: "numeric" }) }); }
+    } else {
+      const n = range === "30d" ? 30 : 14, end = new Date(now); end.setHours(24, 0, 0, 0);
+      for (let i = n; i > 0; i--) { const e = new Date(end); e.setDate(e.getDate() - (i - 1)); const st = new Date(e); st.setDate(st.getDate() - 1); out.push({ s: st.getTime(), e: e.getTime(), label: st.toLocaleDateString([], { month: "short", day: "numeric" }), full: st.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" }) }); }
+    }
+    return out;
+  }
+  const bucketSum = (items, B) => B.map(b => items.reduce((t, it) => t + (it.t >= b.s && it.t < b.e ? it.v : 0), 0));
+  const sumArr = (a) => a.reduce((t, x) => t + x, 0);
+  function niceMax(m) { if (m <= 4) return 4; const p = Math.pow(10, Math.floor(Math.log10(m))), f = m / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; }
+  const fmtVal = (kind, v) => kind === "$" ? money(v) : String(Math.round(v));
+  const fmtTick = (kind, v) => { const r = v >= 1000 ? (v / 1000).toFixed(v % 1000 ? 1 : 0) + "K" : String(Math.round(v * 10) / 10); return kind === "$" ? "$" + r : r; };
+
+  function spark(vals, color) {
+    const max = Math.max(1, ...vals), n = vals.length, pts = vals.map((v, i) => [n === 1 ? 50 : (i / (n - 1)) * 100, 30 - (v / max) * 26]);
+    const ly = pts[pts.length - 1][1];
+    return `<div class="spark"><svg viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true"><path d="M${pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" L")} L100,34 L0,34 Z" fill="${color}" fill-opacity=".1"/><path d="M${pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" L")}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg><i class="spark-dot" style="top:calc(${(ly / 34 * 100).toFixed(1)}% - 4px);background:${color}"></i></div>`;
+  }
+  function kpi(label, cur, prev, color, vals, rangeLabel, kind) {
+    let d = "", cls = "flat";
+    if (prev === 0 && cur > 0) { d = "New activity"; cls = "up"; }
+    else if (prev > 0) { const pc = Math.round((cur - prev) / prev * 100); if (pc > 0) { d = "▲ " + pc + "% vs previous"; cls = "up"; } else if (pc < 0) { d = "▼ " + Math.abs(pc) + "% vs previous"; cls = "down"; } else d = "No change vs previous"; }
+    else d = "No activity yet";
+    return `<div class="adm-stat kpi"><div class="adm-kicker" style="color:#4A5048">${esc(label)}</div><div class="n">${kind === "$" ? money(cur) : cur}</div><div class="kpi-d ${cls}">${d}</div>${spark(vals, color)}</div>`;
+  }
+  function tableView(B, series, kind) {
+    return `<details class="chart-table"><summary>View as table</summary><div class="ct-wrap"><table><thead><tr><th>${state.filter.ovrange === "24h" ? "Hour" : "Day"}</th>${series.map(x => `<th>${esc(x.name)}</th>`).join("")}</tr></thead><tbody>${B.map((b, i) => `<tr><td>${esc(b.full)}</td>${series.map(x => `<td>${esc(fmtVal(kind, x.v[i]))}</td>`).join("")}</tr>`).join("")}</tbody></table></div></details>`;
+  }
+  function chartCard(id, title, sub, type, B, series, kind) {
+    charts[id] = { type, B, series, kind };
+    const legend = series.length > 1 ? `<div class="legend">${series.map(x => `<span><i style="background:${x.color}"></i>${esc(x.name)}</span>`).join("")}</div>` : "";
+    return `<div class="adm-card chart-card"><div class="adm-between" style="align-items:flex-start;gap:10px"><div><h2 class="adm-h2">${esc(title)}</h2><div class="adm-muted" style="font-size:12px;margin-top:2px">${esc(sub)}</div></div>${legend}</div><div class="chart" data-cid="${id}" role="img" aria-label="${esc(title + ", " + sub + ". " + series.map(x => x.name + " total " + fmtVal(kind, sumArr(x.v))).join(", "))}"></div>${tableView(B, series, kind)}</div>`;
+  }
+  function colPath(x, y, w, h) { const r = Math.min(4, w / 2, h); return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`; }
+  function drawChart(el) {
+    const sp = charts[el.dataset.cid]; if (!sp) return;
+    const w = Math.max(240, el.clientWidth || 320), h = 224, L = 40, R = 12, T = 12, Bm = 28, pw = w - L - R, ph = h - T - Bm, n = sp.B.length;
+    const max = niceMax(Math.max(1, ...sp.series.map(x => Math.max(...x.v)))), y = (v) => T + ph - (v / max) * ph;
+    let g = "";
+    for (let i = 0; i <= 4; i++) { const v = max / 4 * i, yy = y(v); g += `<line x1="${L}" x2="${w - R}" y1="${yy}" y2="${yy}" stroke="#EAE5D8" stroke-width="1"/><text x="${L - 8}" y="${yy + 4}" text-anchor="end" font-size="11" fill="#6B7068">${fmtTick(sp.kind, v)}</text>`; }
+    const step = Math.max(1, Math.ceil(n / Math.max(2, Math.floor(pw / 62))));
+    const gx = (i) => sp.type === "line" ? L + (n === 1 ? pw / 2 : i * pw / (n - 1)) : L + (pw / n) * (i + .5);
+    for (let i = 0; i < n; i += step) g += `<text x="${gx(i)}" y="${h - 8}" text-anchor="middle" font-size="11" fill="#6B7068">${esc(sp.B[i].label)}</text>`;
+    let marks = "";
+    if (sp.type === "line") {
+      sp.series.forEach(x => {
+        const pts = x.v.map((v, i) => [gx(i), y(v)]), d = "M" + pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" L");
+        marks += `<path d="${d} L${pts[n - 1][0]},${T + ph} L${pts[0][0]},${T + ph}Z" fill="${x.color}" fill-opacity=".1"/><path d="${d}" fill="none" stroke="${x.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+      });
+      sp.series.forEach(x => { marks += `<circle cx="${gx(n - 1)}" cy="${y(x.v[n - 1])}" r="4" fill="${x.color}" stroke="#fff" stroke-width="2"/>`; });
+    } else {
+      const gw = pw / n, k = sp.series.length, bw = Math.max(3, Math.min(18, (gw - 6) / k - 2));
+      sp.series.forEach((x, si) => x.v.forEach((v, i) => { const bh = (v / max) * ph; if (bh <= 0) return; const bx = gx(i) - (k * bw + (k - 1) * 2) / 2 + si * (bw + 2); marks += `<path d="${colPath(bx, y(v), bw, bh)}" fill="${x.color}"/>`; }));
+    }
+    el.innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${g}${marks}<g class="hv" style="display:none"><line class="hl" y1="${T}" y2="${T + ph}" stroke="#9A9F96" stroke-width="1"/>${sp.series.map(() => '<circle r="5" stroke="#fff" stroke-width="2"/>').join("")}</g><rect class="hit" x="${L}" y="${T}" width="${pw}" height="${ph}" fill="transparent"/></svg><div class="tip" style="display:none"></div>`;
+    const svg = el.querySelector("svg"), hv = svg.querySelector(".hv"), hl = svg.querySelector(".hl"), dots = hv.querySelectorAll("circle"), tip = el.querySelector(".tip");
+    const move = (e) => {
+      const r = svg.getBoundingClientRect(), px = e.clientX - r.left - L;
+      let i = sp.type === "line" ? Math.round(px / pw * (n - 1)) : Math.floor(px / (pw / n)); i = Math.max(0, Math.min(n - 1, i));
+      const x = gx(i); hv.style.display = ""; hl.setAttribute("x1", x); hl.setAttribute("x2", x);
+      dots.forEach((c, si) => { c.setAttribute("cx", x); c.setAttribute("cy", y(sp.series[si].v[i])); c.setAttribute("fill", sp.series[si].color); c.style.display = sp.type === "line" ? "" : "none"; });
+      tip.innerHTML = `<b>${esc(sp.B[i].full)}</b>` + sp.series.map(s2 => `<div><i style="background:${s2.color}"></i>${esc(s2.name)} <strong>${esc(fmtVal(sp.kind, s2.v[i]))}</strong></div>`).join("");
+      tip.style.display = "block"; const tw = tip.offsetWidth; tip.style.left = Math.max(0, Math.min(w - tw, x + 12 + tw > w ? x - tw - 12 : x + 12)) + "px"; tip.style.top = "8px";
+    };
+    const out = () => { hv.style.display = "none"; tip.style.display = "none"; };
+    svg.addEventListener("pointermove", move); svg.addEventListener("pointerdown", move); svg.addEventListener("pointerleave", out);
+  }
+  function hydrateCharts() { document.querySelectorAll(".chart[data-cid]").forEach(drawChart); }
+  let rzT = null; window.addEventListener("resize", () => { clearTimeout(rzT); rzT = setTimeout(() => { if (state.view === "overview") hydrateCharts(); }, 150); });
+
+  function analytics(L) {
+    const range = state.filter.ovrange || "14d", B = makeBuckets(range), span = B[B.length - 1].e - B[0].s, start = B[0].s;
+    const users = state.all.filter(p => !p.user.isAdmin), tm = (arr) => arr.filter(t => t.t != null);
+    const T = {
+      joined: tm(users.map(p => ({ t: msOf(p.user.createdAt), v: 1 }))),
+      cert: tm(users.filter(p => p.cert && p.cert.status === "certified").map(p => ({ t: msOf(p.cert.issuedAt || p.cert.decidedAt), v: 1 }))),
+      res: tm([].concat(...users.map(p => p.res.map(x => ({ t: msOf(x.r.createdAt), v: 1 }))))),
+      rep: tm([].concat(...users.map(p => p.res.filter(x => x.r.report).map(x => ({ t: msOf(x.r.report.submittedAt), v: 1 }))))),
+      appr: tm([].concat(...users.map(p => p.res.filter(x => x.r.status === "approved").map(x => ({ t: msOf(x.r.reviewedAt), v: 1 }))))),
+      fee: tm(users.filter(p => p.cert && p.cert.payment && p.cert.payment.verifiedAt).map(p => ({ t: msOf(p.cert.payment.verifiedAt), v: Number(p.cert.payment.amount != null ? p.cert.payment.amount : CERT_CONFIG.price) || 0 }))),
+      reward: tm([].concat(...users.map(p => p.res.filter(x => x.r.status === "approved").map(x => ({ t: msOf(x.r.reviewedAt), v: Number(x.r.reward) || 0 })))))
+    };
+    const per = (a) => bucketSum(a, B), prevSum = (a) => a.reduce((t, it) => t + (it.t >= start - span && it.t < start ? it.v : 0), 0);
+    const V = { joined: per(T.joined), cert: per(T.cert), res: per(T.res), rep: per(T.rep), appr: per(T.appr), fee: per(T.fee), reward: per(T.reward) };
+    const stages = users.map(stageOf), N = users.length;
+    const FN = [["Joined", N], ["Applied", stages.filter(s => s >= 1).length], ["Paid", stages.filter(s => s >= 2).length], ["Certified", stages.filter(s => s >= 3).length], ["Reserved", stages.filter(s => s >= 4).length], ["Reported", stages.filter(s => s >= 5).length], ["Approved", stages.filter(s => s >= 6).length]];
+    const ramp = ["#C4E2D3", "#A5D3BC", "#83C2A3", "#5FAE88", "#3D9A71", "#2A855F", "#1B6E4E"];
+    let worst = null; for (let i = 1; i < FN.length; i++) { const lost = FN[i - 1][1] - FN[i][1]; if (lost > 0 && (!worst || lost > worst.lost)) worst = { lost, a: FN[i - 1][0], b: FN[i][0] }; }
+    const funnel = `<div class="adm-card"><h2 class="adm-h2">Where people get to</h2><div class="adm-muted" style="font-size:12px;margin-top:2px">All ${N} accounts, by furthest step reached</div><div class="funnel" role="img" aria-label="Funnel: ${FN.map(f => f[0] + " " + f[1]).join(", ")}">${FN.map((f, i) => `<div class="fn-row" title="${esc(f[0])}: ${f[1]} of ${N} (${N ? Math.round(f[1] / N * 100) : 0}%)"><span class="fn-l">${f[0]}</span><span class="fn-t"><i style="width:${N ? Math.max(f[1] ? 2 : 0, f[1] / N * 100).toFixed(1) : 0}%;background:${ramp[i]}"></i></span><span class="fn-v">${f[1]}</span></div>`).join("")}</div>${worst ? `<div class="fn-note"><b>Biggest drop-off:</b> ${esc(worst.a)} → ${esc(worst.b)}, ${worst.lost} ${worst.lost === 1 ? "person" : "people"}. <a href="#activity" style="color:#7D6443;font-weight:600">See who →</a></div>` : ""}</div>`;
+    const money3 = [["Fees collected", sumArr(V.fee)], ["Rewards approved", sumArr(V.reward)], ["Payouts waiting", L.wdPending.reduce((t, w) => t + Number(w.amount || 0), 0)]];
+    return `<div class="adm-between" style="align-items:center;gap:10px"><div><div class="adm-eyebrow">Analytics</div><h2 class="adm-h2" style="margin-top:2px">Performance · ${RANGES[range]}</h2></div><div class="adm-pills" style="margin:0">${Object.keys(RANGES).map(k => `<button type="button" class="adm-pill ${range === k ? "on" : ""}" data-act="filter" data-kind="ovrange" data-val="${k}">${k === "24h" ? "24 hours" : k === "14d" ? "14 days" : "30 days"}</button>`).join("")}</div></div>
+      <div class="adm-stats">${kpi("Joined", sumArr(V.joined), prevSum(T.joined), CC.gold, V.joined)}${kpi("Certified", sumArr(V.cert), prevSum(T.cert), CC.green, V.cert)}${kpi("Reservations", sumArr(V.res), prevSum(T.res), CC.blue, V.res)}${kpi("Reports submitted", sumArr(V.rep), prevSum(T.rep), CC.gold, V.rep)}</div>
+      <div class="adm-split"><div style="flex:2 1 460px;min-width:0">${chartCard("growth", "Sign-ups and certifications", RANGES[range] + ", per " + (range === "24h" ? "hour" : "day"), "line", B, [{ name: "Joined", color: CC.gold, v: V.joined }, { name: "Certified", color: CC.green, v: V.cert }], "n")}</div><div style="flex:1 1 300px;min-width:0">${funnel}</div></div>
+      <div class="adm-split"><div style="flex:1 1 360px;min-width:0">${chartCard("reports", "Reports", RANGES[range] + ", per " + (range === "24h" ? "hour" : "day"), "cols", B, [{ name: "Submitted", color: CC.blue, v: V.rep }, { name: "Approved", color: CC.green, v: V.appr }], "n")}</div><div style="flex:1 1 360px;min-width:0">${chartCard("fees", "Certificate fees collected", RANGES[range] + ", verified payments", "cols", B, [{ name: "Fees collected", color: CC.gold, v: V.fee }], "$")}</div></div>
+      <div class="adm-stats" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">${money3.map(m => `<div class="adm-stat"><div class="adm-kicker" style="color:#4A5048">${m[0]}</div><div class="n">${money(m[1])}</div><div class="adm-muted" style="margin-top:2px">${m[0] === "Payouts waiting" ? "Pending withdrawals" : RANGES[range]}</div></div>`).join("")}</div>`;
   }
 
   /* ---------- OVERVIEW ---------- */
@@ -145,6 +253,7 @@
         ${stat("Reports to review", L.toReview.length, money(rewardsDue) + " in rewards")}
         ${stat("Open tickets", L.openT.length, oldT ? oldT + " older than a day" : "None older than a day")}
       </div>
+      ${analytics(L)}
       <div class="adm-split">
         <div class="r adm-card" style="flex:2 1 420px">
           <div class="adm-between" style="align-items:center"><h2 class="adm-h2">Needs attention</h2><a href="#payments" class="adm-muted" style="font-weight:600;color:#7D6443">Open payments →</a></div>
