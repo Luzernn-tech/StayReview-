@@ -9,12 +9,12 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const money = (n) => "$" + Number(n || 0).toFixed(2);
-  const VIEWS = [["overview", "Overview"], ["payments", "Payments"], ["certifications", "Certifications"], ["reports", "Reports"], ["payouts", "Payouts"], ["briefs", "Briefs & slots"], ["reviewers", "Reviewers"], ["support", "Support"], ["settings", "Settings"]];
+  const VIEWS = [["overview", "Overview"], ["activity", "Activity"], ["payments", "Payments"], ["certifications", "Certifications"], ["reports", "Reports"], ["payouts", "Payouts"], ["briefs", "Briefs & slots"], ["reviewers", "Reviewers"], ["support", "Support"], ["settings", "Settings"]];
   const CATEGORIES = [["interiors", "Luxury Interiors"], ["experience", "Guest Experience"], ["culinary", "Culinary & Lounges"], ["wellness", "Wellness & Spa"], ["digital", "Digital & Research"]];
 
   const state = {
     admin: null, all: [], taken: {}, view: "overview", q: "",
-    sel: {}, filter: { payments: "waiting", certifications: "all", reports: "review", payouts: "pending", support: "open" }, wd: [],
+    sel: {}, filter: { activity: "all", actwin: "24h", payments: "waiting", certifications: "all", reports: "review", payouts: "pending", support: "open" }, wd: [],
     notes: {}, reqOpen: null, editing: null, updatedAt: null, busy: false
   };
   let toastTimer = null;
@@ -92,12 +92,12 @@
 
   /* ---------- shell ---------- */
   function renderNav(L) {
-    const counts = { payments: L.waiting.length, reports: L.toReview.length, payouts: L.wdPending.length, support: L.openT.length };
+    const counts = { activity: state.all.filter(p => p.user.createdAt && Date.now() - new Date(p.user.createdAt).getTime() <= 864e5).length, payments: L.waiting.length, reports: L.toReview.length, payouts: L.wdPending.length, support: L.openT.length };
     $("nav").innerHTML = VIEWS.map(([id, label]) => {
       const n = counts[id];
       return `<a href="#${id}" ${state.view === id ? 'aria-current="page"' : ""}>${esc(label)}${n ? `<span class="adm-count">${n}</span>` : ""}</a>`;
     }).join("");
-    const placeholders = { overview: "Search…", payments: "Search applicants or references…", certifications: "Search certifications…", reports: "Search reports by reviewer or brief…", payouts: "Search payouts by reviewer…", briefs: "Search briefs…", reviewers: "Search reviewers…", support: "Search requests…", settings: "Search…" };
+    const placeholders = { overview: "Search…", activity: "Search people by name or email…", payments: "Search applicants or references…", certifications: "Search certifications…", reports: "Search reports by reviewer or brief…", payouts: "Search payouts by reviewer…", briefs: "Search briefs…", reviewers: "Search reviewers…", support: "Search requests…", settings: "Search…" };
     $("q").placeholder = placeholders[state.view] || "Search…";
     $("q").disabled = state.view === "overview" || state.view === "settings";
   }
@@ -110,7 +110,7 @@
   function render() {
     const L = lists();
     renderNav(L);
-    const fn = { overview, payments, certifications, reports, payouts, briefs, reviewers, support, settings }[state.view] || overview;
+    const fn = { overview, activity, payments, certifications, reports, payouts, briefs, reviewers, support, settings }[state.view] || overview;
     $("view").innerHTML = fn(L);
   }
 
@@ -390,6 +390,132 @@
     return `<div class="adm-stack" style="gap:14px;border-top:1px solid #E4DFD3;padding-top:14px"><div class="adm-kicker">Account actions</div>${status}${level}${balance}${revoke}</div>`;
   }
 
+
+  /* ---------- ACTIVITY: who joined, how far they got, and a way to ask what went wrong ---------- */
+  const STAGES = ["Applied", "Paid", "Certified", "Reserved", "Reported", "Approved"];
+  const WIN_MS = { "24h": 864e5, "7d": 6048e5, all: Infinity };
+  const inWin = (iso) => iso && !isNaN(new Date(iso)) && (Date.now() - new Date(iso).getTime()) <= (WIN_MS[state.filter.actwin] || WIN_MS["24h"]);
+  const CKEY = "sr_admin_inquiries";
+  const contactedAt = (id) => { try { return (JSON.parse(localStorage.getItem(CKEY) || "{}") || {})[id] || null; } catch (e) { return null; } };
+  const markContacted = (id) => { try { const o = JSON.parse(localStorage.getItem(CKEY) || "{}") || {}; o[id] = new Date().toISOString(); localStorage.setItem(CKEY, JSON.stringify(o)); } catch (e) {} };
+
+  function stageOf(p) {
+    const c = p.cert; let s = 0;
+    if (c) s = 1;
+    if (c && c.payment) s = 2;
+    if (c && c.status === "certified") s = 3;
+    if (p.res.length) s = Math.max(s, 4);
+    if (p.res.some(x => x.r.report)) s = Math.max(s, 5);
+    if (p.cap.approved > 0) s = 6;
+    return s;
+  }
+  function issueOf(p) {
+    const c = p.cert, s = stageOf(p), joined = p.user.createdAt;
+    if (p.user.disabled) return null;
+    if (c && c.status === "rejected") return { code: "rej", text: "Application needs changes", tone: "red" };
+    if (c && c.lastNotFound && !c.payment && c.status !== "certified") return { code: "nf", text: "Payment not found", tone: "red" };
+    if (c && c.payment && c.status === "pending_review" && c.submittedAt && mins(c.submittedAt) > 15) return { code: "verifying", text: "Waiting on verification", tone: "amber" };
+    if (!c && joined && mins(joined) > 30) return { code: "notstarted", text: "Hasn't started certification", tone: "amber" };
+    if (c && !c.payment && c.status !== "certified" && joined && mins(joined) > 60) return { code: "nopay", text: "Started but hasn't paid", tone: "amber" };
+    if (s === 3 && !p.res.length && (c.issuedAt || c.decidedAt) && mins(c.issuedAt || c.decidedAt) > 1440) return { code: "noreserve", text: "Certified, no reservation yet", tone: "amber" };
+    const stale = p.res.find(x => x.r.status === "reserved" && !x.r.report && x.r.createdAt && mins(x.r.createdAt) > 2880);
+    if (stale) return { code: "noreport", text: "Reserved, no report yet", tone: "amber" };
+    return null;
+  }
+  function userEvents(p) {
+    const ev = [], u = p.user, c = p.cert;
+    const add = (at, text, tone) => { if (at && !isNaN(new Date(at))) ev.push({ at, text, tone: tone || "mute", p }); };
+    add(u.createdAt, "Joined StayReview", "green");
+    if (c) {
+      add(c.submittedAt, "Submitted certification application", "amber");
+      if (c.payment) { add(c.payment.claimedAt, "Reported a payment" + (c.payment.ref ? " (ref " + c.payment.ref + ")" : ""), "amber"); add(c.payment.verifiedAt, "Payment verified", "green"); }
+      if (c.lastNotFound) add(c.lastNotFound.at, "Payment check found no matching payment", "red");
+      if (c.status === "certified") add(c.issuedAt || c.decidedAt, "Became a certified reviewer", "green");
+      if (c.status === "rejected") add(c.decidedAt, "Application needs changes", "red");
+    }
+    p.res.forEach(x => {
+      add(x.r.createdAt, "Reserved: " + repTitle(x), "amber");
+      if (x.r.report) add(x.r.report.submittedAt, "Submitted report: " + repTitle(x), "amber");
+      if (x.r.reviewedAt) add(x.r.reviewedAt, (x.r.status === "approved" ? "Report approved: " : "Report needs changes: ") + repTitle(x), x.r.status === "approved" ? "green" : "red");
+    });
+    p.tickets.forEach(t => add(t.createdAt, "Opened support request: " + t.topic, "mute"));
+    (state.wd || []).filter(w => w.user_id === u.id).forEach(w => add(w.created_at, "Requested a withdrawal of " + money(w.amount), "amber"));
+    return ev.sort((a, b) => new Date(b.at) - new Date(a.at));
+  }
+  function inquiryDraft(p, issue) {
+    const n = first(p.user.name) || "there", sign = "\n\nWarm regards,\nStayReview Support";
+    const code = issue ? issue.code : "";
+    const M = {
+      notstarted: "Hi " + n + ",\n\nThanks for joining StayReview. I noticed you haven't started your certification yet, and I'd love to know if something got in the way. Which of these is closest?\n\n1. I wasn't sure how it works\n2. The certificate fee or how to pay\n3. A technical problem on the site\n4. I'm still deciding\n5. Something else\n\nJust reply with the number or a few words and I'll help you sort it out.",
+      nopay: "Hi " + n + ",\n\nI saw you started your StayReview application but haven't completed the payment step. Did something stop you? For example:\n\n1. My payment method wasn't available\n2. The checkout page showed an error\n3. I wasn't sure about the fee\n4. Something else\n\nReply with the number or a few words and we'll fix it with you.",
+      nf: "Hi " + n + ",\n\nWe tried to match your payment but couldn't find it yet. Could you reply with the email you used at checkout and a screenshot of your receipt? As soon as we have that, we'll verify it for you.",
+      rej: "Hi " + n + ",\n\nYour certification application needs a few changes before we can approve it. If anything about the feedback is unclear, reply here and tell us what part, and we'll guide you.",
+      verifying: "Hi " + n + ",\n\nWe have your payment and it's waiting on verification. This normally takes about ten minutes, so I'm sorry for the delay. If you can reply with a screenshot of your receipt, I'll push it through right away.",
+      noreserve: "Hi " + n + ",\n\nCongratulations on becoming a certified StayReview reviewer! I noticed you haven't reserved a brief yet. Is anything unclear about choosing or reserving one? Tell us what's holding you back and we'll help.",
+      noreport: "Hi " + n + ",\n\nI saw you reserved a brief but haven't submitted your report yet. Do you need more time or help with something? Reply with a quick note and we'll sort it out so the slot isn't lost.",
+      "": "Hi " + n + ",\n\nJust checking in from StayReview. Is there anything we can help you with, or anything that isn't working as expected? Reply with a few words and we'll look into it."
+    };
+    return { subject: "Quick check-in on your StayReview account", body: (M[code] || M[""]) + sign };
+  }
+  function inquiry(act, id) {
+    const p = state.all.find(x => x.user.id === id); if (!p) return;
+    const subject = ($("inqSubject") || {}).value || "", body = ($("inqBody") || {}).value || "", to = p.user.email;
+    if (act === "inq-copy") {
+      const txt = "To: " + to + "\nSubject: " + subject + "\n\n" + body;
+      const done = () => toast("Email copied. Paste it into your mail app.");
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, () => toast("Couldn't copy. Select the text and copy it.")); else toast("Couldn't copy. Select the text and copy it.");
+      return;
+    }
+    if (act === "inq-gmail") window.open("https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(to) + "&su=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body), "_blank", "noopener");
+    else window.location.href = "mailto:" + to + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+    markContacted(id); toast("Opened your email with the message to " + first(p.user.name) + ".");
+    setTimeout(render, 400);
+  }
+
+  function activity() {
+    const q = state.q, win = state.filter.actwin || "24h", seg = state.filter.activity || "all";
+    const all = state.all.filter(p => !p.user.isAdmin);
+    const evAll = [].concat(...all.map(userEvents)).filter(e => inWin(e.at)).sort((a, b) => new Date(b.at) - new Date(a.at));
+    const joined = all.filter(p => inWin(p.user.createdAt));
+    const withIssue = (p) => ({ p, issue: issueOf(p), s: stageOf(p) });
+    let pool = joined.map(withIssue);
+    const counts = { all: pool.length, stuck: pool.filter(x => x.issue).length, notcert: pool.filter(x => x.s < 3).length, cert: pool.filter(x => x.s >= 3).length };
+    let rows = pool.filter(x => seg === "stuck" ? x.issue : seg === "notcert" ? x.s < 3 : seg === "certified" ? x.s >= 3 : true)
+      .filter(x => match(q, x.p.user.name, x.p.user.email)).sort((a, b) => new Date(b.p.user.createdAt) - new Date(a.p.user.createdAt));
+    const tile = (k, n, sub) => `<div class="adm-stat"><div class="adm-kicker" style="color:#4A5048">${k}</div><div class="n">${n}</div><div class="adm-muted" style="margin-top:2px">${sub}</div></div>`;
+    const evCount = (word) => evAll.filter(e => e.text.indexOf(word) === 0).length;
+    const winLabel = { "24h": "last 24 hours", "7d": "last 7 days", all: "all time" }[win];
+    const sel = (state.sel.activity && state.all.find(p => p.user.id === state.sel.activity)) || (rows[0] && rows[0].p);
+
+    const prog = (s) => `<div class="prog" aria-label="Progress ${s} of 6">${STAGES.map((_, i) => `<i class="${i < s ? "on" : ""}"></i>`).join("")}</div>`;
+    const row = ({ p, issue, s }) => `<div class="tr ${sel && sel.user.id === p.user.id ? "on" : ""}" data-act="sel" data-kind="activity" data-id="${esc(p.user.id)}" style="grid-template-columns:minmax(0,1fr)">
+      <div class="cell"><div class="adm-between" style="gap:8px;align-items:flex-start"><div style="min-width:0"><b>${esc(p.user.name || "Unnamed")}</b><small>${esc(p.user.email)}</small></div><div style="text-align:right;flex:0 0 auto"><small>joined ${esc(ago(p.user.createdAt))}</small>${issue ? chip(issue.text, issue.tone) : s >= 3 ? chip("On track", "green") : chip("In progress", "mute")}</div></div>
+      <div style="margin-top:8px">${prog(s)}<small style="margin-top:4px">${s ? esc(STAGES[s - 1]) + " (" + s + "/6)" : "Joined, nothing started"}${contactedAt(p.user.id) ? " · emailed " + esc(ago(contactedAt(p.user.id))) : ""}</small></div></div></div>`;
+
+    let detail = "";
+    if (sel) {
+      const s = stageOf(sel), issue = issueOf(sel), ev = userEvents(sel), draft = inquiryDraft(sel, issue), ca = contactedAt(sel.user.id);
+      detail = `<div id="actDetail" class="adm-card adm-stack" style="gap:16px">
+        <div class="adm-between" style="align-items:flex-start;gap:10px"><div style="min-width:0"><h2 class="adm-h2">${esc(sel.user.name || "Unnamed")}</h2><div class="adm-muted" style="margin-top:4px;font-size:12px;overflow-wrap:anywhere">${esc(sel.user.email)}${sel.user.location ? " · " + esc(sel.user.location) : ""} · joined ${esc(ago(sel.user.createdAt))}</div></div>${issue ? chip(issue.text, issue.tone) : s >= 3 ? chip("On track", "green") : chip("In progress", "mute")}</div>
+        <div><div class="adm-kicker" style="margin-bottom:8px">Progress</div>${prog(s)}<div class="stagelabels">${STAGES.map((n, i) => `<span class="${i < s ? "on" : ""}">${n}</span>`).join("")}</div></div>
+        <div class="kv"><div><div class="k">Stage</div><div class="v">${s ? esc(STAGES[s - 1]) : "Joined"}</div></div><div><div class="k">Level</div><div class="v">${sel.cap.level.level} · ${esc(sel.cap.level.name)}</div></div><div><div class="k">Reservations</div><div class="v">${sel.res.length}</div></div><div><div class="k">Approved reports</div><div class="v">${sel.cap.approved}</div></div></div>
+        <div><div class="adm-kicker" style="margin-bottom:8px">History</div><div class="tl">${ev.length ? ev.map(e => `<div class="tl-i"><span class="dot ${e.tone}"></span><div><div>${esc(e.text)}</div><small title="${esc(new Date(e.at).toLocaleString())}">${esc(ago(e.at))} · ${esc(new Date(e.at).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }))}</small></div></div>`).join("") : '<div class="adm-muted">No recorded activity.</div>'}</div></div>
+        <div class="inq"><div class="adm-between" style="align-items:center"><div class="adm-kicker">Ask what the issue is</div>${ca ? chip("Emailed " + ago(ca), "green") : ""}</div>
+          <p class="adm-muted" style="font-size:12px;margin:6px 0 10px">Pre-written for this person's situation. Edit it, then open it in your email app or Gmail. It sends from your own mailbox, so replies come straight to you.</p>
+          <label class="adm-kicker" for="inqSubject" style="display:block;margin-bottom:4px">Subject</label><input id="inqSubject" class="adm-search" style="max-width:none;width:100%" value="${esc(draft.subject)}" />
+          <label class="adm-kicker" for="inqBody" style="display:block;margin:10px 0 4px">Message</label><textarea id="inqBody" class="adm-search" rows="10" style="max-width:none;width:100%;line-height:1.5;font-family:inherit">${esc(draft.body)}</textarea>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="abtn pri" data-act="inq-gmail" data-id="${esc(sel.user.id)}">Open in Gmail</button><button type="button" class="abtn" data-act="inq-mail" data-id="${esc(sel.user.id)}">Open in email app</button><button type="button" class="abtn" data-act="inq-copy" data-id="${esc(sel.user.id)}">Copy</button></div>
+          <p class="adm-muted" style="font-size:11px;margin:8px 0 0">"Emailed" is remembered on this device only.</p></div></div>`;
+    }
+    const feed = evAll.slice(0, 40).map(e => `<div class="tl-i" data-act="sel" data-kind="activity" data-id="${esc(e.p.user.id)}" style="cursor:pointer"><span class="dot ${e.tone}"></span><div style="min-width:0"><div><b>${esc(e.p.user.name || "Unnamed")}</b> · ${esc(e.text)}</div><small>${esc(ago(e.at))}</small></div></div>`).join("");
+    return `${head("Activity", "Activity", "Everyone who joined in the " + winLabel + ", how far each person got, and a quick way to ask what went wrong.")}
+      <div class="adm-pills">${[["24h", "Last 24 hours"], ["7d", "Last 7 days"], ["all", "All time"]].map(([k, l]) => `<button type="button" class="adm-pill ${win === k ? "on" : ""}" data-act="filter" data-kind="actwin" data-val="${k}">${l}</button>`).join("")}</div>
+      <div class="adm-stats">${tile("Joined", joined.length, winLabel)}${tile("Became certified", evCount("Became a certified"), winLabel)}${tile("Reservations", evCount("Reserved:"), winLabel)}${tile("Reports submitted", evCount("Submitted report"), winLabel)}</div>
+      <div class="adm-pills">${[["all", "Everyone", counts.all], ["stuck", "Needs follow-up", counts.stuck], ["notcert", "Not certified", counts.notcert], ["certified", "Certified", counts.cert]].map(([k, l, n]) => `<button type="button" class="adm-pill ${seg === k ? "on" : ""}" data-act="filter" data-kind="activity" data-val="${k}">${l} ${n}</button>`).join("")}</div>
+      ${rows.length ? `<div class="adm-split"><div class="l adm-stack" style="flex:1 1 320px;gap:10px"><div class="tbl">${rows.map(row).join("")}</div></div><div class="r">${detail}</div></div>` : empty("Nobody joined in the " + winLabel + (seg !== "all" ? " matching this filter" : "") + ". Try a longer window.")}
+      <div class="adm-card"><div class="adm-between" style="align-items:center"><h2 class="adm-h2">Live activity feed</h2><span class="adm-muted" style="font-size:12px">${evAll.length} events · ${winLabel}</span></div><div class="tl" style="margin-top:12px">${feed || '<div class="adm-muted">Nothing yet in this window.</div>'}</div></div>`;
+  }
+
   function reviewers() {
     const q = state.q;
     const rows = state.all.filter(p => match(q, p.user.name, p.user.email));
@@ -499,7 +625,8 @@
     if (act === "logout") { Api.logout().then(() => location.reload()); return; }
     if (act === "login-tab") { gateMode = d.mode; renderGate(); return; }
     if (act === "filter") { state.filter[d.kind] = d.val; state.sel[d.kind] = null; render(); return; }
-    if (act === "sel") { state.sel[d.kind] = id; state.reqOpen = null; state.acct = null; render(); return; }
+    if (act === "sel") { state.sel[d.kind] = id; state.reqOpen = null; state.acct = null; render(); if (d.kind === "activity") { const el = $("actDetail"); if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "nearest" }); } return; }
+    if (act === "inq-mail" || act === "inq-gmail" || act === "inq-copy") { inquiry(act, id); return; }
     if (act === "go") { state.sel[d.view] = id; if (d.view === "payments") state.filter.payments = "waiting"; if (d.view === "reports") state.filter.reports = "review"; if (d.view === "support") state.filter.support = "open"; if (d.view === "payouts") state.filter.payouts = "pending"; if (location.hash.slice(1) === d.view) { render(); } else location.hash = d.view; return; }
     if (act === "verify") return run(() => Admin.verifyPayment(id), "Payment verified. Certificate issued.");
     if (act === "notfound") return run(() => Admin.paymentNotFound(id), "Marked not found. The applicant can enter the reference again.");
