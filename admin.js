@@ -487,8 +487,15 @@
   document.addEventListener("click", (e) => {
     const t = e.target.closest("[data-act]"); if (!t) return;
     const act = t.dataset.act, id = t.dataset.id, d = t.dataset;
-    if (act === "menu-open") { $("side").classList.add("open"); $("scrim").classList.add("open"); return; }
-    if (act === "menu-close") { $("side").classList.remove("open"); $("scrim").classList.remove("open"); return; }
+    const desk = window.matchMedia("(min-width: 1024px)").matches;
+    if (act === "menu-open") {
+      if (desk) { document.body.classList.remove("side-off"); try { localStorage.setItem("sr_admin_side", "0"); } catch (x) {} return; }
+      $("side").classList.add("open"); $("scrim").classList.add("open"); return;
+    }
+    if (act === "menu-close") {
+      if (desk) { document.body.classList.add("side-off"); try { localStorage.setItem("sr_admin_side", "1"); } catch (x) {} return; }
+      $("side").classList.remove("open"); $("scrim").classList.remove("open"); return;
+    }
     if (act === "logout") { Api.logout().then(() => location.reload()); return; }
     if (act === "login-tab") { gateMode = d.mode; renderGate(); return; }
     if (act === "filter") { state.filter[d.kind] = d.val; state.sel[d.kind] = null; render(); return; }
