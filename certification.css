@@ -16,7 +16,7 @@ body { background-color: #F7F5F0; color: #1D231E; font-family: 'DM Sans', sans-s
 .btn-ghost:hover { background: #EFECE4; }
 
 .price-ring { background: radial-gradient(circle at 30% 20%, #2f3a31 0%, #1D231E 70%); }
-.step-line::before { content: ""; position: absolute; left: 15px; top: 34px; bottom: -18px; width: 1px; background: #E4DFD3; }
+.step-line::before { content: ""; position: absolute; left: 10px; top: 28px; bottom: -18px; width: 1px; background: #E4DFD3; }
 .step-item:last-child .step-line::before { display: none; }
 
 #toastNotification { transition: all .3s ease; }
