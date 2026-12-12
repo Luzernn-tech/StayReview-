@@ -1,7 +1,7 @@
 /* StayReview — Malawi helpers (additive; used only by the mw-* pages and the dashboard card). */
 (function () {
   "use strict";
-  const DEF = { feeMwk: 7000, mwkPerUsd: 1733, officer: "Moses Msiska", role: "Certificate Issuance Officer", airtel: "0994047502" };
+  const DEF = { feeMwk: 7000, mwkPerUsd: 1663, officer: "Moses Msiska", role: "Certificate Issuance Officer", airtel: "0994047502" };
   const MW = window.MW = { cfg: Object.assign({}, DEF), mode: "MWK" };
   try { MW.mode = localStorage.getItem("sr_cur") === "USD" ? "USD" : "MWK"; } catch (e) {}
   const esc = MW.esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -19,7 +19,7 @@
   MW.toast = (m) => { let t = document.getElementById("mwToast"); if (!t) { t = document.createElement("div"); t.id = "mwToast"; t.className = "mw-toast"; document.body.appendChild(t); } t.textContent = m; t.classList.add("on"); clearTimeout(MW._t); MW._t = setTimeout(() => t.classList.remove("on"), 2200); };
   MW.copy = async (txt) => { try { await navigator.clipboard.writeText(txt); MW.toast("Copied ✓"); } catch (e) { const i = document.createElement("input"); i.value = txt; document.body.appendChild(i); i.select(); try { document.execCommand("copy"); MW.toast("Copied ✓"); } catch (x) { MW.toast(txt); } i.remove(); } };
   MW.token = { get() { try { return localStorage.getItem("sr_mw_token") || ""; } catch (e) { return ""; } }, set(t) { try { localStorage.setItem("sr_mw_token", t); } catch (e) {} }, clear() { try { localStorage.removeItem("sr_mw_token"); } catch (e) {} } };
-  MW.header = (right) => '<header class="mw-top"><div class="mw-top-in"><a class="mw-logo" href="mw.html"><b>S</b>Stay<em>Review</em> <span class="mw-flag">🇲🇼 Malawi</span></a><div class="mw-right">' + (right || "") + '<a class="mw-btn ghost sm" href="index.html" data-switch>Switch country</a></div></div></header>';
+  MW.header = (right) => '<header class="mw-top"><div class="mw-top-in"><a class="mw-logo" href="index.html"><b>S</b>Stay<em>Review</em> <span class="mw-flag">🇲🇼 Malawi</span></a><div class="mw-right">' + (right || "") + '<a class="mw-btn ghost sm" href="index.html" data-switch>Switch country</a></div></div></header>';
   document.addEventListener("click", e => { const a = e.target.closest("[data-switch]"); if (a) { try { localStorage.removeItem("sr_country"); } catch (x) {} } });
   /* Moses's official signature: drawn as a clean script mark + line (swap for a scanned image later in Settings if wanted) */
   MW.certSvg = function (o) {
