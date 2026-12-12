@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="theme-color" content="#F5F1E8"/>
+<title>Malawi desk — StayReview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="mw.css?v=1"/></head>
+<body class="mw">
+<div id="hdr"></div>
+<main class="mw-wrap" id="root"><div class="mw-card" style="max-width:420px;margin:40px auto">Loading…</div></main>
+<script src="briefs.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="supabase-config.js"></script><script src="core.js"></script><script src="backend.js"></script><script src="mw.js?v=2"></script>
+<script>
+(async function(){
+var $=function(i){return document.getElementById(i)},SR=window.SR,sb=SR.sb,esc=MW.esc,me=null,rows=[],flt="pending",full=false;
+function hdr(){$("hdr").innerHTML='<header class="mw-top"><div class="mw-top-in"><a class="mw-logo" href="#"><b>S</b>Stay<em>Review</em> <span class="mw-flag">Malawi desk</span></a><div class="mw-right">'+(full?'<a class="mw-btn ghost sm" href="admin.html">Full admin</a>':'')+(me?'<span class="mw-note" style="margin:0">'+esc(me.name)+'</span><button class="mw-btn ghost sm" id="lo">Log out</button>':'')+'</div></div></header>';var l=$("lo");if(l)l.onclick=async function(){await SR.Api.logout();location.reload()}}
+function gate(msg){hdr();$("root").innerHTML='<div class="mw-card" style="max-width:420px;margin:30px auto"><div class="mw-eyebrow">Malawi desk</div><h2 style="margin:4px 0 6px">Sign in</h2><form id="f"><label class="mw-field"><span>Email</span><input id="e" type="email" required/></label><label class="mw-field"><span>Password</span><input id="p" type="password" required/></label>'+(msg?'<div class="mw-err">'+esc(msg)+'</div>':'')+'<button class="mw-btn" style="width:100%;margin-top:16px">Sign in</button></form></div>';
+ $("f").onsubmit=async function(ev){ev.preventDefault();try{await SR.Api.login($("e").value,$("p").value);start()}catch(x){gate(x.message)}}}
+async function load(){var r=await sb.from("mw_payments").select("*").order("created_at",{ascending:false});if(r.error)throw new Error(r.error.message);rows=r.data||[]}
+function ago(t){var m=Math.round((Date.now()-new Date(t))/60000);return m<1?"just now":m<60?m+" min ago":m<1440?Math.round(m/60)+" h ago":Math.round(m/1440)+" d ago"}
+function render(){hdr();var fee=MW.cfg.feeMwk,cnt=function(s){return rows.filter(function(x){return x.status===s}).length},done=rows.filter(function(x){return x.status==="used"||x.status==="verified"});
+ var list=rows.filter(function(x){return flt==="all"||x.status===flt});
+ $("root").innerHTML='<div class="mw-eyebrow">Malawi desk</div><h1 style="font-size:32px;margin:4px 0">Payments to confirm</h1>'+
+ '<div class="mw-stats"><div class="mw-stat"><i>Waiting</i><b>'+cnt("pending")+'</b></div><div class="mw-stat"><i>Verified total</i><b>'+done.length+'</b></div><div class="mw-stat"><i>Collected (MWK)</i><b>'+MW.fmtMwk(done.reduce(function(t,x){return t+Number(x.amount_mwk)},0)).replace("MWK ","")+'</b></div><div class="mw-stat"><i>Collected (USD)</i><b>'+MW.fmtUsd(done.reduce(function(t,x){return t+Number(x.usd_equiv||0)},0))+'</b></div></div>'+
+ '<div class="mw-card"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between"><div class="mw-toggle" id="fl">'+["pending","verified","used","rejected","all"].map(function(s){return '<button data-s="'+s+'" class="'+(flt===s?"on":"")+'">'+s[0].toUpperCase()+s.slice(1)+'</button>'}).join("")+'</div><button class="mw-btn ghost sm" id="csv">Export CSV</button></div>'+
+ '<div class="mw-scroll" style="margin-top:12px"><table class="mw-tbl"><thead><tr><th>When</th><th>Sender phone</th><th>Transaction ID</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>'+
+ (list.length?list.map(function(x){return '<tr><td title="'+esc(x.created_at)+'">'+ago(x.created_at)+'</td><td>'+esc(x.sender_phone)+'</td><td style="font-family:DM Mono,monospace">'+esc(x.transaction_id)+'</td><td>'+MW.fmtMwk(x.amount_mwk)+'</td><td><span class="mw-chip '+x.status+'">'+x.status+'</span></td><td style="white-space:nowrap">'+(x.status==="pending"||x.status==="rejected"?'<button class="mw-btn sm" data-v="'+x.id+'">Verify</button> ':'')+(x.status==="pending"||x.status==="verified"?'<button class="mw-btn ghost sm" data-r="'+x.id+'">Reject</button>':'')+'</td></tr>'}).join(""):'<tr><td colspan="6" style="color:#5C6259;padding:24px">Nothing here.</td></tr>')+'</tbody></table></div></div>'+
+ '<p class="mw-note">Verify only after you see the matching Airtel Money SMS: same sender number, same Transaction ID, and at least '+MW.fmtMwk(fee)+'.</p>'+
+ (full?'<div class="mw-card" style="margin-top:18px"><h3>Settings (full admin only)</h3><form id="cf" style="display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));align-items:end"><label class="mw-field" style="margin:0"><span>Fee (MWK)</span><input id="cfee" value="'+MW.cfg.feeMwk+'" inputmode="numeric"/></label><label class="mw-field" style="margin:0"><span>MWK per 1 USD</span><input id="crate" value="'+MW.cfg.mwkPerUsd+'" inputmode="numeric"/></label><button class="mw-btn">Save rate</button></form><hr style="border:0;border-top:1px solid #E4DFD3;margin:20px 0"><h3>Grant Malawi desk access</h3><p class="mw-note">The person must register first. This gives them access to this page only.</p><form id="gf" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end"><label class="mw-field" style="margin:0;flex:1 1 220px"><span>Their email</span><input id="gem" type="email"/></label><button class="mw-btn" data-sc="mw">Grant</button><button class="mw-btn ghost" type="button" id="rv">Remove access</button></form><div id="gm"></div></div>':'');
+ $("fl").onclick=function(e){var b=e.target.closest("button[data-s]");if(b){flt=b.dataset.s;render()}};
+ $("csv").onclick=csv;
+ document.querySelectorAll("[data-v]").forEach(function(b){b.onclick=function(){act("mw_verify",{p_id:+b.dataset.v},"Verified ✓")}});
+ document.querySelectorAll("[data-r]").forEach(function(b){b.onclick=function(){var n=prompt("Reason shown to the user (optional):","");if(n===null)return;act("mw_reject",{p_id:+b.dataset.r,p_note:n},"Rejected")}});
+ if(full){$("cf").onsubmit=async function(e){e.preventDefault();var v=Object.assign({},MW.cfg,{feeMwk:+$("cfee").value,mwkPerUsd:+$("crate").value});if(!(v.feeMwk>0&&v.mwkPerUsd>0))return MW.toast("Enter valid numbers");var r=await sb.from("settings").upsert({key:"mw",value:v});MW.toast(r.error?r.error.message:"Saved ✓");if(!r.error)MW.cfg=v};
+  $("gf").onsubmit=function(e){e.preventDefault();scope("mw")};$("rv").onclick=function(){scope("none")}}}
+async function scope(s){var r=await sb.rpc("admin_set_scope",{p_email:$("gem").value,p_scope:s});$("gm").innerHTML=r.error?'<div class="mw-err">'+esc(r.error.message)+'</div>':'<div class="mw-ok">'+(s==="mw"?"Access granted. They will see the Malawi desk when they log in at the admin page.":"Access removed.")+'</div>'}
+async function act(fn,a,m){var r=await sb.rpc(fn,a);if(r.error)MW.toast(r.error.message);else MW.toast(m);await load();render()}
+function csv(){var h=["created_at","sender_phone","transaction_id","amount_mwk","usd_equiv","status","verified_at"],q=function(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'};var t=h.join(",")+"\n"+rows.map(function(x){return h.map(function(k){return q(x[k])}).join(",")}).join("\n");var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download="malawi-payments-"+new Date().toISOString().slice(0,10)+".csv";document.body.appendChild(a);a.click();a.remove()}
+var timer=null;
+async function start(){me=await SR.Api.me();if(!me||!(me.isAdmin||me.adminScope==="mw")){if(me)await SR.Api.logout();me=null;gate();return}
+ full=!!me.isAdmin;await MW.loadCfg();await load();render();clearInterval(timer);timer=setInterval(async function(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA/.test(a.tagName))return;try{await load();render()}catch(e){}},15000)}
+start().catch(function(e){$("root").innerHTML='<div class="mw-err">'+esc(e.message)+'</div>'});
+})();
+</script>
+</body></html>

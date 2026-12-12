@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="theme-color" content="#F5F1E8"/>
+<title>StayReview Malawi — Get certified locally</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="mw.css?v=1"/></head>
+<body class="mw">
+<div id="top"></div>
+<main class="mw-wrap">
+ <section class="mw-hero">
+  <div class="mw-eyebrow">🇲🇼 For reviewers in Malawi</div>
+  <h1 style="margin-top:10px">Pay locally. Get certified in minutes.</h1>
+  <p style="margin-top:14px;font-size:17px">Activate your reviewer certificate with <b>Airtel Money</b>, no international card needed. Then review five-star hotels and earn on every approved report.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;align-items:center">
+   <a class="mw-btn" href="mw-pay.html">Activate for <span id="feeNow">MWK 7,000</span> →</a>
+   <a class="mw-btn ghost" href="mw-join.html?login=1" style="color:#1D231E!important">I already paid, log in</a>
+   <span id="tg"></span>
+  </div>
+ </section>
+ <section class="mw-steps">
+  <div class="mw-card mw-step"><b>1</b><h3>Pay with Airtel Money</h3><p>Send <span class="fee">MWK 7,000</span> to our Certificate Issuance Officer, Moses Msiska.</p></div>
+  <div class="mw-card mw-step"><b>2</b><h3>Confirm your payment</h3><p>Enter your phone number and the Transaction ID from the Airtel SMS. We verify it.</p></div>
+  <div class="mw-card mw-step"><b>3</b><h3>Create your account</h3><p>Your official certificate is issued the moment you sign up. Then browse briefs and start earning.</p></div>
+ </section>
+ <section class="mw-card" style="margin-top:18px">
+  <h2>What you get</h2>
+  <ul class="mw-ol" style="list-style:none;padding:0">
+   <li>✅ An official digital certificate, signed by the Certificate Issuance Officer</li>
+   <li>✅ Access to the same hotel review briefs as every StayReview reviewer</li>
+   <li>✅ Earnings shown in both MWK and USD</li>
+   <li>✅ No long certification steps: one payment, one account</li>
+  </ul>
+ </section>
+ <p class="mw-note" style="text-align:center;margin-top:22px">Not in Malawi? <a href="index.html" data-switch>Switch country</a> to use the global StayReview site.</p>
+</main>
+<script src="briefs.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="supabase-config.js"></script><script src="core.js"></script><script src="backend.js"></script><script src="certificate.js"></script><script src="mw.js?v=2"></script>
+<script>
+(async function(){await MW.loadCfg();var f=()=>{document.getElementById("feeNow").textContent=MW.price(MW.cfg.feeMwk);document.querySelectorAll(".fee").forEach(e=>e.textContent=MW.priceBoth(MW.cfg.feeMwk))};f();MW.toggle(document.getElementById("tg"));document.addEventListener("mwmode",f);
+try{localStorage.setItem("sr_country","MW")}catch(e){}})();
+</script>
+</body></html>

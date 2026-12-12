@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="theme-color" content="#F5F1E8"/>
+<title>Activate your certificate — StayReview Malawi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="mw.css?v=1"/></head>
+<body class="mw">
+<div id="hdr"></div>
+<main class="mw-wrap mw-narrow">
+ <div class="mw-eyebrow">Step 1 of 3</div><h1 style="font-size:clamp(28px,5vw,38px);margin:6px 0 16px">Pay with Airtel Money</h1>
+ <div class="mw-card">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap"><div class="mw-amt" id="amt"></div><span id="tg"></span></div>
+  <dl class="mw-kv">
+   <dt>Method</dt><dd>Airtel Money (Malawi)</dd>
+   <dt>Send to</dt><dd class="mw-copy"><span class="mw-phone" id="ph">0994047502</span><button class="mw-btn ghost sm" type="button" id="cp">Copy number</button></dd>
+   <dt>Recipient</dt><dd id="rn">Moses Msiska</dd>
+   <dt>Role</dt><dd id="rr">Certificate Issuance Officer</dd>
+   <dt>Amount</dt><dd id="am2"></dd>
+  </dl>
+  <h3 style="margin-top:20px">How to pay</h3>
+  <ol class="mw-ol"><li>Dial <b>*211#</b> or open the <b>Airtel Money app</b>.</li><li>Choose <b>Send Money</b> and enter <b id="ph2">0994047502</b>.</li><li>Enter the exact amount and your PIN. Check the name shows <b>Moses Msiska</b>.</li><li>Keep the confirmation SMS. You need the <b>Transaction ID</b> from it.</li></ol>
+ </div>
+ <div class="mw-card" style="margin-top:16px" id="verify">
+  <div class="mw-eyebrow">Step 2 of 3</div><h2 style="margin:4px 0 4px">Confirm your payment</h2>
+  <form id="f" novalidate>
+   <label class="mw-field"><span>Phone number you paid from</span><input id="phone" inputmode="tel" autocomplete="tel" placeholder="0991 234 567 or +265 99…" required/></label>
+   <label class="mw-field"><span>Transaction ID (from the Airtel SMS)</span><input id="tx" autocapitalize="characters" autocomplete="off" placeholder="e.g. CI241212.1234.A56789" required/></label>
+   <div class="mw-note">Each Transaction ID can be used once.</div>
+   <div id="msg"></div>
+   <button class="mw-btn" id="sub" style="width:100%;margin-top:16px">Verify my payment</button>
+  </form>
+ </div>
+ <div class="mw-card" id="wait" style="margin-top:16px;display:none"></div>
+</main>
+<script src="briefs.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="supabase-config.js"></script><script src="core.js"></script><script src="backend.js"></script><script src="certificate.js"></script><script src="mw.js?v=2"></script>
+<script>
+(async function(){
+var $=function(i){return document.getElementById(i)},T=null,SR=window.SR;
+document.getElementById("hdr").innerHTML=MW.header("");
+await MW.loadCfg();var C=MW.cfg;
+function draw(){$("amt").innerHTML=MW.price(C.feeMwk)+"<small>"+(MW.mode==="MWK"?"≈ "+MW.fmtUsd(MW.usd(C.feeMwk)):MW.fmtMwk(C.feeMwk))+"</small>";$("am2").textContent=MW.priceBoth(C.feeMwk)}
+$("ph").textContent=C.airtel;$("ph2").textContent=C.airtel;$("rn").textContent=C.officer;$("rr").textContent=C.role;draw();MW.toggle($("tg"));document.addEventListener("mwmode",draw);
+$("cp").onclick=function(){MW.copy(C.airtel)};$("ph").onclick=function(){MW.copy(C.airtel)};
+function show(h){var w=$("wait");w.style.display="block";w.innerHTML=h}
+function esc(s){return MW.esc(s)}
+async function check(manual){var t=MW.token.get();if(!t)return;
+ var r=await SR.sb.rpc("mw_check",{p_token:t});var s=r.data&&r.data.status;
+ if(s==="verified"||s==="used"){clearInterval(T);$("verify").style.display="none";show('<div class="mw-eyebrow">Step 3 of 3</div><h2 style="margin:4px 0 8px">✅ Payment verified</h2><p style="color:#5C6259;margin:0 0 16px">Create your account and your official certificate is issued instantly.</p><a class="mw-btn" style="width:100%" href="mw-join.html">Create my account →</a>');return}
+ if(s==="rejected"){clearInterval(T);$("verify").style.display="";show('<h3>We could not confirm this payment</h3><div class="mw-err">'+esc(r.data.note||"Check the Transaction ID and try again.")+'</div><button class="mw-btn" id="again" style="margin-top:14px">Try again with the correct details</button>');$("again").onclick=function(){MW.token.clear();$("wait").style.display="none";$("tx").value="";$("tx").focus()};return}
+ if(s==="pending"){$("verify").style.display="none";var n=Math.floor((Date.now()-(+localStorage.getItem("sr_mw_at")||Date.now()))/60000);
+  show('<div style="display:flex;gap:12px;align-items:center"><span class="mw-pulse"></span><h3>Verifying your payment…</h3></div><p style="color:#5C6259;margin:10px 0 0">Submitted '+(n<1?"just now":n+" min ago")+'. This page updates automatically. Most payments are confirmed within a few minutes during working hours.</p><div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="mw-btn ghost sm" id="rt">Check again</button><button class="mw-btn ghost sm" id="chg">Wrong details? Start over</button></div>'+(manual?'<div class="mw-note">Still pending. We will keep checking.</div>':''));
+  $("rt").onclick=function(){check(true)};$("chg").onclick=function(){MW.token.clear();clearInterval(T);location.reload()};
+  clearInterval(T);T=setInterval(check,8000)}
+}
+$("f").onsubmit=async function(e){e.preventDefault();var m=$("msg");m.innerHTML="";$("sub").disabled=true;$("sub").textContent="Submitting…";
+ try{var r=await SR.sb.rpc("mw_submit_payment",{p_phone:$("phone").value,p_txid:$("tx").value});if(r.error)throw new Error(r.error.message);
+  MW.token.set(r.data.token);try{localStorage.setItem("sr_mw_at",String(Date.now()))}catch(x){}check()}
+ catch(x){m.innerHTML='<div class="mw-err">'+esc(x.message)+'</div>'}
+ $("sub").disabled=false;$("sub").textContent="Verify my payment"};
+check();
+})();
+</script>
+</body></html>

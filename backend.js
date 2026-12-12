@@ -33,7 +33,7 @@
   }
   function ok(res) { if (res && res.error) throw new Error(friendly(res.error)); return res ? res.data : null; }
   const iso = () => new Date().toISOString();
-  const pub = (p, email) => p ? { id: p.id, name: p.name, email: p.email || email, strength: p.strength, location: p.location, createdAt: p.created_at, isAdmin: !!p.is_admin, disabled: !!p.disabled, disabledNote: p.disabled_note || "", levelOverride: p.level_override == null ? null : Number(p.level_override) } : null;
+  const pub = (p, email) => p ? { id: p.id, name: p.name, email: p.email || email, strength: p.strength, location: p.location, createdAt: p.created_at, isAdmin: !!p.is_admin, adminScope: p.admin_scope || null, country: p.country || null, disabled: !!p.disabled, disabledNote: p.disabled_note || "", levelOverride: p.level_override == null ? null : Number(p.level_override) } : null;
 
   /* ---------- public data: briefs, rules and settings (loaded once per page) ---------- */
   let settingsCache = { cert: {} };

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="theme-color" content="#F5F1E8"/>
+<title>Your Certificate — StayReview Malawi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="mw.css?v=1"/></head>
+<body class="mw">
+<div id="hdr"></div>
+<main class="mw-wrap">
+ <div class="mw-noprint" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px"><a class="mw-btn ghost sm" href="dashboard.html">← Dashboard</a><button class="mw-btn sm" id="pr">Print / Save as PDF</button><button class="mw-btn ghost sm" id="dl">Download image</button></div>
+ <div class="mw-card" id="cert" style="padding:10px">Loading…</div>
+ <div class="mw-card" id="rc" style="margin-top:18px"></div>
+</main>
+<script src="briefs.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="supabase-config.js"></script><script src="core.js"></script><script src="backend.js"></script><script src="certificate.js"></script><script src="mw.js?v=2"></script>
+<script>
+(async function(){
+var $=function(i){return document.getElementById(i)},SR=window.SR;$("hdr").innerHTML=MW.header("");
+await MW.loadCfg();var me=await SR.Api.me();if(!me){location.href="mw-join.html?login=1";return}
+var d=await SR.Api.getData(me.id),c=d.cert;
+if(!c||c.status!=="certified"||!c.mw){$("cert").innerHTML='<p style="padding:20px">No Malawi certificate on this account. <a href="mw.html">Get certified</a>.</p>';return}
+var dt=new Date(c.issuedAt||c.decidedAt).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
+var svg=MW.certSvg({name:me.name,id:c.certificateId,date:dt,officer:c.mw.officer,role:c.mw.role});
+$("cert").innerHTML=svg;
+function rc(){$("rc").innerHTML='<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><h3>Payment receipt</h3><span id="tg"></span></div><dl class="mw-kv"><dt>Amount</dt><dd>'+MW.priceBoth(c.mw.amountMwk)+'</dd><dt>Method</dt><dd>Airtel Money (Malawi)</dd><dt>Paid to</dt><dd>'+MW.esc(c.mw.officer)+'</dd><dt>Paid from</dt><dd>'+MW.esc(c.mw.phone)+'</dd><dt>Transaction ID</dt><dd style="font-family:DM Mono,monospace">'+MW.esc(c.mw.txid)+'</dd><dt>Certificate ID</dt><dd style="font-family:DM Mono,monospace">'+MW.esc(c.certificateId)+'</dd><dt>Status</dt><dd style="color:#14653F">Verified ✓</dd></dl>';MW.toggle($("tg"))}
+rc();document.addEventListener("mwmode",function(){});
+$("pr").onclick=function(){window.print()};
+$("dl").onclick=function(){var b=new Blob([svg],{type:"image/svg+xml"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="StayReview-"+c.certificateId+".svg";document.body.appendChild(a);a.click();a.remove()};
+})();
+</script>
+</body></html>

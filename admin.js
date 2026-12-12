@@ -9,7 +9,7 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const money = (n) => "$" + Number(n || 0).toFixed(2);
-  const VIEWS = [["overview", "Overview"], ["activity", "Activity"], ["payments", "Payments"], ["certifications", "Certifications"], ["reports", "Reports"], ["payouts", "Payouts"], ["briefs", "Briefs & slots"], ["reviewers", "Reviewers"], ["support", "Support"], ["settings", "Settings"]];
+  const VIEWS = [["overview", "Overview"], ["activity", "Activity"], ["payments", "Payments"], ["certifications", "Certifications"], ["reports", "Reports"], ["payouts", "Payouts"], ["briefs", "Briefs & slots"], ["reviewers", "Reviewers"], ["support", "Support"], ["settings", "Settings"], ["malawi", "Malawi"]];
   const CATEGORIES = [["interiors", "Luxury Interiors"], ["experience", "Guest Experience"], ["culinary", "Culinary & Lounges"], ["wellness", "Wellness & Spa"], ["digital", "Digital & Research"]];
 
   const state = {
@@ -97,7 +97,7 @@
       const n = counts[id];
       return `<a href="#${id}" ${state.view === id ? 'aria-current="page"' : ""}>${esc(label)}${n ? `<span class="adm-count">${n}</span>` : ""}</a>`;
     }).join("");
-    const placeholders = { overview: "Search…", activity: "Search people by name or email…", payments: "Search applicants or references…", certifications: "Search certifications…", reports: "Search reports by reviewer or brief…", payouts: "Search payouts by reviewer…", briefs: "Search briefs…", reviewers: "Search reviewers…", support: "Search requests…", settings: "Search…" };
+    const placeholders = { overview: "Search…", activity: "Search people by name or email…", payments: "Search applicants or references…", certifications: "Search certifications…", reports: "Search reports by reviewer or brief…", payouts: "Search payouts by reviewer…", briefs: "Search briefs…", reviewers: "Search reviewers…", support: "Search requests…", settings: "Search…", malawi: "Search…" };
     $("q").placeholder = placeholders[state.view] || "Search…";
     $("q").disabled = state.view === "overview" || state.view === "settings";
   }
@@ -110,7 +110,7 @@
   function render() {
     const L = lists();
     renderNav(L);
-    const fn = { overview, activity, payments, certifications, reports, payouts, briefs, reviewers, support, settings }[state.view] || overview;
+    const fn = { overview, activity, payments, certifications, reports, payouts, briefs, reviewers, support, settings, malawi }[state.view] || overview;
     $("view").innerHTML = fn(L);
     if (state.view === "overview") hydrateCharts();
   }
@@ -220,6 +220,12 @@
       <div class="adm-split"><div style="flex:2 1 460px;min-width:0">${chartCard("growth", "Sign-ups and certifications", RANGES[range] + ", per " + (range === "24h" ? "hour" : "day"), "line", B, [{ name: "Joined", color: CC.gold, v: V.joined }, { name: "Certified", color: CC.green, v: V.cert }], "n")}</div><div style="flex:1 1 300px;min-width:0">${funnel}</div></div>
       <div class="adm-split"><div style="flex:1 1 360px;min-width:0">${chartCard("reports", "Reports", RANGES[range] + ", per " + (range === "24h" ? "hour" : "day"), "cols", B, [{ name: "Submitted", color: CC.blue, v: V.rep }, { name: "Approved", color: CC.green, v: V.appr }], "n")}</div><div style="flex:1 1 360px;min-width:0">${chartCard("fees", "Certificate fees collected", RANGES[range] + ", verified payments", "cols", B, [{ name: "Fees collected", color: CC.gold, v: V.fee }], "$")}</div></div>
       <div class="adm-stats" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">${money3.map(m => `<div class="adm-stat"><div class="adm-kicker" style="color:#4A5048">${m[0]}</div><div class="n">${money(m[1])}</div><div class="adm-muted" style="margin-top:2px">${m[0] === "Payouts waiting" ? "Pending withdrawals" : RANGES[range]}</div></div>`).join("")}</div>`;
+  }
+
+  /* ---------- MALAWI (separate desk page) ---------- */
+  function malawi() {
+    return `${head("Malawi", "Malawi desk")}
+      <div class="adm-card"><p class="adm-muted" style="margin:0 0 14px">Airtel Money payments from Malawi, verified by the Certificate Issuance Officer. You can also confirm payments, change the fee and rate, and give or remove desk access there.</p><a class="btn-primary px-5 py-3 rounded-xl text-xs font-semibold" href="mw-admin.html" style="display:inline-block;text-decoration:none">Open the Malawi desk →</a></div>`;
   }
 
   /* ---------- OVERVIEW ---------- */
@@ -870,7 +876,7 @@
 
   async function start() {
     const admin = await Admin.currentAdmin();
-    if (!admin) { await renderGate(); return; }
+    if (!admin) { try { const m = await Api.me(); if (m && m.adminScope === "mw") { location.replace("mw-admin.html"); return; } } catch (e) {} await renderGate(); return; }
     state.admin = admin; $("gate").hidden = true; $("app").hidden = false; $("meName").textContent = admin.name;
     await load(); route();
     let flash = null; try { flash = sessionStorage.getItem("sr_admin_flash"); sessionStorage.removeItem("sr_admin_flash"); } catch (e) {}
