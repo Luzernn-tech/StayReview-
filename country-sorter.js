@@ -13,35 +13,73 @@
   var LIST = CODES.map(function (c) { return { c: c, n: name(c) }; }).filter(function (x) { return x.n !== x.c; }).sort(function (a, b) { return a.n.localeCompare(b.n); });
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]; }); };
 
+  var CUR = "sr_currency";
+  var getCur = function () { var v = ""; try { v = localStorage.getItem(CUR) || ""; } catch (e) {} return v === "LOCAL" || v === "USD" ? v : ""; };
+  var setCur = function (v, code) { try { localStorage.setItem(CUR, v); localStorage.setItem("sr_cur", v === "USD" ? "USD" : "MWK"); } catch (e) {} };
+  var CFG = window.COUNTRY_CONFIG || {};
+
   /* sign-up form: fill "City / Country" from the choice (the visitor can still edit it) */
   function fillSignup(code) {
     var go = function () { var f = document.getElementById("regLocation"); if (f && !f.value) f.value = name(code); return !!f; };
     if (!go()) document.addEventListener("DOMContentLoaded", go);
   }
   var cur = get();
-  if (cur) { fillSignup(cur); return; }
-  if (/bot|crawl|spider|slurp|bing|facebookexternalhit|preview|lighthouse/i.test(navigator.userAgent)) return;
+  if (cur) fillSignup(cur);
+
+  /* Logged-in visitors, crawlers, the login link and anyone who already continued in this tab go straight to the site. */
+  var loggedIn = false; try { for (var i = 0; i < localStorage.length; i++) { if (/^sb-.*-auth-token$/.test(localStorage.key(i))) loggedIn = true; } } catch (e) {}
+  var done = false; try { done = sessionStorage.getItem("sr_gate_ok") === "1"; } catch (e) {}
+  var wantsAuth = /[?&]auth=/.test(location.search);
+  if (loggedIn || done || wantsAuth || /bot|crawl|spider|slurp|bing|facebookexternalhit|preview|lighthouse/i.test(navigator.userAgent)) return;
 
   function show() {
-    var sel = "", o = document.createElement("div"); o.id = "srSorter"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Select your country");
-    o.style.cssText = "position:fixed;inset:0;z-index:200;background:linear-gradient(150deg,#13211A,#1D231E 55%,#2B3A2F);display:flex;align-items:center;justify-content:center;padding:16px;font-family:'DM Sans',system-ui,sans-serif;color:#fff";
-    o.innerHTML = '<div style="width:100%;max-width:440px;display:flex;flex-direction:column;max-height:100%"><div style="display:flex;align-items:center;gap:10px;margin-bottom:18px"><span style="width:34px;height:34px;border-radius:99px;background:#C7AE8B;color:#1D231E;display:grid;place-items:center;font:600 19px \'Playfair Display\',serif">S</span><span style="font:600 24px \'Playfair Display\',Georgia,serif">Stay<span style="color:#C7AE8B">Review</span></span></div>' +
-      '<h1 style="font:500 30px/1.15 \'Playfair Display\',Georgia,serif;margin:0 0 14px">Select your country</h1>' +
-      '<input id="srSq" type="search" autocomplete="off" placeholder="Search countries" aria-label="Search countries" style="width:100%;box-sizing:border-box;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font:16px \'DM Sans\',sans-serif;outline:none"/>' +
-      '<div id="srSl" role="listbox" aria-label="Countries" style="margin-top:10px;overflow:auto;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);flex:1 1 auto;min-height:160px;max-height:52vh"></div>' +
-      '<button id="srSc" type="button" disabled style="margin-top:14px;width:100%;padding:15px;border:0;border-radius:14px;font:700 14px \'DM Sans\',sans-serif;letter-spacing:.04em;cursor:pointer;background:#C7AE8B;color:#1D231E;opacity:.45">Continue</button></div>';
+    var sel = cur, o = document.createElement("div"); o.id = "srSorter"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Select your country");
+    o.style.cssText = "position:fixed;inset:0;z-index:200;background:linear-gradient(150deg,#13211A,#1D231E 55%,#2B3A2F);display:flex;align-items:center;justify-content:center;padding:16px;font-family:'DM Sans',system-ui,sans-serif;color:#fff;overflow:auto";
     document.body.appendChild(o); document.documentElement.style.overflow = "hidden";
-    var list = o.querySelector("#srSl"), q = o.querySelector("#srSq"), btn = o.querySelector("#srSc");
-    function draw() {
-      var t = q.value.trim().toLowerCase(), rows = LIST.filter(function (x) { return !t || x.n.toLowerCase().indexOf(t) > -1 || x.c.toLowerCase() === t; });
-      list.innerHTML = rows.length ? rows.map(function (x) { return '<div role="option" tabindex="0" data-c="' + x.c + '" aria-selected="' + (x.c === sel) + '" style="display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.07);font-size:15px;' + (x.c === sel ? "background:rgba(199,174,139,.22)" : "") + '"><span style="font-size:22px;width:28px">' + flag(x.c) + '</span><span style="flex:1">' + esc(x.n) + '</span>' + (x.c === sel ? '<span style="color:#C7AE8B">✓</span>' : "") + '</div>'; }).join("") : '<div style="padding:18px;color:#D9D4C6">No matching country</div>';
+    var logo = '<div style="display:flex;align-items:center;gap:10px;margin-bottom:18px"><span style="width:34px;height:34px;border-radius:99px;background:#C7AE8B;color:#1D231E;display:grid;place-items:center;font:600 19px \'Playfair Display\',serif">S</span><span style="font:600 24px \'Playfair Display\',Georgia,serif">Stay<span style="color:#C7AE8B">Review</span></span></div>';
+    var btnCss = "margin-top:14px;width:100%;padding:15px;border:0;border-radius:14px;font:700 14px 'DM Sans',sans-serif;letter-spacing:.04em;cursor:pointer;background:#C7AE8B;color:#1D231E";
+    var login = '<div style="text-align:center;margin-top:16px;font-size:13px;color:#D9D4C6">Already have an account? <a href="index.html?auth=login" style="color:#C7AE8B;font-weight:700;text-decoration:underline">Log in</a></div>';
+    function finish() { try { sessionStorage.setItem("sr_gate_ok", "1"); } catch (e) {} document.documentElement.style.overflow = ""; location.reload(); }
+
+    function stepCountry() {
+      o.innerHTML = '<div style="width:100%;max-width:440px;display:flex;flex-direction:column;max-height:100%">' + logo +
+        '<h1 style="font:500 30px/1.15 \'Playfair Display\',Georgia,serif;margin:0 0 14px">Select your country</h1>' +
+        '<input id="srSq" type="search" autocomplete="off" placeholder="Search countries" aria-label="Search countries" style="width:100%;box-sizing:border-box;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font:16px \'DM Sans\',sans-serif;outline:none"/>' +
+        '<div id="srSl" role="listbox" aria-label="Countries" style="margin-top:10px;overflow:auto;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);flex:1 1 auto;min-height:160px;max-height:50vh"></div>' +
+        '<button id="srSc" type="button" style="' + btnCss + '">Continue</button>' + login + '</div>';
+      var list = o.querySelector("#srSl"), q = o.querySelector("#srSq"), btn = o.querySelector("#srSc");
+      function sync() { btn.disabled = !sel; btn.style.opacity = sel ? 1 : .45; }
+      function draw() {
+        var t = q.value.trim().toLowerCase(), rows = LIST.filter(function (x) { return !t || x.n.toLowerCase().indexOf(t) > -1 || x.c.toLowerCase() === t; });
+        list.innerHTML = rows.length ? rows.map(function (x) { return '<div role="option" tabindex="0" data-c="' + x.c + '" aria-selected="' + (x.c === sel) + '" style="display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.07);font-size:15px;' + (x.c === sel ? "background:rgba(199,174,139,.22)" : "") + '"><span style="font-size:22px;width:28px">' + flag(x.c) + '</span><span style="flex:1">' + esc(x.n) + '</span>' + (x.c === sel ? '<span style="color:#C7AE8B">✓</span>' : "") + '</div>'; }).join("") : '<div style="padding:18px;color:#D9D4C6">No matching country</div>';
+      }
+      function pick(c) { sel = c; sync(); draw(); }
+      list.addEventListener("click", function (e) { var r = e.target.closest("[data-c]"); if (r) pick(r.dataset.c); });
+      list.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { var r = e.target.closest("[data-c]"); if (r) { e.preventDefault(); pick(r.dataset.c); } } });
+      q.addEventListener("input", draw);
+      btn.addEventListener("click", function () {
+        if (!sel) return; set(sel);
+        var c = CFG[sel];
+        if (c && c.currency && c.currency !== "USD") stepCurrency(c); else { setCur("USD"); finish(); }
+      });
+      sync(); draw(); var on = list.querySelector('[aria-selected="true"]'); if (on) on.scrollIntoView({ block: "center" });
     }
-    function pick(c) { sel = c; btn.disabled = false; btn.style.opacity = 1; draw(); }
-    list.addEventListener("click", function (e) { var r = e.target.closest("[data-c]"); if (r) pick(r.dataset.c); });
-    list.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { var r = e.target.closest("[data-c]"); if (r) { e.preventDefault(); pick(r.dataset.c); } } });
-    q.addEventListener("input", draw);
-    btn.addEventListener("click", function () { if (!sel) return; set(sel); document.documentElement.style.overflow = ""; location.reload(); });
-    draw();
+
+    function stepCurrency(c) {
+      var pre = getCur() || "", pick = pre;
+      var card = function (v, t, s) { return '<button type="button" data-v="' + v + '" aria-pressed="false" style="display:flex;align-items:center;gap:14px;text-align:left;width:100%;padding:16px;border-radius:16px;border:1.5px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff;cursor:pointer;font:inherit"><span style="width:20px;height:20px;border-radius:99px;border:2px solid #C7AE8B;flex:none;display:grid;place-items:center"><i style="width:10px;height:10px;border-radius:99px;background:#C7AE8B;display:none"></i></span><span><b style="display:block;font-size:16px">' + t + '</b><span style="font-size:13px;color:#D9D4C6">' + s + '</span></span></button>'; };
+      o.innerHTML = '<div style="width:100%;max-width:440px">' + logo + '<button id="srBack" type="button" style="background:none;border:0;color:#C7AE8B;font:600 13px \'DM Sans\',sans-serif;cursor:pointer;padding:0;margin-bottom:10px">← Change country</button>' +
+        '<h1 style="font:500 30px/1.15 \'Playfair Display\',Georgia,serif;margin:0 0 6px">Choose your currency</h1><p style="margin:0 0 16px;color:#D9D4C6;font-size:14px">' + flag(get()) + ' ' + esc(name(get())) + '. You can see prices in either currency.</p>' +
+        '<div style="display:grid;gap:10px">' + card("LOCAL", esc(c.currency) + " · " + esc(c.name ? c.name + " currency" : "Local currency"), "Show prices in " + esc(c.currency)) + card("USD", "USD · US Dollar", "Show prices in US dollars") + '</div>' +
+        '<button id="srCc" type="button" style="' + btnCss + '">Continue</button>' + login + '</div>';
+      var cc = o.querySelector("#srCc"), cards = o.querySelectorAll("[data-v]");
+      function mark() { cards.forEach(function (b) { var on = b.dataset.v === pick; b.setAttribute("aria-pressed", on); b.style.borderColor = on ? "#C7AE8B" : "rgba(255,255,255,.16)"; b.style.background = on ? "rgba(199,174,139,.16)" : "rgba(255,255,255,.06)"; b.querySelector("i").style.display = on ? "block" : "none"; }); cc.disabled = !pick; cc.style.opacity = pick ? 1 : .45; }
+      cards.forEach(function (b) { b.addEventListener("click", function () { pick = b.dataset.v; mark(); }); });
+      o.querySelector("#srBack").addEventListener("click", stepCountry);
+      cc.addEventListener("click", function () { if (!pick) return; setCur(pick); finish(); });
+      mark();
+    }
+    stepCountry();
   }
   if (document.body) show(); else document.addEventListener("DOMContentLoaded", show);
 })();

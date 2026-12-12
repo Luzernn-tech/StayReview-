@@ -17,7 +17,9 @@
   var st = { fee: c.fee, rate: c.usdRate };
   var usd = function () { return Math.round(st.fee / st.rate * 100) / 100; };
   var local = function () { return Math.round(st.fee).toLocaleString("en-US") + " " + c.currency; };
-  var both = function () { return local() + " (≈ $" + usd().toFixed(2) + ")"; };
+  var usdFirst = false; try { usdFirst = localStorage.getItem("sr_currency") === "USD"; } catch (e) {}
+  var usdTxt = function () { return "$" + usd().toFixed(2); };
+  var both = function () { return usdFirst ? usdTxt() + " USD (" + local() + ")" : local() + " (≈ " + usdTxt() + ")"; };
   window.SR_REGION = { code: code, cfg: c, local: local, usd: usd, both: both, active: true };
 
   try {
@@ -27,12 +29,12 @@
       Object.defineProperty(SR.Payments, "checkoutUrl", { get: function () { return link; }, set: function () {}, configurable: true, enumerable: true });
     }
   } catch (e) {}
-  SR.priceText = function (withCurrency) { return withCurrency === false ? local() : both(); };
+  SR.priceText = function (withCurrency) { return withCurrency === false ? (usdFirst ? usdTxt() : local()) : both(); };
   SR.fillPrices = function () {
     document.querySelectorAll("[data-cert-price]").forEach(function (el) {
       var short = el.getAttribute("data-cert-price") === "short";
-      el.textContent = short ? local() : both();
-      var sib = short && el.nextElementSibling; if (sib) sib.textContent = "≈ $" + usd().toFixed(2) + " USD, one time";
+      el.textContent = short ? (usdFirst ? usdTxt() : local()) : both();
+      var sib = short && el.nextElementSibling; if (sib) sib.textContent = usdFirst ? "USD, one time (≈ " + local() + ")" : "≈ " + usdTxt() + " USD, one time";
     });
   };
   var fill = function () { try { SR.fillPrices(); } catch (e) {} };
