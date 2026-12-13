@@ -9,7 +9,7 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const money = (n) => "$" + Number(n || 0).toFixed(2);
-  const VIEWS = [["overview", "Overview"], ["activity", "Activity"], ["payments", "Payments"], ["certifications", "Certifications"], ["reports", "Reports"], ["payouts", "Payouts"], ["briefs", "Briefs & slots"], ["reviewers", "Reviewers"], ["support", "Support"], ["settings", "Settings"], ["malawi", "Malawi"]];
+  const VIEWS = [["overview", "Overview"], ["activity", "Activity"], ["payments", "Payments"], ["certifications", "Certifications"], ["reports", "Reports"], ["payouts", "Payouts"], ["briefs", "Briefs & slots"], ["reviewers", "Reviewers"], ["support", "Support"], ["settings", "Settings"], ["countries", "Countries"], ["malawi", "Malawi"]];
   const CATEGORIES = [["interiors", "Luxury Interiors"], ["experience", "Guest Experience"], ["culinary", "Culinary & Lounges"], ["wellness", "Wellness & Spa"], ["digital", "Digital & Research"]];
 
   const state = {
@@ -97,7 +97,7 @@
       const n = counts[id];
       return `<a href="#${id}" ${state.view === id ? 'aria-current="page"' : ""}>${esc(label)}${n ? `<span class="adm-count">${n}</span>` : ""}</a>`;
     }).join("");
-    const placeholders = { overview: "Search…", activity: "Search people by name or email…", payments: "Search applicants or references…", certifications: "Search certifications…", reports: "Search reports by reviewer or brief…", payouts: "Search payouts by reviewer…", briefs: "Search briefs…", reviewers: "Search reviewers…", support: "Search requests…", settings: "Search…", malawi: "Search…" };
+    const placeholders = { overview: "Search…", activity: "Search people by name or email…", payments: "Search applicants or references…", certifications: "Search certifications…", reports: "Search reports by reviewer or brief…", payouts: "Search payouts by reviewer…", briefs: "Search briefs…", reviewers: "Search reviewers…", support: "Search requests…", settings: "Search…", countries: "Search…", malawi: "Search…" };
     $("q").placeholder = placeholders[state.view] || "Search…";
     $("q").disabled = state.view === "overview" || state.view === "settings";
   }
@@ -110,7 +110,7 @@
   function render() {
     const L = lists();
     renderNav(L);
-    const fn = { overview, activity, payments, certifications, reports, payouts, briefs, reviewers, support, settings, malawi }[state.view] || overview;
+    const fn = { overview, activity, payments, certifications, reports, payouts, briefs, reviewers, support, settings, countries, malawi }[state.view] || overview;
     $("view").innerHTML = fn(L);
     if (state.view === "overview") hydrateCharts();
   }
@@ -220,6 +220,38 @@
       <div class="adm-split"><div style="flex:2 1 460px;min-width:0">${chartCard("growth", "Sign-ups and certifications", RANGES[range] + ", per " + (range === "24h" ? "hour" : "day"), "line", B, [{ name: "Joined", color: CC.gold, v: V.joined }, { name: "Certified", color: CC.green, v: V.cert }], "n")}</div><div style="flex:1 1 300px;min-width:0">${funnel}</div></div>
       <div class="adm-split"><div style="flex:1 1 360px;min-width:0">${chartCard("reports", "Reports", RANGES[range] + ", per " + (range === "24h" ? "hour" : "day"), "cols", B, [{ name: "Submitted", color: CC.blue, v: V.rep }, { name: "Approved", color: CC.green, v: V.appr }], "n")}</div><div style="flex:1 1 360px;min-width:0">${chartCard("fees", "Certificate fees collected", RANGES[range] + ", verified payments", "cols", B, [{ name: "Fees collected", color: CC.gold, v: V.fee }], "$")}</div></div>
       <div class="adm-stats" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">${money3.map(m => `<div class="adm-stat"><div class="adm-kicker" style="color:#4A5048">${m[0]}</div><div class="n">${money(m[1])}</div><div class="adm-muted" style="margin-top:2px">${m[0] === "Payouts waiting" ? "Pending withdrawals" : RANGES[range]}</div></div>`).join("")}</div>`;
+  }
+
+  /* ---------- COUNTRIES: Chariow link + fee per country ---------- */
+  const CTRY = { rows: null, err: "" };
+  const CC_ORDER = ["UG", "TZ", "KE", "GH"];
+  async function loadCountries() { try { const r = await SR.sb.from("settings").select("value").eq("key", "countries").maybeSingle(); CTRY.rows = (r.data && r.data.value) || {}; } catch (e) { CTRY.rows = {}; } if (state.view === "countries") render(); }
+  function countries() {
+    if (!CTRY.rows) { loadCountries(); return `${head("Countries", "Countries")}<div class="adm-card adm-muted">Loading…</div>`; }
+    const dn = (() => { try { return new Intl.DisplayNames(["en"], { type: "region" }); } catch (e) { return null; } })();
+    const codes = CC_ORDER.concat(Object.keys(CTRY.rows).filter(k => CC_ORDER.indexOf(k) < 0));
+    const card = (k) => { const v = CTRY.rows[k] || {}; return `<div class="adm-card adm-stack" style="gap:12px" data-cc="${k}"><div class="adm-between"><h2 class="adm-h2">${esc((dn && dn.of(k)) || k)} <span class="adm-muted" style="font-weight:500">${k}</span></h2><span class="chip ${v.link ? "chip-green" : "chip-amber"}">${v.link ? "Live" : "No link yet"}</span></div>
+      <div><label class="alabel">Chariow checkout link</label><input class="afield" data-f="link" value="${esc(v.link || "")}" placeholder="https://…mychariow.shop/…" /></div>
+      <div class="arow"><div><label class="alabel">Currency</label><input class="afield" data-f="currency" value="${esc(v.currency || "")}" placeholder="UGX" maxlength="3" /></div><div><label class="alabel">Fee (local)</label><input class="afield" data-f="fee" inputmode="decimal" value="${esc(v.fee || "")}" /></div><div><label class="alabel">Units per 1 USD</label><input class="afield" data-f="rate" inputmode="decimal" value="${esc(v.rate || "")}" /></div></div></div>`; };
+    return `${head("Countries", "Countries", "Each country's Chariow link, local fee and exchange rate. Saved changes apply on the next page load. Malawi is managed in the Malawi desk.")}
+      <div class="adm-stack" style="gap:14px;max-width:720px">${codes.map(card).join("")}
+        <div class="adm-card adm-stack" style="gap:10px"><h2 class="adm-h2">Add a country</h2><div class="arow"><div><label class="alabel">Code</label><input class="afield" id="ccNew" maxlength="2" placeholder="NG" /></div><div class="adm-muted" style="align-self:end;font-size:12px">Two-letter code. Then fill in its card and save.</div></div><div><button type="button" class="abtn" data-act="cc-add">Add</button></div></div>
+        <div class="err" id="ccErr">${esc(CTRY.err)}</div>
+        <div class="adm-actions"><button type="button" class="abtn pri" data-act="cc-save">Save countries</button></div></div>`;
+  }
+  async function saveCountries() {
+    const out = {}; let bad = "";
+    document.querySelectorAll("[data-cc]").forEach(el => {
+      const k = el.dataset.cc, g = (f) => el.querySelector('[data-f="' + f + '"]').value.trim();
+      const link = g("link"), cur = g("currency").toUpperCase(), fee = parseFloat(g("fee")), rate = parseFloat(g("rate"));
+      if (link && !/^https:\/\/\S+\.\S+/.test(link)) bad = k + ": the link must start with https://";
+      if (!/^[A-Z]{3}$/.test(cur) || !(fee > 0) || !(rate > 0)) bad = bad || (k + ": enter a 3-letter currency, a fee and a rate");
+      out[k] = { link, currency: cur, fee, rate };
+    });
+    if (bad) { CTRY.err = bad; render(); return; }
+    const r = await SR.sb.from("settings").upsert({ key: "countries", value: out });
+    if (r.error) { CTRY.err = r.error.message; render(); return; }
+    CTRY.rows = out; CTRY.err = ""; render(); toast("Countries saved");
   }
 
   /* ---------- MALAWI (separate desk page) ---------- */
@@ -739,6 +771,8 @@
     }
     if (act === "logout") { Api.logout().then(() => location.reload()); return; }
     if (act === "login-tab") { gateMode = d.mode; renderGate(); return; }
+    if (act === "cc-save") { saveCountries(); return; }
+    if (act === "cc-add") { const k = (($("ccNew") || {}).value || "").trim().toUpperCase(); if (/^[A-Z]{2}$/.test(k) && !CTRY.rows[k]) { document.querySelectorAll("[data-cc]").forEach(el => { const kk = el.dataset.cc; CTRY.rows[kk] = Object.fromEntries([...el.querySelectorAll("[data-f]")].map(i => [i.dataset.f, i.value])); }); CTRY.rows[k] = {}; render(); } return; }
     if (act === "filter") { state.filter[d.kind] = d.val; state.sel[d.kind] = null; render(); return; }
     if (act === "sel") { state.sel[d.kind] = id; state.reqOpen = null; state.acct = null; render(); if (d.kind === "activity") { const el = $("actDetail"); if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "nearest" }); } return; }
     if (act === "inq-mail" || act === "inq-gmail" || act === "inq-copy") { inquiry(act, id); return; }
