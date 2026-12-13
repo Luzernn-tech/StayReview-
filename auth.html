@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#0B1F18" />
 <title>Sign in — StayReview</title>
+<link rel="preconnect" href="https://yunqduvpojkxcjgxadco.supabase.co" crossorigin /><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <style>
@@ -65,13 +66,13 @@ input:focus,select:focus{border-color:#00A36C;box-shadow:0 0 0 3px rgba(0,163,10
   </form>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="supabase-config.js"></script>
-<script src="core.js"></script>
-<script src="backend.js"></script>
-<script src="country-config.js?v=3"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script defer src="supabase-config.js"></script>
+<script defer src="core.js"></script>
+<script defer src="backend.js"></script>
+<script defer src="country-config.js?v=3"></script>
 <script>
-(function(){
+document.addEventListener("DOMContentLoaded",function(){
   var $=function(i){return document.getElementById(i)}, Api=window.SR.Api, qs=new URLSearchParams(location.search);
   var qref=(qs.get("ref")||"").toLowerCase().replace(/[^a-z0-9_-]/g,"").slice(0,40); if(qref){try{localStorage.setItem("sr_ref",qref)}catch(e){}}
   var next=qs.get("next")||""; if(!/^[a-z0-9_\-]+\.html(#[\w-]*)?$/i.test(next)) next="";
@@ -81,7 +82,7 @@ input:focus,select:focus{border-color:#00A36C;box-shadow:0 0 0 3px rgba(0,163,10
   /* countries */
   var cc=window.COUNTRY_CONFIG||{}, names=Object.keys(cc).map(function(k){return [k,cc[k].name]}).filter(function(x){return x[1]}).sort(function(a,b){return a[1].localeCompare(b[1])});
   var saved=""; try{saved=localStorage.getItem("sr_country")||""}catch(e){}
-  $("rCountry").innerHTML='<option value="">Select your country</option>'+names.map(function(n){return '<option value="'+n[0]+'"'+(n[0]===saved?" selected":"")+'>'+n[1]+'</option>'}).join("")+'<option value="OTHER">Other country</option>';
+  $("rCountry").innerHTML='<option value="">Select your country</option>'+names.map(function(n){return '<option value="'+n[0]+'"'+""+'>'+n[1]+'</option>'}).join("")+'<option value="OTHER">Other country</option>';
   /* referrer */
   var ref=""; try{ref=localStorage.getItem("sr_ref")||""}catch(e){}
   if(ref&&window.SR.sb){ window.SR.sb.rpc("referrer_name",{p_username:ref}).then(function(r){ if(r&&r.data){$("refNote").textContent="Invited by "+r.data;$("refNote").classList.remove("hide")} }).catch(function(){}); }
@@ -113,7 +114,7 @@ input:focus,select:focus{border-color:#00A36C;box-shadow:0 0 0 3px rgba(0,163,10
     try{ var u=await Api.register({name:name,email:em,password:pw,strength:"",location:label}); await after(u,true); }
     catch(x){ show("rErr",x.message||"Could not create the account."); b.disabled=false; b.textContent="Create Account"; }
   });
-})();
+});
 </script>
 </body>
 </html>
