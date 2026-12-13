@@ -6,7 +6,7 @@
 window.CHARIOW_LINKS = {
   UG: "https://miivclnv.mychariow.online/prd_fqviimfb",
   TZ: "",
-  KE: "",
+  KE: "https://uzaqeqhk.mychariow.shop",
   GH: "",
   DEFAULT: ""
 };
