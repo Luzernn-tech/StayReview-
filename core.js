@@ -76,9 +76,8 @@
 
   function passwordProblem(pw, ctx) {
     pw = String(pw || ""); ctx = ctx || {};
-    if (pw.length < 8) return "Use at least 8 characters.";
+    if (pw.length < 6) return "Use at least 6 characters.";
     if (pw.length > 128) return "Use 128 characters or fewer.";
-    if (!/[A-Za-z]/.test(pw) || !/\d/.test(pw)) return "Include at least one letter and one number.";
     if (COMMON_PASSWORDS.indexOf(pw.toLowerCase()) !== -1) return "That password is too common. Choose something less predictable.";
     const local = String(ctx.email || "").split("@")[0].toLowerCase();
     if (local.length >= 4 && pw.toLowerCase().indexOf(local) !== -1) return "Your password should not contain your email name.";

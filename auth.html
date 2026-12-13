@@ -29,7 +29,7 @@ input:focus,select:focus{border-color:#00A36C;box-shadow:0 0 0 3px rgba(0,163,10
 .alt{text-align:center;color:#7B8984;font-size:14px;margin-top:16px}.alt a{color:#0B8A5F;font-weight:700;text-decoration:none}
 .err{display:none;margin-top:14px;background:#FDECEA;color:#B4483C;border:1px solid #F5C6C0;border-radius:12px;padding:11px 13px;font-size:13px}
 .ok{display:none;margin-top:14px;background:#E8F7EF;color:#0B6B4A;border-radius:12px;padding:11px 13px;font-size:13px}
-.hide{display:none}.ref{text-align:center;font-size:13px;color:#0B8A5F;font-weight:600;margin:-6px 0 10px}
+.hint{font-size:12px;color:#7B8984;margin:6px 4px 0}.hide{display:none}.ref{text-align:center;font-size:13px;color:#0B8A5F;font-weight:600;margin:-6px 0 10px}
 </style>
 </head>
 <body>
@@ -44,7 +44,7 @@ input:focus,select:focus{border-color:#00A36C;box-shadow:0 0 0 3px rgba(0,163,10
     <h2>Sign In</h2><p class="sub">Welcome back to StayReview!</p>
     <label for="lEmail">Email</label><input id="lEmail" type="email" autocomplete="email" placeholder="Enter your email" />
     <div class="row"><label for="lPw" style="margin-bottom:6px">Password</label><a href="#" id="forgot">Forgot password?</a></div>
-    <div class="pw"><input id="lPw" type="password" autocomplete="current-password" placeholder="Password" /><button type="button" data-eye>Show</button></div>
+    <div class="pw"><input id="lPw" type="password" autocomplete="current-password" placeholder="******" /><button type="button" data-eye>Show</button></div>
     <div id="lErr" class="err"></div><div id="lOk" class="ok"></div>
     <button class="btn" id="lBtn" type="submit">Sign in</button>
     <div class="alt">Don't have an account? <a href="#register" data-go="register">Sign Up</a></div>
@@ -56,9 +56,9 @@ input:focus,select:focus{border-color:#00A36C;box-shadow:0 0 0 3px rgba(0,163,10
     <label for="rName">Full name <i>*</i></label><input id="rName" autocomplete="name" placeholder="Your full name" />
     <label for="rEmail">Email <i>*</i></label><input id="rEmail" type="email" autocomplete="email" placeholder="Enter email address" />
     <label for="rPw">Password <i>*</i></label>
-    <div class="pw"><input id="rPw" type="password" autocomplete="new-password" placeholder="8+ characters, a letter and a number" /><button type="button" data-eye>Show</button></div>
-    <label for="rPw2">Confirm password <i>*</i></label><input id="rPw2" type="password" autocomplete="new-password" placeholder="Confirm password" />
-    <label for="rCountry">Country <i>*</i></label><select id="rCountry"></select>
+    <div class="pw"><input id="rPw" type="password" autocomplete="new-password" placeholder="******" /><button type="button" data-eye>Show</button></div><div class="hint">Minimum 6 characters</div>
+    <label for="rPw2">Confirm password <i>*</i></label><input id="rPw2" type="password" autocomplete="new-password" placeholder="******" />
+    <label for="rCountry">Country <i>*</i></label><select id="rCountry" autocomplete="off"></select>
     <label class="chk"><input id="rTerms" type="checkbox" /><span>By creating an account you agree to our <a href="index.html#terms">Terms &amp; Conditions</a> and <a href="index.html#privacy">Privacy Policy</a></span></label>
     <div id="rErr" class="err"></div>
     <button class="btn" id="rBtn" type="submit">Create Account</button>
@@ -68,7 +68,7 @@ input:focus,select:focus{border-color:#00A36C;box-shadow:0 0 0 3px rgba(0,163,10
 
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script defer src="supabase-config.js"></script>
-<script defer src="core.js"></script>
+<script defer src="core.js?v=2"></script>
 <script defer src="backend.js"></script>
 <script defer src="country-config.js?v=3"></script>
 <script>
@@ -78,6 +78,7 @@ document.addEventListener("DOMContentLoaded",function(){
   var next=qs.get("next")||""; if(!/^[a-z0-9_\-]+\.html(#[\w-]*)?$/i.test(next)) next="";
   function mode(m){ $("loginForm").classList.toggle("hide",m!=="login"); $("regForm").classList.toggle("hide",m!=="register"); document.title=(m==="login"?"Sign in":"Sign up")+" — StayReview"; try{history.replaceState(null,"","#"+m)}catch(e){} window.scrollTo(0,0); }
   document.addEventListener("click",function(e){var g=e.target.closest("[data-go]"); if(g){e.preventDefault();mode(g.dataset.go)} var b=e.target.closest("[data-eye]"); if(b){var i=b.previousElementSibling;i.type=i.type==="password"?"text":"password";b.textContent=i.type==="password"?"Show":"Hide"}});
+  window.addEventListener("pageshow",function(){$("rCountry").value=""});
   mode(location.hash==="#register"||qs.get("auth")==="register"?"register":"login");
   /* countries */
   var cc=window.COUNTRY_CONFIG||{}, names=Object.keys(cc).map(function(k){return [k,cc[k].name]}).filter(function(x){return x[1]}).sort(function(a,b){return a[1].localeCompare(b[1])});
