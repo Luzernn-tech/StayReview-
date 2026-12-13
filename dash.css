@@ -1,5 +1,5 @@
 /* StayReview dashboard — dark fintech skin. Scoped to body.dash; loads after panel.css. */
-:root{--d-bg:#0A0C0B;--d-s1:#141816;--d-s2:#1B201D;--d-line:rgba(255,255,255,.08);--d-tx:#F1F4EE;--d-mu:#8E9891;--d-lime:#B7F15B;--d-lav:#B9B2F7;--d-ink:#0F1A06}
+:root{--d-bg:#0A0C0B;--d-s1:#141816;--d-s2:#1B201D;--d-line:rgba(255,255,255,.08);--d-tx:#F1F4EE;--d-mu:#8E9891;--d-lime:#98C46E;--d-lav:#A9A5D9;--d-ink:#0F1A06}
 body.dash{background:var(--d-bg)!important;background-image:none!important;color:var(--d-tx);font-family:"DM Sans",system-ui,sans-serif}
 body.dash header.sticky{background:rgba(10,12,11,.92)!important;border-color:var(--d-line)!important;backdrop-filter:blur(12px)}
 body.dash header .h-20{height:60px}
@@ -14,8 +14,8 @@ body.dash .bg-ivory,body.dash .bg-white{background:var(--d-s1)!important;color:v
 body.dash .bg-alabaster{background:var(--d-bg)!important}
 body.dash .bg-parchment,body.dash .bg-sand,body.dash .hover\:bg-parchment:hover{background:var(--d-s2)!important}
 body.dash .bg-forest{background:#1F2A22!important}
-body.dash .bg-brass\/15{background:rgba(183,241,91,.14)!important}
-body.dash .bg-sage\/20{background:rgba(185,178,247,.16)!important}
+body.dash .bg-brass\/15{background:rgba(152,196,110,.14)!important}
+body.dash .bg-sage\/20{background:rgba(169,165,217,.16)!important}
 body.dash .bg-brass,body.dash .bg-brass-dark{background:var(--d-lime)!important;color:var(--d-ink)!important}
 body.dash .bg-ivory.rounded-2xl,body.dash .bg-parchment.rounded-2xl{background:var(--d-s1)!important;border:1px solid var(--d-line)!important;border-radius:22px!important;box-shadow:none!important}
 body.dash .shadow-editorial{box-shadow:none!important}
@@ -77,7 +77,7 @@ body.dash .dash-nav a[aria-current="page"]{background:var(--d-lime)!important;ba
 .sk{background:linear-gradient(90deg,#141816 25%,#1c211e 37%,#141816 63%);background-size:400% 100%;animation:sk 1.2s ease infinite;border-radius:18px}
 @keyframes sk{0%{background-position:100% 50%}100%{background-position:0 50%}}
 body.dash .dash-nav a.dash-fab{display:none!important}
-@media(max-width:767px){body.dash .dash-nav a.dash-fab{display:grid!important;place-items:center;width:56px;height:56px;margin-top:-26px;border-radius:99px;background:var(--d-lime);color:var(--d-ink)!important;box-shadow:0 8px 24px rgba(183,241,91,.35)}.dash-fab svg{width:26px;height:26px}}
+@media(max-width:767px){body.dash .dash-nav a.dash-fab{display:grid!important;place-items:center;width:56px;height:56px;margin-top:-26px;border-radius:99px;background:var(--d-lime);color:var(--d-ink)!important;box-shadow:0 8px 24px rgba(152,196,110,.35)}.dash-fab svg{width:26px;height:26px}}
 body.dash .dash-nav a.dash-fab:hover{background:var(--d-lime)}
 .rf-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px;background:var(--d-s1);border:1px solid var(--d-line);border-radius:18px;padding:5px}
 .rf-seg button{border:0;background:transparent;color:var(--d-mu);font:700 13px "DM Sans",sans-serif;padding:11px 6px;border-radius:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -93,3 +93,7 @@ body.dash .dh-sheet h2,body.dash .dh-sheet h3{color:#14201A}
 body.dash .field-error,body.dash [data-err]{color:#FF8A7A}
 body.dash select option{background:#141816;color:var(--d-tx)}
 body.dash .text-\[10px\],body.dash .text-\[11px\]{color:var(--d-mu)}
+.dh-card .big{word-break:normal;overflow-wrap:anywhere}
+.dh-card:after{border-color:rgba(255,255,255,.1)}
+.dh-bal{font-size:clamp(30px,9vw,44px);white-space:nowrap}
+.dash-fab{box-shadow:0 8px 20px rgba(152,196,110,.22)!important}
