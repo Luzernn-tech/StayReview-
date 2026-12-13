@@ -6,7 +6,7 @@
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const money = (n) => "$" + Number(n || 0).toFixed(2);
+  const money = (n) => (window.SR && SR.fmt) ? SR.fmt(n) : "$" + Number(n || 0).toFixed(2);
   const fmtDate = (iso) => { try { return new Date(iso && iso.length === 10 ? iso + "T00:00:00" : iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }); } catch (e) { return iso || "—"; } };
   const brief = (id) => BRIEFS.find(b => String(b.id) === String(id));
 
@@ -104,9 +104,9 @@ const ICONS = {"overview": "M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-
     `);
   }
 
-  const usd = (n) => "$" + Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const usd = (n) => (window.SR && SR.localMode) ? SR.fmt(n) : "$" + Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   function renderOverview(main) {
-    const t = totals(), first = esc(state.user.name.split(" ")[0]), bal = usd(balanceNow()).split(".");
+    const t = totals(), first = esc(state.user.name.split(" ")[0]), balTxt = usd(balanceNow()), balI = balTxt.lastIndexOf("."), bal = balI > -1 ? [balTxt.slice(0, balI), balTxt.slice(balI + 1)] : [balTxt, ""];
     const st = certStatus(), cert = state.data.cert, certified = st === "certified";
     const list = reservations().slice(0, 6);
     const ref = state.ref;
@@ -123,7 +123,7 @@ const ICONS = {"overview": "M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-
       <div class="dh-top"><div><div class="dh-hi">Welcome back</div><div class="dh-name">${first}</div></div><a href="#profile" class="dh-av" aria-label="Profile">${esc((state.user.name || "S")[0].toUpperCase())}</a></div>
       ${state.ref && state.ref.by ? `<div class="dh-hi" style="margin-top:8px">Brought by <b style="color:var(--d-lime)">${esc(state.ref.by)}</b></div>` : ""}
       <div class="dh-lab">Total balance</div>
-      <div class="dh-bal">${bal[0]}<small>.${bal[1]}</small></div>
+      <div class="dh-bal">${bal[0]}${bal[1] ? `<small>.${bal[1]}</small>` : ""}</div>
       <div class="dh-act">${chip("#payouts", "Withdraw", "M12 19V5M5 12l7-7 7 7")}${chip("#referrals", "Invite", "M16 11a4 4 0 10-8 0 4 4 0 008 0zM4 21a8 8 0 0116 0")}${chip("index.html#opportunities", "Briefs", "M4 6h16M4 12h16M4 18h10")}${chip("#earnings", "Earnings", "M3 17l6-6 4 4 8-8")}</div>
       <div class="dh-cards">${certCard}${refCard}</div>
       <div class="dh-tiles">

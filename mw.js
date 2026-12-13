@@ -3,7 +3,7 @@
   "use strict";
   const DEF = { feeMwk: 10000, mwkPerUsd: 1663, officer: "Moses Msiska", role: "Certificate Issuance Officer", airtel: "0994047502" };
   const MW = window.MW = { cfg: Object.assign({}, DEF), mode: "MWK" };
-  try { MW.mode = localStorage.getItem("sr_cur") === "USD" ? "USD" : "MWK"; } catch (e) {}
+  try { MW.mode = localStorage.getItem("sr_currency") === "USD" ? "USD" : "MWK"; } catch (e) {}
   const esc = MW.esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   MW.loadCfg = async function () {
     try { const r = await window.SR.sb.from("settings").select("value").eq("key", "mw").maybeSingle(); if (r.data && r.data.value) Object.assign(MW.cfg, r.data.value); } catch (e) {}
@@ -15,7 +15,7 @@
   MW.price = (mwk) => MW.mode === "USD" ? MW.fmtUsd(MW.usd(mwk)) : MW.fmtMwk(mwk);
   MW.priceBoth = (mwk) => MW.fmtMwk(mwk) + " (≈ " + MW.fmtUsd(MW.usd(mwk)) + ")";
   MW.setMode = (m) => { MW.mode = m; try { localStorage.setItem("sr_cur", m); } catch (e) {} document.dispatchEvent(new Event("mwmode")); };
-  MW.toggle = (el) => { if (!el) return; el.innerHTML = '<div class="mw-toggle" role="group" aria-label="Currency"><button type="button" data-m="MWK">MWK</button><button type="button" data-m="USD">USD</button></div>'; const sync = () => el.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.m === MW.mode)); el.addEventListener("click", e => { const b = e.target.closest("button[data-m]"); if (b) { MW.setMode(b.dataset.m); sync(); } }); sync(); };
+  MW.toggle = (el) => { return; /* currency is chosen once on the country page */  if (!el) return; el.innerHTML = '<div class="mw-toggle" role="group" aria-label="Currency"><button type="button" data-m="MWK">MWK</button><button type="button" data-m="USD">USD</button></div>'; const sync = () => el.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.m === MW.mode)); el.addEventListener("click", e => { const b = e.target.closest("button[data-m]"); if (b) { MW.setMode(b.dataset.m); sync(); } }); sync(); };
   MW.toast = (m) => { let t = document.getElementById("mwToast"); if (!t) { t = document.createElement("div"); t.id = "mwToast"; t.className = "mw-toast"; document.body.appendChild(t); } t.textContent = m; t.classList.add("on"); clearTimeout(MW._t); MW._t = setTimeout(() => t.classList.remove("on"), 2200); };
   MW.copy = async (txt) => { try { await navigator.clipboard.writeText(txt); MW.toast("Copied ✓"); } catch (e) { const i = document.createElement("input"); i.value = txt; document.body.appendChild(i); i.select(); try { document.execCommand("copy"); MW.toast("Copied ✓"); } catch (x) { MW.toast(txt); } i.remove(); } };
   MW.token = { get() { try { return localStorage.getItem("sr_mw_token") || ""; } catch (e) { return ""; } }, set(t) { try { localStorage.setItem("sr_mw_token", t); } catch (e) {} }, clear() { try { localStorage.removeItem("sr_mw_token"); } catch (e) {} } };

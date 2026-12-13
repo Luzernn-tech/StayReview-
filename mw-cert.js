@@ -20,7 +20,7 @@
       '<div class="mw-note">Each Transaction ID can be used once.</div>' + (note ? '<div class="mw-err">' + MW.esc(note) + '</div>' : '') + '<div id="mwMsg"></div>' +
       '<button class="mw-btn" id="mwSub" style="width:100%;margin-top:14px">Verify my payment</button></form></div>';
   }
-  function money() { var e = $("mwAmt"); if (e) e.innerHTML = MW.price(MW.cfg.feeMwk) + "<small>" + (MW.mode === "MWK" ? "≈ " + MW.fmtUsd(MW.usd(MW.cfg.feeMwk)) : MW.fmtMwk(MW.cfg.feeMwk)) + "</small>"; }
+  function money() { var e = $("mwAmt"); if (e) e.innerHTML = MW.price(MW.cfg.feeMwk) + "<small>One time</small>"; }
   async function check(manual) {
     var t = MW.token.get(); if (!t || busy) return false;
     var r = await SR.sb.rpc("mw_check", { p_token: t }), s = r.data && r.data.status;

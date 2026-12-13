@@ -11,7 +11,7 @@
     return el;
   }
   var RE = /\$(\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)(?![\d.]*\s*(?:·|\(|MWK))/g;
-  function dual(root) {
+  function dual(root) { return;
     var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: function (n) { var p = n.parentNode; if (!p || /SCRIPT|STYLE|INPUT|TEXTAREA|OPTION|SVG|TEXT|TSPAN/i.test(p.nodeName) || p.closest("#mwCard,[data-mwd]")) return NodeFilter.FILTER_REJECT; return n.nodeValue.indexOf("$") > -1 && n.nodeValue.indexOf("MWK") < 0 ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; } }), nodes = [], n;
     while ((n = w.nextNode())) nodes.push(n);
     nodes.forEach(function (t) { t.nodeValue = t.nodeValue.replace(RE, function (m, a) { var v = parseFloat(a.replace(/,/g, "")); return m + " (≈ " + MW.fmtMwk(v * MW.cfg.mwkPerUsd) + ")"; }); });

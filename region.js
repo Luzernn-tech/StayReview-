@@ -21,6 +21,27 @@
   }
   try { merge(JSON.parse(localStorage.getItem("sr_cc") || "null")); } catch (e) {}
   var c = CFG[code], active = !!c;
+  var localMode = active && !usdFirst && c.currency && c.currency !== "USD";
+  SR.localMode = localMode;
+  SR.fmt = function (n) {
+    n = Number(n || 0);
+    if (!localMode) return "$" + n.toFixed(2);
+    var dec = c.usdRate < 20 ? 2 : 0;
+    return c.currency + " " + (n * c.usdRate).toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  };
+  /* One currency everywhere: in local mode every "$x" on the page (and "USD") is shown in the local currency. */
+  function conv(root) {
+    if (!localMode || !root) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: function (t) { var p = t.parentNode; return (!p || /SCRIPT|STYLE|TEXTAREA|INPUT|OPTION|NOSCRIPT/i.test(p.nodeName) || t.nodeValue.indexOf("$") < 0) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } }), list = [], t;
+    while ((t = w.nextNode())) list.push(t);
+    list.forEach(function (n) { n.nodeValue = n.nodeValue.replace(/\$\s?(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?(\s*USD)?/g, function (m, a, b) { return SR.fmt(parseFloat(a.replace(/,/g, "") + (b || ""))); }); });
+  }
+  if (localMode) {
+    var q = [], sched = false;
+    var flush = function () { sched = false; var x = q; q = []; x.forEach(function (n) { if (n.isConnected) conv(n.nodeType === 3 ? n.parentNode : n); }); };
+    var go = function () { conv(document.body); new MutationObserver(function (ms) { ms.forEach(function (m) { if (m.type === "characterData") q.push(m.target); else m.addedNodes.forEach(function (n) { q.push(n); }); }); if (!sched && q.length) { sched = true; requestAnimationFrame(flush); } }).observe(document.body, { childList: true, subtree: true, characterData: true }); };
+    if (document.body) go(); else document.addEventListener("DOMContentLoaded", go);
+  }
   var linkNow = function () { return LINKS[code] || ""; };
   var def = function () { return LINKS.DEFAULT || ""; };
 
@@ -31,7 +52,7 @@
   var usd = function () { return Math.round(c.fee / c.usdRate * 100) / 100; };
   var local = function () { return Math.round(c.fee).toLocaleString("en-US") + " " + c.currency; };
   var usdTxt = function () { return "$" + usd().toFixed(2); };
-  var both = function () { return usdFirst ? usdTxt() + " USD (" + local() + ")" : local() + " (≈ " + usdTxt() + ")"; };
+  var both = function () { return localMode ? local() : usdTxt() + " USD"; };
   window.SR_REGION = { code: code, cfg: c, local: local, usd: usd, both: both, active: true };
   try {
     Object.defineProperty(SR.CERT_CONFIG, "price", { get: usd, set: function () {}, configurable: true, enumerable: true });
@@ -41,12 +62,12 @@
       Object.defineProperty(SR.Payments, "checkoutUrl", { get: linkNow, set: function () {}, configurable: true, enumerable: true });
     }
   } catch (e) {}
-  SR.priceText = function (withCurrency) { return withCurrency === false ? (usdFirst ? usdTxt() : local()) : both(); };
+  SR.priceText = function (withCurrency) { return withCurrency === false ? (localMode ? local() : usdTxt()) : both(); };
   SR.fillPrices = function () {
     document.querySelectorAll("[data-cert-price]").forEach(function (el) {
       var short = el.getAttribute("data-cert-price") === "short";
-      el.textContent = short ? (usdFirst ? usdTxt() : local()) : both();
-      var sib = short && el.nextElementSibling; if (sib) sib.textContent = usdFirst ? "USD, one time (≈ " + local() + ")" : "≈ " + usdTxt() + " USD, one time";
+      el.textContent = short ? (localMode ? local() : usdTxt()) : both();
+      var sib = short && el.nextElementSibling; if (sib) sib.textContent = localMode ? "One time" : "USD, one time";
     });
   };
   var fill = function () { try { SR.fillPrices(); } catch (e) {} };

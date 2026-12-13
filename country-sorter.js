@@ -32,6 +32,10 @@
   var wantsAuth = /[?&]auth=/.test(location.search);
   if (loggedIn || done || wantsAuth || /bot|crawl|spider|slurp|bing|facebookexternalhit|preview|lighthouse/i.test(navigator.userAgent)) return;
 
+  /* The gate must be the first thing painted: hide everything but the sorter before the page body is parsed. */
+  var hide = document.createElement("style"); hide.id = "srGateHide";
+  hide.textContent = "html{background:#13211A}body>*:not(#srSorter){display:none!important}";
+  document.documentElement.appendChild(hide);
   function show() {
     var sel = cur, o = document.createElement("div"); o.id = "srSorter"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Select your country");
     o.style.cssText = "position:fixed;inset:0;z-index:200;background:linear-gradient(150deg,#13211A,#1D231E 55%,#2B3A2F);display:flex;align-items:center;justify-content:center;padding:16px;font-family:'DM Sans',system-ui,sans-serif;color:#fff;overflow:auto";
@@ -86,5 +90,6 @@
     }
     stepCountry();
   }
-  if (document.body) show(); else document.addEventListener("DOMContentLoaded", show);
+  if (document.body) show();
+  else { var mo = new MutationObserver(function () { if (document.body) { mo.disconnect(); show(); } }); mo.observe(document.documentElement, { childList: true }); document.addEventListener("DOMContentLoaded", function () { if (!document.getElementById("srSorter") && document.body) show(); }); }
 })();

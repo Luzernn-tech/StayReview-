@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <script src="country-config.js?v=3"></script><script src="country-sorter.js?v=6"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#F7F5F0" />
   <meta name="description" content="StayReview — Register as a reviewer, browse curated hotel and hospitality assessment briefs, reserve a date, submit your report and earn USD." />
@@ -667,7 +668,7 @@
 <script src="core.js"></script>
 <script src="backend.js"></script>
 <script src="country-config.js?v=3"></script>
-<script src="region.js?v=4"></script>
+<script src="region.js?v=5"></script>
 <script src="certificate.js"></script>
 <script src="help.js"></script>
   <script>
@@ -709,7 +710,7 @@
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const money = (n) => "$" + Number(n).toFixed(2);
+  const money = (n) => (window.SR && SR.fmt) ? SR.fmt(n) : "$" + Number(n).toFixed(2);
   const jobById = (id) => ALL_BRIEFS.find(j => j.id === id);   // includes closed briefs, so a reservation always opens
   const slotsLeft = (job) => Math.max(0, job.slots - (state.slots[job.id] || 0));
   const slotsText = (job) => slotsLeft(job) > 0 ? `${slotsLeft(job)} of ${job.slots} slots open` : "All slots taken";
@@ -1479,7 +1480,7 @@
 })();
 </script>
   <script>try{var __r=new URLSearchParams(location.search).get("ref");if(__r){localStorage.setItem("sr_ref",__r.toLowerCase().slice(0,40));location.replace("auth.html?auth=register&ref="+encodeURIComponent(__r));}}catch(e){}</script>
-  <script src="country-sorter.js?v=5"></script>
+  
   <script src="festive.js?v=1" defer></script>
   <script src="guide.js?v=8" defer></script>
 </body>
