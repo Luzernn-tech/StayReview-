@@ -1,22 +1,22 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="theme-color" content="#F5F1E8"/>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="theme-color" content="#0A0C0B"/>
 <title>Malawi desk — StayReview</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="mw.css?v=1"/></head>
+<link rel="stylesheet" href="mw.css?v=5"/><link rel="stylesheet" href="desk.css?v=2"/></head>
 <body class="mw">
 <div id="hdr"></div>
 <main class="mw-wrap" id="root"><div class="mw-card" style="max-width:420px;margin:40px auto">Loading…</div></main>
 <script src="briefs.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="supabase-config.js"></script><script src="core.js"></script><script src="backend.js"></script><script src="mw.js?v=2"></script>
+<script src="supabase-config.js"></script><script src="core.js"></script><script src="backend.js"></script><script src="mw.js?v=5"></script>
 <script>
 (async function(){
-var $=function(i){return document.getElementById(i)},SR=window.SR,sb=SR.sb,esc=MW.esc,me=null,rows=[],flt="pending",full=false;
+var $=function(i){return document.getElementById(i)},SR=window.SR,sb=SR.sb,esc=MW.esc,me=null,rows=[],flt="pending",full=false,users=[],uq="";
 function hdr(){$("hdr").innerHTML='<header class="mw-top"><div class="mw-top-in"><a class="mw-logo" href="#"><b>S</b>Stay<em>Review</em> <span class="mw-flag">Malawi desk</span></a><div class="mw-right">'+(full?'<a class="mw-btn ghost sm" href="admin.html">Full admin</a>':'')+(me?'<span class="mw-note" style="margin:0">'+esc(me.name)+'</span><button class="mw-btn ghost sm" id="lo">Log out</button>':'')+'</div></div></header>';var l=$("lo");if(l)l.onclick=async function(){await SR.Api.logout();location.reload()}}
 function gate(msg){hdr();$("root").innerHTML='<div class="mw-card" style="max-width:420px;margin:30px auto"><div class="mw-eyebrow">Malawi desk</div><h2 style="margin:4px 0 6px">Sign in</h2><form id="f"><label class="mw-field"><span>Email</span><input id="e" type="email" required/></label><label class="mw-field"><span>Password</span><input id="p" type="password" required/></label>'+(msg?'<div class="mw-err">'+esc(msg)+'</div>':'')+'<button class="mw-btn" style="width:100%;margin-top:16px">Sign in</button></form></div>';
  $("f").onsubmit=async function(ev){ev.preventDefault();try{await SR.Api.login($("e").value,$("p").value);start()}catch(x){gate(x.message)}}}
-async function load(){var r=await sb.from("mw_payments").select("*").order("created_at",{ascending:false});if(r.error)throw new Error(r.error.message);rows=r.data||[]}
+async function load(){var r=await sb.from("mw_payments").select("*").order("created_at",{ascending:false});if(r.error)throw new Error(r.error.message);rows=r.data||[];var u=await sb.rpc("admin_users");users=u.data||[]}
 function ago(t){var m=Math.round((Date.now()-new Date(t))/60000);return m<1?"just now":m<60?m+" min ago":m<1440?Math.round(m/60)+" h ago":Math.round(m/1440)+" d ago"}
 function render(){hdr();var fee=MW.cfg.feeMwk,cnt=function(s){return rows.filter(function(x){return x.status===s}).length},done=rows.filter(function(x){return x.status==="used"||x.status==="verified"});
  var list=rows.filter(function(x){return flt==="all"||x.status===flt});
@@ -27,6 +27,11 @@ function render(){hdr();var fee=MW.cfg.feeMwk,cnt=function(s){return rows.filter
  (list.length?list.map(function(x){return '<tr><td title="'+esc(x.created_at)+'">'+ago(x.created_at)+'</td><td>'+esc(x.sender_phone)+'</td><td style="font-family:DM Mono,monospace">'+esc(x.transaction_id)+'</td><td>'+MW.fmtMwk(x.amount_mwk)+'</td><td><span class="mw-chip '+x.status+'">'+x.status+'</span></td><td style="white-space:nowrap">'+(x.status==="pending"||x.status==="rejected"?'<button class="mw-btn sm" data-v="'+x.id+'">Verify</button> ':'')+(x.status==="pending"||x.status==="verified"?'<button class="mw-btn ghost sm" data-r="'+x.id+'">Reject</button>':'')+'</td></tr>'}).join(""):'<tr><td colspan="6" style="color:#5C6259;padding:24px">Nothing here.</td></tr>')+'</tbody></table></div></div>'+
  '<p class="mw-note">Verify only after you see the matching Airtel Money SMS: same sender number, same Transaction ID, and at least '+MW.fmtMwk(fee)+'.</p>'+
  (full?'<div class="mw-card" style="margin-top:18px"><h3>Settings (full admin only)</h3><form id="cf" style="display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));align-items:end"><label class="mw-field" style="margin:0"><span>Fee (MWK)</span><input id="cfee" value="'+MW.cfg.feeMwk+'" inputmode="numeric"/></label><label class="mw-field" style="margin:0"><span>MWK per 1 USD</span><input id="crate" value="'+MW.cfg.mwkPerUsd+'" inputmode="numeric"/></label><button class="mw-btn">Save rate</button></form><hr style="border:0;border-top:1px solid #E4DFD3;margin:20px 0"><h3>Grant Malawi desk access</h3><p class="mw-note">The person must register first. This gives them access to this page only.</p><form id="gf" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end"><label class="mw-field" style="margin:0;flex:1 1 220px"><span>Their email</span><input id="gem" type="email"/></label><button class="mw-btn" data-sc="mw">Grant</button><button class="mw-btn ghost" type="button" id="rv">Remove access</button></form><div id="gm"></div></div>':'');
+
+ var ul=users.filter(function(u){var s=uq.toLowerCase();return !s||(u.name||"").toLowerCase().indexOf(s)>-1||(u.email||"").toLowerCase().indexOf(s)>-1});
+ $("root").insertAdjacentHTML("beforeend",'<div class="mw-card" style="margin-top:18px"><h3>Users</h3><p class="mw-sub">Activate a user to certify them and give full access.</p><input id="uq" class="mw-search" placeholder="Search name or email" value="'+esc(uq)+'"/><div class="mw-ulist">'+(ul.length?ul.slice(0,60).map(function(u){return '<div class="mw-urow"><div class="mw-av">'+esc((u.name||"?")[0].toUpperCase())+'</div><div class="mw-ui"><b>'+esc(u.name||"—")+'</b><small>'+esc(u.email)+'</small></div>'+(u.certified?'<span class="mw-chip ok">Active</span>':'<button class="mw-btn sm" data-act-u="'+u.id+'">Activate</button>')+'</div>'}).join(""):'<p class="mw-note">No users found.</p>')+'</div></div>');
+ $("uq").oninput=function(){uq=this.value;var p=this.selectionStart;render();var n=$("uq");n.focus();n.setSelectionRange(p,p)};
+ document.querySelectorAll("[data-act-u]").forEach(function(b){b.onclick=function(){if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Tap again to confirm";return}act("admin_activate_user",{p_user:b.dataset.actU},"User activated ✓")}});
  $("fl").onclick=function(e){var b=e.target.closest("button[data-s]");if(b){flt=b.dataset.s;render()}};
  $("csv").onclick=csv;
  document.querySelectorAll("[data-v]").forEach(function(b){b.onclick=function(){act("mw_verify",{p_id:+b.dataset.v},"Verified ✓")}});

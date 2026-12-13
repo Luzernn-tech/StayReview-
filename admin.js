@@ -516,6 +516,11 @@
 
   /* ---------- REVIEWERS ---------- */
   function accountActions(sel, bal) {
+    const certified = sel.cert && sel.cert.status === "certified";
+    const act = certified ? "" : `<div class="rule" style="margin-bottom:10px"><span><b>Not certified yet</b><br><span class="adm-muted">Activate to certify this user and give full access.</span></span><button type="button" class="abtn sm pri" data-act="activate-user" data-id="${esc(sel.user.id)}">Activate user</button></div>`;
+    return act + accountActions0(sel, bal);
+  }
+  function accountActions0(sel, bal) {
     const id = sel.user.id, k = (n) => n + ":" + id, v = (key, d) => esc(state.notes[key] !== undefined ? state.notes[key] : (d || ""));
     const open = state.acct && state.acct.id === id ? state.acct.kind : null;
     const levels = (SR.Opportunities.rules().levels || []);
@@ -777,6 +782,7 @@
     if (act === "sel") { state.sel[d.kind] = id; state.reqOpen = null; state.acct = null; render(); if (d.kind === "activity") { const el = $("actDetail"); if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "nearest" }); } return; }
     if (act === "inq-mail" || act === "inq-gmail" || act === "inq-copy") { inquiry(act, id); return; }
     if (act === "go") { state.sel[d.view] = id; if (d.view === "payments") state.filter.payments = "waiting"; if (d.view === "reports") state.filter.reports = "review"; if (d.view === "support") state.filter.support = "open"; if (d.view === "payouts") state.filter.payouts = "pending"; if (location.hash.slice(1) === d.view) { render(); } else location.hash = d.view; return; }
+    if (act === "activate-user") return run(async () => { const r = await SR.sb.rpc("admin_activate_user", { p_user: id }); if (r.error) throw new Error(r.error.message); }, "User activated. Certified with full access.");
     if (act === "verify") return run(() => Admin.verifyPayment(id), "Payment verified. Certificate issued.");
     if (act === "notfound") return run(() => Admin.paymentNotFound(id), "Marked not found. The applicant can enter the reference again.");
     if (act === "req-open") { state.reqOpen = id; render(); return; }

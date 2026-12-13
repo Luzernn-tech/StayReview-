@@ -1,0 +1,32 @@
+/* Dark fintech skin for the Malawi desk (mw-admin.html) */
+body.mw{background:#0A0C0B!important;color:#F1F4EE;font-family:"DM Sans",system-ui,sans-serif}
+body.mw h1,body.mw h2,body.mw h3{color:#F1F4EE;font-family:"DM Sans",sans-serif;letter-spacing:-.02em}
+body.mw .mw-top{background:rgba(10,12,11,.92);border-bottom:1px solid rgba(255,255,255,.08);backdrop-filter:blur(12px)}
+body.mw .mw-logo{color:#F1F4EE;font-family:"DM Sans",sans-serif;font-weight:700}body.mw .mw-logo b{background:#98C46E;color:#0F1A06}
+body.mw .mw-logo em{color:#98C46E;font-style:normal}
+body.mw .mw-flag,body.mw .mw-eyebrow{color:#98C46E;background:rgba(152,196,110,.12);border-color:rgba(152,196,110,.25)}
+body.mw .mw-eyebrow{background:none;border:0}
+body.mw .mw-card{background:#141816;border:1px solid rgba(255,255,255,.08);border-radius:22px;box-shadow:none;color:#F1F4EE}
+body.mw .mw-stats{gap:12px}
+body.mw .mw-stat{background:#141816;border:1px solid rgba(255,255,255,.08);border-radius:20px}
+body.mw .mw-stat i{color:#8E9891;font-style:normal;font-size:12px}body.mw .mw-stat b{color:#F1F4EE;font-family:"DM Sans";font-size:26px;letter-spacing:-.02em}
+body.mw .mw-stat:first-child{background:linear-gradient(135deg,#98C46E,#7FAE62);border:0}body.mw .mw-stat:first-child i,body.mw .mw-stat:first-child b{color:#0F1A06}
+body.mw .mw-sub,body.mw .mw-note,body.mw small{color:#8E9891}
+body.mw .mw-tbl th{color:#8E9891;background:transparent;border-color:rgba(255,255,255,.08);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+body.mw .mw-tbl td{border-color:rgba(255,255,255,.06);color:#F1F4EE}
+body.mw .mw-btn{background:#98C46E;color:#0F1A06;border:0;border-radius:12px;font-weight:700}
+body.mw .mw-btn.ghost{background:transparent;color:#F1F4EE;border:1px solid rgba(255,255,255,.18)}
+body.mw .mw-btn.sm{padding:8px 14px;font-size:12px;border-radius:99px}
+body.mw .mw-btn.red,body.mw .mw-btn.danger{background:rgba(255,120,100,.15);color:#FF9A8A}
+body.mw .mw-toggle{background:#1B201D;border-radius:99px}body.mw .mw-toggle button{color:#8E9891;border-radius:99px}body.mw .mw-toggle button.on{background:#98C46E;color:#0F1A06}
+body.mw input,body.mw select,body.mw .mw-search{background:#0F1311;border:1px solid rgba(255,255,255,.1);color:#F1F4EE;border-radius:14px}
+body.mw .mw-field span{color:#B9C2BB}
+body.mw .mw-err{background:rgba(255,120,100,.12);color:#FF9A8A}body.mw .mw-ok{background:rgba(152,196,110,.14);color:#98C46E}
+body.mw .mw-chip{background:rgba(255,255,255,.08);color:#B9C2BB}body.mw .mw-chip.ok{background:rgba(152,196,110,.16);color:#98C46E}
+body.mw .mw-search{width:100%;padding:12px 14px;margin:10px 0;box-sizing:border-box;font:500 14px "DM Sans"}
+.mw-ulist{display:flex;flex-direction:column}.mw-urow{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid rgba(255,255,255,.07)}
+.mw-av{width:38px;height:38px;border-radius:99px;background:#1B201D;color:#98C46E;display:grid;place-items:center;font-weight:700;flex:none}
+.mw-ui{flex:1;min-width:0}.mw-ui b{display:block;font-size:14px}.mw-ui small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.mw .mw-logo{color:#F1F4EE!important}body.mw .mw-logo em{color:#98C46E!important}
+body.mw .mw-btn:disabled{opacity:.4}body.mw .mw-top-in,body.mw .mw-right{color:#B9C2BB}
+body.mw .mw-logo{font-size:20px;gap:8px}
