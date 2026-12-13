@@ -77,28 +77,15 @@
     const live = Payments.isLive, price = priceText(true);
     const opts = (arr, sel) => arr.map(o => `<option ${o === sel ? "selected" : ""}>${esc(o)}</option>`).join("");
     body.innerHTML = `
-      <div><h3 class="font-serif text-xl text-forest">Apply for your certificate</h3>
-      <p class="text-xs text-muted mt-1 leading-relaxed">One short form and one payment. No test, no sample to write.</p></div>
+      <div><h3 class="font-serif text-xl text-forest">Get your certificate</h3>
+      <p class="text-xs text-muted mt-1 leading-relaxed">Pay the one-time fee. It covers the production of your personalized certificate.</p></div>
       ${state.cert && state.cert.paymentNote ? `<div class="bg-parchment border-l-4 border-brass rounded-r-xl p-4 text-xs text-muted leading-relaxed">${esc(state.cert.paymentNote)}</div>` : ""}
       <form id="appForm" class="space-y-3.5" novalidate>
-        <div class="text-[11px] font-bold uppercase tracking-wider text-brass-dark">1 · About you</div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div><label class="field-label" for="fBackground">Primary background *</label><select id="fBackground" class="field">${opts(BACKGROUNDS, a.background)}</select></div>
-          <div><label class="field-label" for="fYears">Relevant experience *</label><select id="fYears" class="field">${opts(YEARS, a.years)}</select></div>
-        </div>
-        <div><label class="field-label" for="fLanguages">Languages you can write reports in *</label><input id="fLanguages" class="field" value="${esc(a.languages || "")}" placeholder="e.g. English, Swahili" /></div>
-        <div><label class="field-label" for="fPortfolio">Portfolio or LinkedIn link (optional)</label><input id="fPortfolio" class="field" value="${esc(a.portfolio || "")}" placeholder="https://" inputmode="url" /></div>
-        <div>
-          <label class="field-label" for="fStatement">Why would you be a good reviewer? *</label>
-          <textarea id="fStatement" rows="3" maxlength="1500" class="field" placeholder="A few lines on your travel, hospitality, design or writing experience...">${esc(a.statement || "")}</textarea>
-          <div class="text-[11px] text-muted mt-1">At least 40 characters.</div>
-        </div>
-
-        <div class="text-[11px] font-bold uppercase tracking-wider text-brass-dark pt-1">2 · Certificate fee</div>
+        <div class="text-[11px] font-bold uppercase tracking-wider text-brass-dark">Certificate fee</div>
         <div class="bg-alabaster border border-sand rounded-xl p-5 space-y-3">
           <div class="flex items-baseline justify-between gap-3"><span class="text-xs text-muted">One-time certificate fee</span><span class="font-serif text-2xl text-forest">${esc(price)}</span></div>
           <ul class="text-xs text-muted space-y-1.5 leading-relaxed border-t border-sand pt-3">
-            <li>• Covers the production of your personal certificate document</li>
+            <li>• Covers the production of your personalized certificate, with your name and a unique ID</li>
             <li>• One-time payment, no subscription</li>
             <li>• Verified in about 10 minutes</li>
           </ul>
@@ -117,7 +104,7 @@
 
         <label class="flex items-start gap-2.5 text-xs text-muted leading-relaxed cursor-pointer"><input type="checkbox" id="fConfirm" class="mt-0.5" /><span>The information above is accurate, and I have paid the certificate fee.</span></label>
         <div class="field-error" id="formErr"></div>
-        <button type="submit" class="btn-primary w-full py-3.5 rounded-xl text-xs font-semibold uppercase tracking-wider shadow-sm" ${live ? "" : "disabled"}>Send Application</button>
+        <button type="submit" class="btn-primary w-full py-3.5 rounded-xl text-xs font-semibold uppercase tracking-wider shadow-sm" ${live ? "" : "disabled"}>Submit payment</button>
       </form>`;
   }
 
@@ -197,19 +184,15 @@
     const form = e.target, btn = form.querySelector('button[type="submit"]');
     setErr("formErr");
     if (form.id !== "appForm") return;
-    const languages = $("fLanguages").value.trim(), statement = $("fStatement").value.trim(), portfolio = $("fPortfolio").value.trim();
     const email = $("fPayEmail").value.trim(), ref = $("fRef").value.trim();
-    if (languages.length < 2) return setErr("formErr", "Please list the languages you can write reports in.");
-    if (portfolio && !/^https?:\/\/\S+\.\S+/i.test(portfolio)) return setErr("formErr", "Enter a full link starting with http:// or https://, or leave it blank.");
-    if (statement.length < 40) return setErr("formErr", "Please write at least 40 characters about your experience.");
     if (!window.SR.EMAIL_RE.test(email)) return setErr("formErr", "Enter the email you used at checkout.");
     if (ref && ref.length < 4) return setErr("formErr", "That payment reference looks too short. Check your receipt, or leave it blank.");
     if (!$("fConfirm").checked) return setErr("formErr", "Please confirm the details and that you have paid.");
     await busy(btn, "Sending…", async () => {
-      await Api.saveApplication(state.user.id, { background: $("fBackground").value, years: $("fYears").value, languages, portfolio, statement, savedAt: new Date().toISOString() });
+      await Api.saveApplication(state.user.id, { background: "", years: "", languages: "", portfolio: "", statement: "", simple: true, savedAt: new Date().toISOString() });
       await Api.recordPayment(state.user.id, { ref, email });
       state.cert = await Api.submitCertification(state.user.id);
-      render(); scrollToFlow(); toast("Application sent");
+      render(); scrollToFlow(); toast("Payment submitted");
     });
   });
 

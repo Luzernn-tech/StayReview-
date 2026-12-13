@@ -177,8 +177,8 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
             <div class="sr-step">
               <div class="flex items-center justify-between"><span class="sr-step-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM19 8v6M22 11h-6"/></svg></span><span class="sr-step-n font-serif">01</span></div>
-              <h3 class="font-serif text-2xl font-medium text-forest">Apply and get certified</h3>
-              <p class="text-[15px] leading-relaxed text-muted">One short application and a one-time certificate fee, on one page. Verified in about ten minutes.</p>
+              <h3 class="font-serif text-2xl font-medium text-forest">Pay and get certified</h3>
+              <p class="text-[15px] leading-relaxed text-muted">Create your account and pay a one-time fee. It covers the production of your personalized certificate.</p>
             </div>
             <div class="sr-step">
               <div class="flex items-center justify-between"><span class="sr-step-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2zM9 22V12h6v10"/></svg></span><span class="sr-step-n font-serif">02</span></div>
@@ -331,14 +331,14 @@
           <div class="lg:col-span-8 p-7 sm:p-10 space-y-4">
             <div class="text-[11px] font-bold uppercase tracking-[0.18em] text-brass-light">Reviewer Certification</div>
             <h2 class="font-serif text-3xl sm:text-4xl font-medium leading-tight">Only certified reviewers take on briefs.</h2>
-            <p class="text-sm text-parchment/80 leading-relaxed max-w-2xl">Certification keeps report quality high for every reviewer. You fill in one short application and pay the one-time certificate fee. Your certificate is issued about 10 minutes after your payment is verified.</p>
+            <p class="text-sm text-parchment/80 leading-relaxed max-w-2xl">Certification keeps report quality high for every reviewer. Create your account and pay the one-time certificate fee. The fee covers the production of your personalized certificate, issued once your payment is verified.</p>
             <a href="certification.html" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-brass hover:bg-brass-dark text-white text-xs font-semibold uppercase tracking-wider transition-colors">Why &amp; how certification works <span>→</span></a>
           </div>
           <div class="lg:col-span-4 bg-charcoal p-7 sm:p-10 flex flex-col justify-center">
             <div class="text-[10px] font-bold uppercase tracking-[0.18em] text-brass-light mb-2">One-time certificate fee</div>
             <div class="font-serif text-5xl font-semibold" data-cert-price="short">$1</div>
             <div class="text-xs text-parchment/75 mt-1">USD · no subscription</div>
-            <p class="text-[11px] text-parchment/65 leading-relaxed mt-3">Covers the review of your application. Verified in about 10 minutes.</p>
+            <p class="text-[11px] text-parchment/65 leading-relaxed mt-3">Covers the production of your personalized certificate.</p>
           </div>
         </div>
 
@@ -355,7 +355,7 @@
           </div>
           <div class="lg:col-span-8">
             <div id="homeCertSample" class="rounded-2xl shadow-floating border border-sand overflow-hidden bg-ivory"></div>
-            <p class="text-[11px] text-muted mt-2.5">Sample. Your name, date and ID are added when your application is approved.</p>
+            <p class="text-[11px] text-muted mt-2.5">Sample. Your name, date and ID are added when your certificate is issued.</p>
           </div>
         </div>
       </div>
@@ -377,7 +377,7 @@
     <section id="cta" class="px-4 sm:px-6 lg:px-8 pb-20 sm:pb-24">
       <div class="sr-cta max-w-7xl mx-auto text-center flex flex-col items-center gap-5">
         <h2 class="font-serif text-3xl sm:text-5xl font-medium leading-[1.08] tracking-[-0.015em] max-w-2xl">Ready to review your first hotel?</h2>
-        <p class="text-base leading-relaxed max-w-lg" style="color:#C9D2C8">One short application and a one-time certificate fee. Your certificate arrives about ten minutes after payment is verified.</p>
+        <p class="text-base leading-relaxed max-w-lg" style="color:#C9D2C8">Create your account and pay a one-time fee that covers the production of your personalized certificate.</p>
         <a href="certification.html" class="sr-gold-btn">Start certification</a>
       </div>
     </section>
@@ -571,7 +571,7 @@
         <div class="pr-10">
           <div class="text-[11px] font-bold uppercase tracking-[0.16em] text-brass-dark mb-1">StayReview Account</div>
           <h2 id="authTitle" class="font-serif text-2xl sm:text-3xl font-medium text-forest">Reviewer registration</h2>
-          <p id="authSubtitle" class="text-xs text-muted mt-1.5 leading-relaxed">Register to apply for Reviewer Certification, then reserve briefs and track your earnings.</p>
+          <p id="authSubtitle" class="text-xs text-muted mt-1.5 leading-relaxed">Create your account, pay the certificate fee, then reserve briefs and track your earnings.</p>
         </div>
 
         <div id="authReason" class="hidden text-xs text-forest bg-parchment border border-sand rounded-xl p-3 leading-relaxed"></div>
@@ -704,7 +704,7 @@
 <script src="core.js"></script>
 <script src="backend.js"></script>
 <script src="country-config.js?v=1"></script>
-<script src="region.js?v=2"></script>
+<script src="region.js?v=3"></script>
 <script src="certificate.js"></script>
 <script src="help.js"></script>
   <script>
@@ -1058,7 +1058,7 @@
   function renderGateView(job) {
     const st = certStatus();
     const copy = {
-      none: ["Certification required", "Reviewers are certified before they can reserve briefs. It takes one short application and a one-time " + priceText(true) + " certificate fee.", "Start Certification"],
+      none: ["Certification required", "Reviewers are certified before they can reserve briefs. Pay the one-time " + priceText(true) + " certificate fee, which covers your personalized certificate.", "Start Certification"],
       in_progress: ["Finish your certification", "You have started your certification. Complete the remaining steps to unlock reservations.", "Continue Certification"],
       pending_review: ["Certification under review", "Your application is with our team. You will be able to reserve briefs once it is approved.", "View Status"],
       rejected: ["Certification needs changes", "Your application needs a few changes. Review the details and apply again.", "View Details"]
@@ -1248,7 +1248,7 @@
   ====================================================================== */
   const authModal = $("authModal");
   const AUTH_COPY = {
-    register: { title: "Reviewer registration", sub: "Register to apply for Reviewer Certification, then reserve briefs and track your earnings.", hint: `Already registered? <button type="button" data-switch-auth="login" class="text-brass-dark font-semibold underline">Log in</button>` },
+    register: { title: "Reviewer registration", sub: "Create your account, pay the certificate fee, then reserve briefs and track your earnings.", hint: `Already registered? <button type="button" data-switch-auth="login" class="text-brass-dark font-semibold underline">Log in</button>` },
     login: { title: "Welcome back", sub: "Log in to your reviewer dashboard.", hint: `New to StayReview? <button type="button" data-switch-auth="register" class="text-brass-dark font-semibold underline">Register as a reviewer</button>` },
     forgot: { title: "Reset your password", sub: "We’ll help you get back in.", hint: "" }
   };

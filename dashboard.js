@@ -69,9 +69,9 @@
   function certBanner() {
     const st = certStatus(), c = state.data.cert;
     const m = {
-      none: ["Complete Reviewer Certification", "Certification unlocks reservations and reports. Fill in one short application and pay the one-time " + priceText(true) + " certificate fee. Verified in about 10 minutes.", "Start Certification", "certification.html"],
+      none: ["Complete Reviewer Certification", "Certification unlocks reservations and reports. Pay the one-time " + priceText(true) + " certificate fee, which covers your personalized certificate.", "Start Certification", "certification.html"],
       in_progress: ["Continue your certification", "Your progress is saved. Pick up where you left off.", "Continue", "certification.html"],
-      pending_review: ["Verifying your payment", "We are verifying your payment and application, usually in about 10 minutes. This updates by itself.", "View status", "certification.html"],
+      pending_review: ["Verifying your payment", "We are verifying your payment, usually in about 10 minutes. This updates by itself.", "View status", "certification.html"],
       rejected: ["Your application needs changes", (c && c.decisionNote) || "Your application needs a few changes. You can start a new application whenever you are ready.", "View details", "certification.html"],
       certified: ["You are a Certified Reviewer", "Certificate ID " + ((c && c.certificateId) || "—") + ". You can reserve briefs and submit reports.", "View certificate", "#certificate"]
     }[st];
@@ -268,7 +268,7 @@
   function renderCertificate(main) {
     const c = state.data.cert, certified = isCertified();
     main.innerHTML = `
-      ${heading("Credential", "Certificate", certified ? "Your Certified Reviewer certificate. Print it or save it as a PDF." : "This is a sample. Your certificate is issued once your application is approved.")}
+      ${heading("Credential", "Certificate", certified ? "Your Certified Reviewer certificate. Print it or save it as a PDF." : "This is a sample. Your personalized certificate is issued once your payment is verified.")}
       <div id="certPrintArea" class="rounded-2xl border border-sand shadow-floating overflow-hidden bg-ivory"></div>
       ${certified ? `<div class="flex flex-col sm:flex-row gap-2.5">
         <button type="button" data-act="print-cert" class="btn-primary px-6 py-3 rounded-xl text-xs font-semibold uppercase tracking-wider">Print / Save as PDF</button>

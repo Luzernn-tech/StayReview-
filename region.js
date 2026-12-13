@@ -7,7 +7,7 @@
   if (!SR || !CFG) return;
   var code = ""; try { code = localStorage.getItem("sr_country") || ""; } catch (e) {}
   var c = CFG[code], link = LINKS[code] || "";
-  var active = !!c && (c.method === "agent" || !!link);
+  var active = !!c;   // configured countries always show their local fee; payment opens only when a link (or agent) exists
 
   /* global link override only if you paste one in DEFAULT */
   if (!active) {
@@ -25,6 +25,7 @@
   try {
     Object.defineProperty(SR.CERT_CONFIG, "price", { get: usd, set: function () {}, configurable: true, enumerable: true });
     if (c.method === "chariow") {
+      Object.defineProperty(SR.Payments, "isLive", { get: function () { return !!link; }, set: function () {}, configurable: true, enumerable: true });
       Object.defineProperty(SR.CERT_CONFIG, "checkoutUrl", { get: function () { return link; }, set: function () {}, configurable: true, enumerable: true });
       Object.defineProperty(SR.Payments, "checkoutUrl", { get: function () { return link; }, set: function () {}, configurable: true, enumerable: true });
     }
