@@ -103,7 +103,7 @@
      ======================================================================= */
   const Opportunities = {
     rules() {
-      return window.SR_RULES || { activeCount: 24, dailyLimit: 5, levels: [{ level: 1, name: "Starter", minApproved: 0, maxOpen: 2, maxReward: 4 }] };
+      return window.SR_RULES || { activeCount: 24, dailyLimit: 5, levels: [{ level: 1, name: "Starter", minApproved: 0, maxOpen: 2, maxReward: 5 }] };
     },
     levelFor(approved) {
       const ls = this.rules().levels; let cur = ls[0];

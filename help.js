@@ -28,7 +28,7 @@
     { id: "submit", cat: "briefs", q: "How do I submit a report?", a: "On your dashboard, open Reservations, choose the brief and select “Submit Report”. Cover each point in the rubric with specifics, and confirm the report is your own work.", rel: ["rejected", "paid"] },
     { id: "remote", cat: "briefs", q: "Do I have to travel?", a: "Not always. Remote briefs are done online from published material. On-site briefs need you to visit the property. The mode is shown on every brief.", rel: ["reserve"] },
     { id: "rejected", cat: "briefs", q: "What happens after I submit a report?", a: "Our team reviews it against the brief’s rubric. Specific, original reports that cover every point are approved and the reward is added to your balance. You can follow the status of every report on your dashboard.", rel: ["submit", "paid"] },
-    { id: "how-much", cat: "earnings", q: "How much can I earn?", a: "Each brief shows its own reward, between $1 and $6 USD per approved report. Your level decides which briefs you can reserve.", rel: ["paid", "levels"] },
+    { id: "how-much", cat: "earnings", q: "How much can I earn?", a: "Each brief shows its own reward, between $2 and $7 USD per approved report. Your level decides which briefs you can reserve.", rel: ["paid", "levels"] },
     { id: "paid", cat: "earnings", q: "When is my reward credited?", a: "After your report has been reviewed and approved. Approved rewards show in your dashboard balance.", rel: ["withdraw"] },
     { id: "withdraw", cat: "earnings", q: "How do I withdraw?", a: "Payout methods are still being set up. Your approved balance is recorded on your dashboard in the meantime.", rel: ["paid", "how-much"] }
   ];

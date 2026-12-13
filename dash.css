@@ -79,3 +79,9 @@ body.dash .dash-nav a[aria-current="page"]{background:var(--d-lime)!important;ba
 body.dash .dash-nav a.dash-fab{display:none!important}
 @media(max-width:767px){body.dash .dash-nav a.dash-fab{display:grid!important;place-items:center;width:56px;height:56px;margin-top:-26px;border-radius:99px;background:var(--d-lime);color:var(--d-ink)!important;box-shadow:0 8px 24px rgba(183,241,91,.35)}.dash-fab svg{width:26px;height:26px}}
 body.dash .dash-nav a.dash-fab:hover{background:var(--d-lime)}
+.rf-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px;background:var(--d-s1);border:1px solid var(--d-line);border-radius:18px;padding:5px}
+.rf-seg button{border:0;background:transparent;color:var(--d-mu);font:700 13px "DM Sans",sans-serif;padding:11px 6px;border-radius:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.rf-seg button small{font-size:11px;font-weight:600;opacity:.8}.rf-seg button.on{background:var(--d-lime);color:var(--d-ink)}
+.rf-tog{display:flex;gap:6px;background:#EEF0EA;border-radius:99px;padding:4px;margin:6px 0 4px}
+.rf-tog button{flex:1;border:0;background:transparent;border-radius:99px;padding:9px;font:700 13px "DM Sans",sans-serif;color:#6B7468;cursor:pointer}
+.rf-tog button b{margin-left:4px}.rf-tog button.on{background:#14201A;color:#fff}

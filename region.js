@@ -32,9 +32,9 @@
   /* One currency everywhere: in local mode every "$x" on the page (and "USD") is shown in the local currency. */
   function conv(root) {
     if (!localMode || !root) return;
-    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: function (t) { var p = t.parentNode; return (!p || /SCRIPT|STYLE|TEXTAREA|INPUT|OPTION|NOSCRIPT/i.test(p.nodeName) || t.nodeValue.indexOf("$") < 0) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } }), list = [], t;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: function (t) { var p = t.parentNode; return (!p || /SCRIPT|STYLE|TEXTAREA|INPUT|OPTION|NOSCRIPT/i.test(p.nodeName) || (t.nodeValue.indexOf("$") < 0 && t.nodeValue.indexOf("USD") < 0) || (p.closest && p.closest("#srSorter"))) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } }), list = [], t;
     while ((t = w.nextNode())) list.push(t);
-    list.forEach(function (n) { n.nodeValue = n.nodeValue.replace(/\$\s?(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?(\s*USD)?/g, function (m, a, b) { return SR.fmt(parseFloat(a.replace(/,/g, "") + (b || ""))); }); });
+    list.forEach(function (n) { if (n.nodeValue.trim() === "USD") { n.nodeValue = ""; return; } n.nodeValue = n.nodeValue.replace(/\bUSD\b/g, c.currency).replace(/\$\s?(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?(\s*USD)?/g, function (m, a, b) { return SR.fmt(parseFloat(a.replace(/,/g, "") + (b || ""))); }); });
   }
   if (localMode) {
     var q = [], sched = false;

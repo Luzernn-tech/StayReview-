@@ -137,16 +137,22 @@ const ICONS = {"overview": "M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-
     const r = state.ref;
     if (!r) { main.innerHTML = `<div class="sk" style="height:160px"></div><div class="sk" style="height:120px;margin-top:12px"></div>`; loadRef(); return; }
     const link = r.username ? location.origin + "/" + r.username : "";
-    const rates = r.rates || [0.4, 0.15, 0.05];
+    const lv = state.rfLevel || 1, tab = state.rfTab || "active";
     const total = (r.levels || []).reduce((a, l) => a + Number(l.earned || 0), 0);
+    const all = (r.recent || []).filter(x => x.level === lv);
+    const act = all.filter(x => x.paid), dor = all.filter(x => !x.paid), shown = tab === "active" ? act : dor;
+    const cnt = (n) => (r.levels || []).find(l => l.level === n) || { people: 0, earned: 0 };
     main.innerHTML = `
       <div><div class="dh-hi">Invite &amp; earn</div><div class="dh-name">Your referral link</div></div>
       ${r.by ? `<div class="dh-hi">Brought by <b style="color:var(--d-lime)">${esc(r.by)}</b></div>` : ""}
       <div class="rf-link"><code id="rfLink">${esc(link.replace(/^https?:\/\//, ""))}</code><button type="button" class="dh-btn" style="background:var(--d-lime);color:var(--d-ink)" data-act="copy-ref" data-v="${esc(link)}">Copy</button></div>
-      <p class="dh-hi" style="margin-top:10px">Earn 50% of the certificate fee at level 1, 20% at level 2 and 10% at level 3, each time someone in your network pays. Level 1 is people you invited, level 2 are theirs, level 3 are theirs.</p>
       <div class="dh-lab">Referral earnings</div><div class="dh-bal">${usd(total)}</div>
-      <div class="rf-lv">${(r.levels || [1,2,3].map(l => ({level:l,people:0,paid:0,earned:0}))).map((l, i) => `<div class="dh-tile"><span class="pc">Level ${l.level} · ${Math.round((rates[i] || 0) * 100)}% of fee</span><div class="v">${usd(l.earned)}</div><div class="l">${l.people} people · ${l.paid} paid</div></div>`).join("")}</div>
-      <div class="dh-sheet"><h2>Recent referrals</h2>${(r.recent || []).length ? r.recent.map(x => `<div class="dh-row"><div class="thumb">${esc(String(x.name || "?")[0].toUpperCase())}</div><div><div class="t">${esc(x.name || "New reviewer")}</div><div class="s">Level ${x.level} · ${x.paid ? "Paid" : "Joined"}</div></div><div class="a ${x.earned ? "g" : ""}">${x.earned ? "+" + usd(x.earned) : "—"}</div></div>`).join("") : `<div class="dh-empty">No referrals yet. Share your link to get started.</div>`}</div>`;
+      <div class="rf-seg">${[1, 2, 3].map(n => `<button type="button" data-rf-level="${n}" class="${n === lv ? "on" : ""}">Level ${n}<small>${cnt(n).people}</small></button>`).join("")}</div>
+      <div class="dh-sheet">
+        <h2>Level ${lv} <span style="font-weight:600;color:#1E8E5E">${usd(cnt(lv).earned)} earned</span></h2>
+        <div class="rf-tog"><button type="button" data-rf-tab="active" class="${tab === "active" ? "on" : ""}">Active <b>${act.length}</b></button><button type="button" data-rf-tab="dormant" class="${tab === "dormant" ? "on" : ""}">Dormant <b>${dor.length}</b></button></div>
+        ${shown.length ? shown.map(x => `<div class="dh-row"><div class="thumb">${esc(String(x.name || "?")[0].toUpperCase())}</div><div><div class="t">${esc(x.name || "New reviewer")}</div><div class="s">${x.paid ? "Active" : "Dormant"}</div></div><div class="a ${x.earned ? "g" : ""}">${x.earned ? "+" + usd(x.earned) : ""}</div></div>`).join("") : `<div class="dh-empty">${tab === "active" ? "No active members at this level yet." : "No dormant members at this level."}</div>`}
+      </div>`;
   }
   async function loadRef() {
     try { const sb = window.SR.sb; try { await sb.rpc("ensure_username"); } catch (e) {} const { data } = await sb.rpc("my_referrals"); state.ref = data || { levels: [], recent: [] }; } catch (e) { state.ref = { levels: [], recent: [] }; }
@@ -469,6 +475,7 @@ const ICONS = {"overview": "M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-
   });
 
   document.addEventListener("click", (ev) => { const b = ev.target.closest("[data-act=copy-ref]"); if (!b) return; const v = b.dataset.v; (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => toast("Link copied"), () => { toast(v); }); });
+  document.addEventListener("click", (ev) => { const l = ev.target.closest("[data-rf-level]"), t = ev.target.closest("[data-rf-tab]"); if (!l && !t) return; if (l) state.rfLevel = +l.dataset.rfLevel; if (t) state.rfTab = t.dataset.rfTab; render(); });
   $("logoutBtn").addEventListener("click", async () => { await Api.logout(); location.href = "index.html"; });
   window.addEventListener("hashchange", () => go(location.hash.replace("#", "")));
 
