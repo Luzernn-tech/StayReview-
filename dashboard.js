@@ -359,11 +359,11 @@ const ICONS = {"overview": "M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-
       </form>`)}
       ${card(`<h2 class="font-serif text-lg text-forest mb-3">Change password</h2><form data-form="password" class="space-y-3.5" novalidate>
         <div><label class="field-label" for="pwCur">Current password</label><input id="pwCur" type="password" class="field" autocomplete="current-password" /></div>
-        <div><label class="field-label" for="pwNew">New password</label><input id="pwNew" type="password" class="field" autocomplete="new-password" placeholder="8+ characters, with a letter and a number" /></div>
+        <div><label class="field-label" for="pwNew">New password</label><input id="pwNew" type="password" class="field" autocomplete="new-password" placeholder="******" /></div>
         <div class="field-error" id="pwErr"></div>
         <button type="submit" class="btn-primary px-6 py-3 rounded-xl text-xs font-semibold uppercase tracking-wider">Update password</button>
       </form>`)}
-      ${card(`<h2 class="font-serif text-lg text-forest mb-1">Delete account</h2><p class="text-xs text-muted leading-relaxed mb-3">Deletes your account, certification record, reservations and reports. This cannot be undone.</p><button type="button" data-act="delete-account" class="text-xs font-semibold text-[#b4483c] hover:underline">Delete my account and data</button>`)}`;
+    `;
   }
 
   /* ---------- events ---------- */

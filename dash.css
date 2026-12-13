@@ -85,3 +85,11 @@ body.dash .dash-nav a.dash-fab:hover{background:var(--d-lime)}
 .rf-tog{display:flex;gap:6px;background:#EEF0EA;border-radius:99px;padding:4px;margin:6px 0 4px}
 .rf-tog button{flex:1;border:0;background:transparent;border-radius:99px;padding:9px;font:700 13px "DM Sans",sans-serif;color:#6B7468;cursor:pointer}
 .rf-tog button b{margin-left:4px}.rf-tog button.on{background:#14201A;color:#fff}
+/* make sure every label / small text reads on the dark surface */
+body.dash label,body.dash .field-label{color:#B9C2BB!important}
+body.dash .field::placeholder,body.dash input::placeholder,body.dash textarea::placeholder{color:#5F6A63!important}
+body.dash h1,body.dash h2,body.dash h3,body.dash h4{color:var(--d-tx)}
+body.dash .dh-sheet h2,body.dash .dh-sheet h3{color:#14201A}
+body.dash .field-error,body.dash [data-err]{color:#FF8A7A}
+body.dash select option{background:#141816;color:var(--d-tx)}
+body.dash .text-\[10px\],body.dash .text-\[11px\]{color:var(--d-mu)}
