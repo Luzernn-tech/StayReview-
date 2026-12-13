@@ -4,7 +4,7 @@
    - DEFAULT left empty = keep the current global Chariow link (set in Admin → Settings).
    - usdRate = how many local units equal 1 USD, used only for the "≈ $" display. Update it when rates move. */
 window.CHARIOW_LINKS = {
-  UG: "",
+  UG: "https://miivclnv.mychariow.online/prd_fqviimfb",
   TZ: "",
   KE: "",
   GH: "",
