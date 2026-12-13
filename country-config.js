@@ -7,7 +7,7 @@ window.CHARIOW_LINKS = {
   UG: "https://miivclnv.mychariow.online/prd_fqviimfb",
   TZ: "",
   KE: "https://uzaqeqhk.mychariow.shop",
-  GH: "",
+  GH: "https://miivclnv.mychariow.online/prd_3ywesr9j",
   DEFAULT: ""
 };
 window.COUNTRY_CONFIG = {
@@ -15,6 +15,6 @@ window.COUNTRY_CONFIG = {
   UG: { name: "Uganda",   currency: "UGX", fee: 15000, usdRate: 3650, method: "chariow" },
   TZ: { name: "Tanzania", currency: "TZS", fee: 9000,  usdRate: 2500, method: "chariow" },
   KE: { name: "Kenya",    currency: "KES", fee: 450,   usdRate: 129,  method: "chariow" },
-  GH: { name: "Ghana",    currency: "GHS", fee: 40,    usdRate: 11,   method: "chariow" },
+  GH: { name: "Ghana",    currency: "GHS", fee: 50,    usdRate: 11,   method: "chariow" },
   DEFAULT: { name: "Global", currency: "USD", fee: 1, usdRate: 1, method: "chariow" }
 };
