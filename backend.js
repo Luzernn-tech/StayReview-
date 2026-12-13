@@ -81,7 +81,7 @@
       if (!EMAIL_RE.test(normalized) || normalized.length > 120) throw new Error("Enter a valid email address.");
       const nameErr = NAME(name); if (nameErr) throw new Error(nameErr);
       const pwErr = PW(password, { email: normalized }); if (pwErr) throw new Error(pwErr);
-      const res = await sb.auth.signUp({ email: normalized, password, options: { data: { name: String(name).trim().replace(/\s+/g, " "), strength: strength || "", location: String(location || "").trim().slice(0, 80) } } });
+      const res = await sb.auth.signUp({ email: normalized, password, options: { data: { name: String(name).trim().replace(/\s+/g, " "), strength: strength || "", location: String(location || "").trim().slice(0, 80), ref: (function () { try { return localStorage.getItem("sr_ref") || ""; } catch (e) { return ""; } })() } } });
       if (res.error) throw new Error(friendly(res.error));
       if (!res.data.session) {
         // Supabase returns no session when "Confirm email" is on, and when the email already exists.

@@ -73,6 +73,7 @@ input:focus,select:focus{border-color:#00A36C;box-shadow:0 0 0 3px rgba(0,163,10
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)}, Api=window.SR.Api, qs=new URLSearchParams(location.search);
+  var qref=(qs.get("ref")||"").toLowerCase().replace(/[^a-z0-9_-]/g,"").slice(0,40); if(qref){try{localStorage.setItem("sr_ref",qref)}catch(e){}}
   var next=qs.get("next")||""; if(!/^[a-z0-9_\-]+\.html(#[\w-]*)?$/i.test(next)) next="";
   function mode(m){ $("loginForm").classList.toggle("hide",m!=="login"); $("regForm").classList.toggle("hide",m!=="register"); document.title=(m==="login"?"Sign in":"Sign up")+" — StayReview"; try{history.replaceState(null,"","#"+m)}catch(e){} window.scrollTo(0,0); }
   document.addEventListener("click",function(e){var g=e.target.closest("[data-go]"); if(g){e.preventDefault();mode(g.dataset.go)} var b=e.target.closest("[data-eye]"); if(b){var i=b.previousElementSibling;i.type=i.type==="password"?"text":"password";b.textContent=i.type==="password"?"Show":"Hide"}});

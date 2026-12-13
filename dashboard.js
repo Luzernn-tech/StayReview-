@@ -110,12 +110,12 @@ const ICONS = {"overview": "M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-
     const st = certStatus(), cert = state.data.cert, certified = st === "certified";
     const list = reservations().slice(0, 6);
     const ref = state.ref;
-    const refLink = ref && ref.username ? location.origin + "/?ref=" + ref.username : "";
+    const refLink = ref && ref.username ? location.origin + "/" + ref.username : "";
     const earnedRef = ref ? (ref.levels || []).reduce((a, l) => a + Number(l.earned || 0), 0) : 0;
     const certCard = certified
       ? `<div class="dh-card lime"><div class="row"><h3>Certified Reviewer</h3><span class="dh-btn" style="background:rgba(15,26,6,.12);color:#0F1A06">Active</span></div><div class="big">${esc((cert && cert.certificateId) || "—")}</div><div class="row"><div><div class="sm">Level ${window.SR.Opportunities.capacity(state.data).level.level}</div><b>${esc(state.user.name)}</b></div><a class="dh-btn" href="#certificate">Certificate</a></div></div>`
       : `<div class="dh-card lime"><div class="row"><h3>Get started</h3></div><div class="big" style="font:700 20px/1.25 'DM Sans',sans-serif;letter-spacing:0">Pay the one-time fee and your certificate is issued.</div><div class="row"><div><div class="sm">One-time fee</div><b>${priceText(true)}</b></div><a class="dh-btn" href="certification.html">Pay &amp; start</a></div></div>`;
-    const refCard = `<div class="dh-card lav"><div class="row"><h3>Invite &amp; earn</h3></div><div class="big" style="font:700 20px/1.25 'DM Sans',sans-serif;letter-spacing:0">Earn 40% / 15% / 5% on every reviewer you bring.</div><div class="row"><div><div class="sm">Referral earnings</div><b>${usd(earnedRef)}</b></div><a class="dh-btn" href="#referrals">Invite</a></div></div>`;
+    const refCard = `<div class="dh-card lav"><div class="row"><h3>Invite &amp; earn</h3></div><div class="big" style="font:700 20px/1.25 'DM Sans',sans-serif;letter-spacing:0">Earn from every reviewer you bring, 3 levels deep.</div><div class="row"><div><div class="sm">Referral earnings</div><b>${usd(earnedRef)}</b></div><a class="dh-btn" href="#referrals">Invite</a></div></div>`;
     const chip = (href, label, p) => `<a class="dh-chip" href="${href}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg>${label}</a>`;
     const rows = list.length ? list.map(x => `<div class="dh-row" data-act="open-res" data-id="${esc(x.id)}"><div class="thumb">${x.image ? `<img src="${esc(x.image)}" alt="" loading="lazy" onerror="this.remove()">` : esc((x.title || "B")[0])}</div><div style="min-width:0"><div class="t">${esc(x.title)}</div><div class="s">${esc(x.code)} · ${esc(fmtDate(x.r.date))} · ${({reserved:"Reserved",submitted:"In review",approved:"Approved",rejected:"Needs changes"})[x.r.status] || ""}</div></div><div class="a ${x.r.status === "approved" ? "g" : ""}">${x.r.status === "approved" ? "+" : ""}${usd(x.reward)}</div></div>`).join("")
       : `<div class="dh-empty">${certified ? "No reservations yet." : "Reservations open once you have your certificate."}<br>${certified ? `<a href="index.html#opportunities">Browse briefs</a>` : `<a href="certification.html">Pay &amp; start</a>`}</div>`;
@@ -136,16 +136,16 @@ const ICONS = {"overview": "M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-
   function renderReferrals(main) {
     const r = state.ref;
     if (!r) { main.innerHTML = `<div class="sk" style="height:160px"></div><div class="sk" style="height:120px;margin-top:12px"></div>`; loadRef(); return; }
-    const link = r.username ? location.origin + "/?ref=" + r.username : "";
+    const link = r.username ? location.origin + "/" + r.username : "";
     const rates = r.rates || [0.4, 0.15, 0.05];
     const total = (r.levels || []).reduce((a, l) => a + Number(l.earned || 0), 0);
     main.innerHTML = `
       <div><div class="dh-hi">Invite &amp; earn</div><div class="dh-name">Your referral link</div></div>
       ${r.by ? `<div class="dh-hi">Brought by <b style="color:var(--d-lime)">${esc(r.by)}</b></div>` : ""}
-      <div class="rf-link"><code id="rfLink">${esc(link)}</code><button type="button" class="dh-btn" style="background:var(--d-lime);color:var(--d-ink)" data-act="copy-ref" data-v="${esc(link)}">Copy</button></div>
-      <p class="dh-hi" style="margin-top:10px">Earn a share of the certificate fee each time someone you bring pays. Level 1 is people you invited, level 2 are theirs, level 3 are theirs.</p>
+      <div class="rf-link"><code id="rfLink">${esc(link.replace(/^https?:\/\//, ""))}</code><button type="button" class="dh-btn" style="background:var(--d-lime);color:var(--d-ink)" data-act="copy-ref" data-v="${esc(link)}">Copy</button></div>
+      <p class="dh-hi" style="margin-top:10px">Earn 50% of the certificate fee at level 1, 20% at level 2 and 10% at level 3, each time someone in your network pays. Level 1 is people you invited, level 2 are theirs, level 3 are theirs.</p>
       <div class="dh-lab">Referral earnings</div><div class="dh-bal">${usd(total)}</div>
-      <div class="rf-lv">${(r.levels || [1,2,3].map(l => ({level:l,people:0,paid:0,earned:0}))).map((l, i) => `<div class="dh-tile"><span class="pc">Level ${l.level} · ${Math.round((rates[i] || 0) * 100)}%</span><div class="v">${usd(l.earned)}</div><div class="l">${l.people} people · ${l.paid} paid</div></div>`).join("")}</div>
+      <div class="rf-lv">${(r.levels || [1,2,3].map(l => ({level:l,people:0,paid:0,earned:0}))).map((l, i) => `<div class="dh-tile"><span class="pc">Level ${l.level} · ${Math.round((rates[i] || 0) * 100)}% of fee</span><div class="v">${usd(l.earned)}</div><div class="l">${l.people} people · ${l.paid} paid</div></div>`).join("")}</div>
       <div class="dh-sheet"><h2>Recent referrals</h2>${(r.recent || []).length ? r.recent.map(x => `<div class="dh-row"><div class="thumb">${esc(String(x.name || "?")[0].toUpperCase())}</div><div><div class="t">${esc(x.name || "New reviewer")}</div><div class="s">Level ${x.level} · ${x.paid ? "Paid" : "Joined"}</div></div><div class="a ${x.earned ? "g" : ""}">${x.earned ? "+" + usd(x.earned) : "—"}</div></div>`).join("") : `<div class="dh-empty">No referrals yet. Share your link to get started.</div>`}</div>`;
   }
   async function loadRef() {

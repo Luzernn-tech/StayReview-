@@ -1,7 +1,7 @@
 /* StayReview — Malawi helpers (additive; used only by the mw-* pages and the dashboard card). */
 (function () {
   "use strict";
-  const DEF = { feeMwk: 7000, mwkPerUsd: 1663, officer: "Moses Msiska", role: "Certificate Issuance Officer", airtel: "0994047502" };
+  const DEF = { feeMwk: 10000, mwkPerUsd: 1663, officer: "Moses Msiska", role: "Certificate Issuance Officer", airtel: "0994047502" };
   const MW = window.MW = { cfg: Object.assign({}, DEF), mode: "MWK" };
   try { MW.mode = localStorage.getItem("sr_cur") === "USD" ? "USD" : "MWK"; } catch (e) {}
   const esc = MW.esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
