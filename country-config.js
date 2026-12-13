@@ -14,7 +14,7 @@ window.COUNTRY_CONFIG = {
   MW: { name: "Malawi",   currency: "MWK", fee: 10000,  usdRate: 1663, method: "agent" },   // Airtel Money, Moses Msiska (managed in Admin → Malawi desk)
   UG: { name: "Uganda",   currency: "UGX", fee: 15000, usdRate: 3650, method: "chariow" },
   TZ: { name: "Tanzania", currency: "TZS", fee: 9000,  usdRate: 2500, method: "chariow" },
-  KE: { name: "Kenya",    currency: "KES", fee: 550,   usdRate: 129,  method: "chariow" },
+  KE: { name: "Kenya",    currency: "KES", fee: 450,   usdRate: 129,  method: "chariow" },
   GH: { name: "Ghana",    currency: "GHS", fee: 40,    usdRate: 11,   method: "chariow" },
   DEFAULT: { name: "Global", currency: "USD", fee: 1, usdRate: 1, method: "chariow" }
 };
