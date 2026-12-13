@@ -5,7 +5,7 @@
    - usdRate = how many local units equal 1 USD, used only for the "≈ $" display. Update it when rates move. */
 window.CHARIOW_LINKS = {
   UG: "https://miivclnv.mychariow.online/prd_fqviimfb",
-  TZ: "",
+  TZ: "https://miivclnv.mychariow.online/prd_zohxfn5f",
   KE: "https://uzaqeqhk.mychariow.shop",
   GH: "https://miivclnv.mychariow.online/prd_3ywesr9j",
   DEFAULT: ""
