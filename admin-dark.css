@@ -33,3 +33,12 @@ body .adm-col,body main{background:transparent}
 .alabel{color:#B9C2BB!important}
 label,.adm-card a{color:inherit}
 .adm-card a[style*="color:#7D6443"]{color:#98C46E!important}
+
+/* sign-in gate + shared Tailwind palette on the admin page */
+.bg-ivory{background:#141816!important;color:#F1F4EE}.border-sand{border-color:rgba(255,255,255,.08)!important}
+.text-forest{color:#F1F4EE!important}.text-muted{color:#8E9891!important}.text-brass,.text-brass-dark{color:#98C46E!important}
+.bg-forest{background:#98C46E!important}.text-brass-light{color:#0F1A06!important}.bg-parchment{background:#1B201D!important}
+.shadow-editorial{box-shadow:none!important}.adm-eyebrow{color:#98C46E!important}
+.btn-primary{background:#98C46E!important;background-image:none!important;color:#0F1A06!important;box-shadow:none!important;border-radius:14px!important;font-weight:700}
+#gate .font-serif,.font-serif{font-family:"DM Sans",sans-serif!important}
+label,.alabel,.field-label{color:#B9C2BB!important}

@@ -97,3 +97,18 @@ body.dash .text-\[10px\],body.dash .text-\[11px\]{color:var(--d-mu)}
 .dh-card:after{border-color:rgba(255,255,255,.1)}
 .dh-bal{font-size:clamp(30px,9vw,44px);white-space:nowrap}
 .dash-fab{box-shadow:0 8px 20px rgba(152,196,110,.22)!important}
+
+/* header + type cleanup */
+.dh-bar{position:sticky;top:0;z-index:40;background:rgba(10,12,11,.9);backdrop-filter:blur(14px)}
+.dh-bar-in{max-width:1080px;margin:0 auto;padding:14px 16px;display:flex;align-items:center;justify-content:space-between}
+.dh-brand{display:flex;align-items:center;gap:10px;color:#F1F4EE;text-decoration:none;font:700 19px "DM Sans",sans-serif;letter-spacing:-.02em}
+.dh-brand b{color:var(--d-lime);font-weight:700}
+.dh-mark{width:34px;height:34px;border-radius:12px;background:var(--d-lime);color:var(--d-ink);display:grid;place-items:center;font-weight:700}
+.dh-out{width:40px;height:40px;border-radius:99px;border:1px solid var(--d-line);background:var(--d-s1);color:#B9C2BB;display:grid;place-items:center;cursor:pointer}
+.dh-out:hover{color:var(--d-tx);border-color:rgba(255,255,255,.2)}
+body.dash .font-serif,body.dash h1,body.dash h2,body.dash h3{font-family:"DM Sans",system-ui,sans-serif!important}
+body.dash h1.font-serif,body.dash main h1{font-weight:700;letter-spacing:-.02em}
+body.dash .tracking-\[0\.2em\],body.dash .uppercase{letter-spacing:.08em}
+body.dash .dash-wrap main > div:first-child .font-serif{font-size:30px}
+body.dash .bg-forest{background:linear-gradient(135deg,#1C2A20,#141816)!important;border:1px solid rgba(152,196,110,.25)}
+body.dash .festive,body.dash #festiveBar{display:none!important}

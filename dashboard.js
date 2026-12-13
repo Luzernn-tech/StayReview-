@@ -121,7 +121,6 @@ const ICONS = {"overview": "M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-
       : `<div class="dh-empty">${certified ? "No reservations yet." : "Reservations open once you have your certificate."}<br>${certified ? `<a href="index.html#opportunities">Browse briefs</a>` : `<a href="certification.html">Pay &amp; start</a>`}</div>`;
     main.innerHTML = `
       <div class="dh-top"><div><div class="dh-hi">Welcome back</div><div class="dh-name">${first}</div></div><a href="#profile" class="dh-av" aria-label="Profile">${esc((state.user.name || "S")[0].toUpperCase())}</a></div>
-      ${state.ref && state.ref.by ? `<div class="dh-hi" style="margin-top:8px">Brought by <b style="color:var(--d-lime)">${esc(state.ref.by)}</b></div>` : ""}
       <div class="dh-lab">Total balance</div>
       <div class="dh-bal">${bal[0]}${bal[1] ? `<small>.${bal[1]}</small>` : ""}</div>
       <div class="dh-act">${chip("#payouts", "Withdraw", "M12 19V5M5 12l7-7 7 7")}${chip("#referrals", "Invite", "M16 11a4 4 0 10-8 0 4 4 0 008 0zM4 21a8 8 0 0116 0")}${chip("index.html#opportunities", "Briefs", "M4 6h16M4 12h16M4 18h10")}${chip("#earnings", "Earnings", "M3 17l6-6 4 4 8-8")}</div>
@@ -156,7 +155,7 @@ const ICONS = {"overview": "M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-
   }
   async function loadRef() {
     try { const sb = window.SR.sb; try { await sb.rpc("ensure_username"); } catch (e) {} const { data } = await sb.rpc("my_referrals"); state.ref = data || { levels: [], recent: [] }; } catch (e) { state.ref = { levels: [], recent: [] }; }
-    if (state.section === "referrals" || state.section === "overview") render();
+    if (["referrals", "overview", "profile"].includes(state.section)) render();
   }
 
   /* ---------- reservations + reports ---------- */
@@ -347,6 +346,7 @@ const ICONS = {"overview": "M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-
     const u = state.user;
     main.innerHTML = `
       ${heading("Account", "Profile")}
+      ${state.ref && state.ref.by ? `<div class="dh-tile" style="margin-bottom:14px;display:flex;align-items:center;gap:12px"><div class="ic" style="background:rgba(152,196,110,.16);color:var(--d-lime);margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 11a4 4 0 10-8 0 4 4 0 008 0zM4 21a8 8 0 0116 0"/></svg></div><div><div class="l" style="margin:0">Brought by</div><div class="v" style="font-size:17px">${esc(state.ref.by)}</div></div></div>` : ""}
       ${card(`<form data-form="profile" class="space-y-3.5" novalidate>
         <div><label class="field-label" for="pName">Full name</label><input id="pName" class="field" value="${esc(u.name)}" autocomplete="name" /><div class="field-error" id="pErr"></div></div>
         <div><label class="field-label" for="pEmail">Email</label><input id="pEmail" class="field" value="${esc(u.email)}" disabled /></div>
