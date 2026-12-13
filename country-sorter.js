@@ -42,27 +42,32 @@
     function finish() { try { sessionStorage.setItem("sr_gate_ok", "1"); } catch (e) {} document.documentElement.style.overflow = ""; location.reload(); }
 
     function stepCountry() {
-      o.innerHTML = '<div style="width:100%;max-width:440px;display:flex;flex-direction:column;max-height:100%">' + logo +
-        '<h1 style="font:500 30px/1.15 \'Playfair Display\',Georgia,serif;margin:0 0 14px">Select your country</h1>' +
-        '<input id="srSq" type="search" autocomplete="off" placeholder="Search countries" aria-label="Search countries" style="width:100%;box-sizing:border-box;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font:16px \'DM Sans\',sans-serif;outline:none"/>' +
-        '<div id="srSl" role="listbox" aria-label="Countries" style="margin-top:10px;overflow:auto;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);flex:1 1 auto;min-height:160px;max-height:50vh"></div>' +
-        '<button id="srSc" type="button" style="' + btnCss + '">Continue</button>' + login + '</div>';
-      var list = o.querySelector("#srSl"), q = o.querySelector("#srSq"), btn = o.querySelector("#srSc");
-      function sync() { btn.disabled = !sel; btn.style.opacity = sel ? 1 : .45; }
+      o.innerHTML = '<div style="width:100%;max-width:420px">' + logo +
+        '<div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:22px;box-shadow:0 30px 70px -30px rgba(0,0,0,.6);backdrop-filter:blur(8px)">' +
+        '<div style="font-size:11px;font-weight:700;letter-spacing:.14em;color:#C7AE8B">WELCOME</div>' +
+        '<h1 style="font:500 28px/1.15 \'Playfair Display\',Georgia,serif;margin:6px 0 16px">Select your country</h1>' +
+        '<div style="position:relative"><button id="srField" type="button" aria-haspopup="listbox" aria-expanded="false" style="width:100%;display:flex;align-items:center;gap:12px;padding:15px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;font:16px \'DM Sans\',sans-serif;cursor:pointer;text-align:left"><span id="srFl" style="font-size:22px;width:28px;text-align:center">🌍</span><span id="srFn" style="flex:1;color:#D9D4C6">Choose a country</span><span id="srCh" style="color:#C7AE8B;transition:transform .2s">▾</span></button>' +
+        '<div id="srPanel" style="display:none;position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:5;background:#1B2620;border:1px solid rgba(255,255,255,.18);border-radius:16px;box-shadow:0 24px 50px -16px rgba(0,0,0,.7);overflow:hidden"><div style="padding:10px;border-bottom:1px solid rgba(255,255,255,.1)"><input id="srSq" type="search" autocomplete="off" placeholder="Search countries" aria-label="Search countries" style="width:100%;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#fff;font:16px \'DM Sans\',sans-serif;outline:none"/></div><div id="srSl" role="listbox" aria-label="Countries" style="max-height:min(40vh,280px);overflow:auto"></div></div></div>' +
+        '<button id="srSc" type="button" style="' + btnCss + '">Continue</button></div>' + login + '</div>';
+      var field = o.querySelector("#srField"), panel = o.querySelector("#srPanel"), list = o.querySelector("#srSl"), q = o.querySelector("#srSq"), btn = o.querySelector("#srSc"), isOpen = false;
+      function sync() { btn.disabled = !sel; btn.style.opacity = sel ? 1 : .45; var fn = o.querySelector("#srFn"); if (sel) { o.querySelector("#srFl").textContent = flag(sel); fn.textContent = name(sel); fn.style.color = "#fff"; } }
+      function toggle(v) { isOpen = v; panel.style.display = v ? "block" : "none"; field.setAttribute("aria-expanded", v); o.querySelector("#srCh").style.transform = v ? "rotate(180deg)" : ""; if (v) { q.value = ""; draw(); setTimeout(function () { q.focus(); var on = list.querySelector('[aria-selected="true"]'); if (on) on.scrollIntoView({ block: "center" }); }, 30); } }
       function draw() {
         var t = q.value.trim().toLowerCase(), rows = LIST.filter(function (x) { return !t || x.n.toLowerCase().indexOf(t) > -1 || x.c.toLowerCase() === t; });
-        list.innerHTML = rows.length ? rows.map(function (x) { return '<div role="option" tabindex="0" data-c="' + x.c + '" aria-selected="' + (x.c === sel) + '" style="display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.07);font-size:15px;' + (x.c === sel ? "background:rgba(199,174,139,.22)" : "") + '"><span style="font-size:22px;width:28px">' + flag(x.c) + '</span><span style="flex:1">' + esc(x.n) + '</span>' + (x.c === sel ? '<span style="color:#C7AE8B">✓</span>' : "") + '</div>'; }).join("") : '<div style="padding:18px;color:#D9D4C6">No matching country</div>';
+        list.innerHTML = rows.length ? rows.map(function (x) { return '<div role="option" tabindex="0" data-c="' + x.c + '" aria-selected="' + (x.c === sel) + '" style="display:flex;align-items:center;gap:12px;padding:11px 14px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.06);font-size:15px;' + (x.c === sel ? "background:rgba(199,174,139,.2)" : "") + '"><span style="font-size:20px;width:26px">' + flag(x.c) + '</span><span style="flex:1">' + esc(x.n) + '</span>' + (x.c === sel ? '<span style="color:#C7AE8B">✓</span>' : "") + '</div>'; }).join("") : '<div style="padding:16px;color:#D9D4C6">No matching country</div>';
       }
-      function pick(c) { sel = c; sync(); draw(); }
+      function pick(c) { sel = c; sync(); toggle(false); }
+      field.addEventListener("click", function () { toggle(!isOpen); });
       list.addEventListener("click", function (e) { var r = e.target.closest("[data-c]"); if (r) pick(r.dataset.c); });
       list.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { var r = e.target.closest("[data-c]"); if (r) { e.preventDefault(); pick(r.dataset.c); } } });
       q.addEventListener("input", draw);
+      o.addEventListener("keydown", function (e) { if (e.key === "Escape" && isOpen) toggle(false); });
       btn.addEventListener("click", function () {
         if (!sel) return; set(sel);
         var c = CFG[sel];
         if (c && c.currency && c.currency !== "USD") stepCurrency(c); else { setCur("USD"); finish(); }
       });
-      sync(); draw(); var on = list.querySelector('[aria-selected="true"]'); if (on) on.scrollIntoView({ block: "center" });
+      sync();
     }
 
     function stepCurrency(c) {

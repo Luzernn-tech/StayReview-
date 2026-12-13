@@ -249,10 +249,28 @@
   function go(hash, url) { close(); if (path === "index.html" || path === "") { var el = document.querySelector(hash); if (el) el.scrollIntoView({ behavior: "smooth" }); } else location.href = url; }
   function menu(first) {
     busy = true; clearTimeout(tipT); scriptId++; tipBusy = false;
+    var o = QA_KEYS.map(function (k) { return { l: QA[k][0], f: function () { ask(k); } }; });
+    o.push({ l: "😄 Something fun", cls: "ghost", f: funMenu });
+    show([{ t: first ? "Hi! What would you like to know?" : "What would you like to know?" }], o);
+  }
+  var QA_KEYS = ["start", "fee", "refer", "paid", "help"];
+  var QA = {
+    start: ["How do I start earning?", "Create an account, pay the one-time certificate fee, and your certificate is issued automatically. Then reserve a brief, write your report, and earn when it's approved. 💰", function () { go("#opportunities", "index.html#opportunities"); }, "See briefs"],
+    fee: ["What does the fee cover?", "It covers the production of your personalized certificate, with your name and a unique ID. It's paid once.", null],
+    refer: ["How do referrals work?", "Everyone gets a personal link in their dashboard. You earn 40% of the certificate fee when someone you invite pays, 15% for their invites, and 5% for the next level. 🤝", function () { location.href = "dashboard.html#referrals"; }, "Open my link"],
+    paid: ["When do I get paid?", "Rewards are credited to your balance once your report is approved. Withdraw from the Payouts page when you reach the minimum.", function () { location.href = "dashboard.html#payouts"; }, "Go to payouts"],
+    help: ["I need help", "Tell our team what's wrong and we'll reply by email.", function () { location.href = "dashboard.html#support"; }, "Contact support"]
+  };
+  function ask(k) {
+    var q = QA[k], o = []; if (q[2]) o.push({ l: q[3], cls: "pri", f: q[2] });
+    o.push({ l: S("back"), cls: "ghost", f: function () { menu(false); } });
+    show([{ t: q[1] }], o);
+  }
+  function funMenu() {
     var o = [{ l: S("joke"), f: jokeMenu }, { l: S("roast"), f: roastMenu }];
     if (lang === "en") o.push({ l: S("quiz"), f: quiz1 });
-    o.push({ l: S("fact"), f: fact }, { l: S("earn"), f: earn });
-    show([{ t: first ? G("greet") : S("menu") }], o);
+    o.push({ l: S("fact"), f: fact }, { l: S("back"), cls: "ghost", f: function () { menu(false); } });
+    show([{ t: "Pick your poison. 😏" }], o);
   }
   function more(label, fn) { return [{ l: label, f: fn }, { l: S("back"), cls: "ghost", f: function () { menu(false); } }]; }
   function jokeMenu() {
@@ -340,7 +358,7 @@
     speak([{ t: g, k: "greet" }], 6500);
     sched(9000);
   }
-  function sched(ms) { clearTimeout(tipT); tipT = setTimeout(banter, ms); }
+  function sched(ms) { clearTimeout(tipT); /* quiet mode: the bells only talk when tapped */ }
 
   /* ---- sleep / wake ---- */
   function nap() {
@@ -384,30 +402,9 @@
   function hatOn() { if (!root) return; root.classList.add("hat"); try { sessionStorage.setItem("sr_bhat", "1"); } catch (e) {} }
   function opening() {
     var first = true; try { first = sessionStorage.getItem("sr_guide_seen") !== "1"; sessionStorage.setItem("sr_guide_seen", "1"); } catch (e) {}
-    if (!noel) { greet(); return; }
-    if (first) {
-      play([
-        { who: "b", t: "Hey there, reviewer! I'm Bellamy, your concierge.", k: "greet", hold: 3000 },
-        { who: "b", t: "Ahem. Wake up, Noel... 🔔", hold: 2400 },
-        { who: "b", t: "NOEL! We have guests! 😤🔔", hold: 2400 },
-        { who: "n", t: "...I'm up. Merry Christmas, everyone. 🎄", hold: 3000, fn: wakeNoel },
-        { who: "b", t: "There he is! Noel, tell them how this place works.", hold: 3000 },
-        { who: "n", t: function () { return NG()[0]; }, hold: 3600 }, { who: "n", t: function () { return NG()[1]; }, hold: 3600 },
-        { who: "b", t: "Two whole sentences. Who is this?! 😂", hold: 2800 },
-        { who: "n", t: function () { return NG()[2]; }, hold: 3600 },
-        { who: "b", t: "Okay, my turn. Let me put on a hat and match you, Noel. 🎅", hold: 3300, fn: function () { setTimeout(hatOn, 1500); } },
-        { who: "n", t: "...Suits you. 🙂", hold: 2400 },
-        { who: "b", t: "I look incredible. You're welcome, reviewers. ✨", hold: 3200 }
-      ], function () { sched(9000); });
-    } else {
-      if (root) { try { if (sessionStorage.getItem("sr_bhat") === "1") root.classList.add("hat"); } catch (e) {} }
-      wakeNoel();
-      play([
-        { who: "b", t: "Back again? Noel, what do we do on this page? 🤔", hold: 3200 },
-        { who: "n", t: function () { return NG()[0]; }, hold: 3400 }, { who: "n", t: function () { return NG()[1]; }, hold: 3400 },
-        { who: "b", t: "Noel, you're on fire today. 😏🔥", hold: 2800 }
-      ], function () { sched(9000); });
-    }
+    if (!first) return;
+    var h = lang === "en" ? "We're here to guide you. Tap us to ask anything. 🔔" : "Tap me! 🔔";
+    setTimeout(function () { if (root && !busy && !root.classList.contains("open") && !modalOpen()) speak([{ t: h, k: "greet" }], 4800); }, 2500);
   }
   function advice() {
     var g = NG(); tipBusy = true;
@@ -475,7 +472,7 @@
     });
     nPlace(false);
     nroot.style.opacity = "0"; setTimeout(function () { if (nroot) { nroot.style.transition = "opacity .6s"; nroot.style.opacity = "1"; } }, 60);
-    (function nw() { nWander = setTimeout(function () { if (nroot && !document.hidden) nPlace(true); nw(); }, 22000 + Math.random() * 12000); })();
+    (function nw() { nWander = setTimeout(function () { if (nroot && !document.hidden) nPlace(true); nw(); }, 60000 + Math.random() * 30000); })();
   }
 
   /* ---- build ---- */
@@ -502,7 +499,7 @@
   }
   function watch() {
     if (!("IntersectionObserver" in window) || (path !== "index.html" && path !== "")) return;
-    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting && e.intersectionRatio > .35 && section !== e.target.id) { section = e.target.id; if (started && !seenSec[section] && !busy) { seenSec[section] = 1; tipIdx = 0; sched(1200); } } }); }, { threshold: [.35, .6] });
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting && e.intersectionRatio > .35 && section !== e.target.id) { section = e.target.id;  } }); }, { threshold: [.35, .6] });
     ["home", "how-it-works", "opportunities", "earnings", "standards", "certification", "faq", "cta"].forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
   }
   function start() {
