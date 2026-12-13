@@ -104,7 +104,7 @@
      ======================================================================= */
   const Opportunities = {
     rules() {
-      return window.SR_RULES || { activeCount: 13, dailyLimit: 5, levels: [{ level: 1, name: "Starter", minApproved: 0, maxOpen: 2, maxReward: 4 }] };
+      return window.SR_RULES || { activeCount: 24, dailyLimit: 5, levels: [{ level: 1, name: "Starter", minApproved: 0, maxOpen: 2, maxReward: 4 }] };
     },
     levelFor(approved) {
       const ls = this.rules().levels; let cur = ls[0];
@@ -372,7 +372,7 @@
     const uid = (LS.get("sr_session", null) || {}).userId;
     if (uid) { location.href = "dashboard.html?support=" + encodeURIComponent(topic || "") + "#support"; return; }
     if (CERT_CONFIG.supportEmail) { location.href = "mailto:" + CERT_CONFIG.supportEmail + "?subject=" + encodeURIComponent("StayReview support: " + (topic || "")); return; }
-    location.href = "index.html?auth=login&next=dashboard.html";
+    location.href = "auth.html?auth=login&next=dashboard.html";
   }
 
 

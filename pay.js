@@ -11,10 +11,10 @@
   function auth() {
     var a = $("authArea");
     if (user) { a.innerHTML = '<button type="button" id="lo" class="text-xs font-semibold text-muted">Log out</button>'; $("lo").onclick = async function () { await Api.logout(); location.reload(); }; }
-    else a.innerHTML = '<a href="index.html?auth=login&next=certification.html" class="text-xs font-semibold text-forest">Log in</a>';
+    else a.innerHTML = '<a href="auth.html?auth=login&next=certification.html" class="text-xs font-semibold text-forest">Log in</a>';
   }
   function loggedOut() {
-    body.innerHTML = '<div class="bg-ivory border border-sand rounded-2xl p-5">' + badge() + '<h1 class="text-xl font-semibold text-forest">Create your account to continue</h1><p class="text-[13px] text-muted mt-1.5 leading-relaxed">Register, then pay the one-time fee. Your certificate is issued as soon as payment is confirmed.</p><div class="flex gap-2 mt-4"><a class="btn-primary flex-1 text-center px-4 py-3 rounded-xl text-sm font-semibold" href="index.html?auth=register&next=certification.html">Create account</a><a class="flex-1 text-center px-4 py-3 rounded-xl text-sm font-semibold border border-sand" href="index.html?auth=login&next=certification.html">Log in</a></div></div>';
+    body.innerHTML = '<div class="bg-ivory border border-sand rounded-2xl p-5">' + badge() + '<h1 class="text-xl font-semibold text-forest">Create your account to continue</h1><p class="text-[13px] text-muted mt-1.5 leading-relaxed">Register, then pay the one-time fee. Your certificate is issued as soon as payment is confirmed.</p><div class="flex gap-2 mt-4"><a class="btn-primary flex-1 text-center px-4 py-3 rounded-xl text-sm font-semibold" href="auth.html?auth=register&next=certification.html">Create account</a><a class="flex-1 text-center px-4 py-3 rounded-xl text-sm font-semibold border border-sand" href="auth.html?auth=login&next=certification.html">Log in</a></div></div>';
   }
   function card() {
     var live = !!SR.Payments.isLive, price = SR.priceText(true);

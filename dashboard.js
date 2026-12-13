@@ -10,7 +10,10 @@
   const fmtDate = (iso) => { try { return new Date(iso && iso.length === 10 ? iso + "T00:00:00" : iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }); } catch (e) { return iso || "—"; } };
   const brief = (id) => BRIEFS.find(b => String(b.id) === String(id));
 
-  const SECTIONS = [["overview", "Overview"], ["reservations", "Reservations"], ["earnings", "Earnings"], ["payouts", "Payouts"], ["certificate", "Certificate"], ["support", "Support"], ["profile", "Profile"]];
+  const SECTIONS = [["overview", "Overview"], ["reservations", "Reservations"], ["earnings", "Earnings"], ["payouts", "Payouts"], ["referrals", "Invite"], ["certificate", "Certificate"], ["support", "Support"], ["profile", "Profile"]];
+const ICONS = {"overview": "M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z", "reservations": "M4 6h16M4 12h16M4 18h10", "earnings": "M3 17l6-6 4 4 8-8M15 7h6v6", "payouts": "M3 7h18v12H3zM3 11h18M16 15h2", "referrals": "M16 11a4 4 0 10-8 0 4 4 0 008 0zM4 21a8 8 0 0116 0", "certificate": "M12 15a6 6 0 100-12 6 6 0 000 12zM8 14l-2 7 6-3 6 3-2-7", "support": "M21 12a9 9 0 11-4-7.5L21 3v6h-6", "profile": "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0"};
+  const MOBILE_TABS = ["overview", "reservations", "payouts", "profile"];
+  const svg = (id) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${ICONS[id] || ICONS.overview}"/></svg>`;
   const STATUS = {
     reserved: ["Reserved", "bg-brass/15 text-brass-dark"],
     submitted: ["In review", "bg-sage/20 text-forest"],
@@ -51,7 +54,11 @@
 
   /* ---------- shell ---------- */
   function renderNav() {
-    $("dashNav").innerHTML = SECTIONS.map(([id, label]) => `<a href="#${id}" ${state.section === id ? 'aria-current="page"' : ""}>${label}</a>`).join("");
+    const tab = ([id, label]) => `<a href="#${id}" class="${MOBILE_TABS.includes(id) ? "" : "m-hide"}" ${state.section === id ? 'aria-current="page"' : ""}>${svg(id)}<span>${id === "reservations" ? "Briefs" : id === "overview" ? "Home" : label}</span></a>`;
+    const all = SECTIONS.map(tab);
+    const fab = `<a href="index.html#opportunities" class="dash-fab" aria-label="Browse briefs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></a>`;
+    all.splice(2, 0, fab);
+    $("dashNav").innerHTML = all.join("");
   }
   function go(section) {
     state.section = SECTIONS.some(s => s[0] === section) ? section : "overview";
@@ -60,7 +67,7 @@
   }
   function render() {
     const main = $("dashMain");
-    ({ overview: renderOverview, reservations: renderReservations, earnings: renderEarnings, payouts: renderPayouts, certificate: renderCertificate, support: renderSupport, profile: renderProfile })[state.section](main);
+    ({ overview: renderOverview, reservations: renderReservations, earnings: renderEarnings, payouts: renderPayouts, referrals: renderReferrals, certificate: renderCertificate, support: renderSupport, profile: renderProfile })[state.section](main);
   }
   const heading = (eyebrow, title, sub) => `<div><div class="text-[11px] font-bold uppercase tracking-[0.16em] text-brass-dark mb-1">${eyebrow}</div><h1 class="font-serif text-3xl text-forest">${title}</h1>${sub ? `<p class="text-sm text-muted mt-1.5 leading-relaxed">${sub}</p>` : ""}</div>`;
   const card = (inner, cls) => `<div class="bg-ivory border border-sand rounded-2xl p-5 sm:p-6 shadow-editorial ${cls || ""}">${inner}</div>`;
@@ -97,30 +104,53 @@
     `);
   }
 
+  const usd = (n) => "$" + Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   function renderOverview(main) {
-    const t = totals();
-    const upcoming = t.list.filter(x => x.r.status === "reserved").sort((a, b) => (a.r.date || "").localeCompare(b.r.date || "")).slice(0, 4);
-    const stat = (label, value, sub) => `<div class="bg-ivory border border-sand rounded-2xl p-4 sm:p-5"><div class="text-[10px] font-bold uppercase tracking-wider text-muted">${label}</div><div class="font-serif text-2xl sm:text-3xl text-forest mt-1">${value}</div><div class="text-[11px] text-muted mt-0.5">${sub}</div></div>`;
+    const t = totals(), first = esc(state.user.name.split(" ")[0]), bal = usd(balanceNow()).split(".");
+    const st = certStatus(), cert = state.data.cert, certified = st === "certified";
+    const list = reservations().slice(0, 6);
+    const ref = state.ref;
+    const refLink = ref && ref.username ? location.origin + "/?ref=" + ref.username : "";
+    const earnedRef = ref ? (ref.levels || []).reduce((a, l) => a + Number(l.earned || 0), 0) : 0;
+    const certCard = certified
+      ? `<div class="dh-card lime"><div class="row"><h3>Certified Reviewer</h3><span class="dh-btn" style="background:rgba(15,26,6,.12);color:#0F1A06">Active</span></div><div class="big">${esc((cert && cert.certificateId) || "—")}</div><div class="row"><div><div class="sm">Level ${window.SR.Opportunities.capacity(state.data).level.level}</div><b>${esc(state.user.name)}</b></div><a class="dh-btn" href="#certificate">Certificate</a></div></div>`
+      : `<div class="dh-card lime"><div class="row"><h3>Get started</h3></div><div class="big" style="font:700 20px/1.25 'DM Sans',sans-serif;letter-spacing:0">Pay the one-time fee and your certificate is issued.</div><div class="row"><div><div class="sm">One-time fee</div><b>${priceText(true)}</b></div><a class="dh-btn" href="certification.html">Pay &amp; start</a></div></div>`;
+    const refCard = `<div class="dh-card lav"><div class="row"><h3>Invite &amp; earn</h3></div><div class="big" style="font:700 20px/1.25 'DM Sans',sans-serif;letter-spacing:0">Earn 40% / 15% / 5% on every reviewer you bring.</div><div class="row"><div><div class="sm">Referral earnings</div><b>${usd(earnedRef)}</b></div><a class="dh-btn" href="#referrals">Invite</a></div></div>`;
+    const chip = (href, label, p) => `<a class="dh-chip" href="${href}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg>${label}</a>`;
+    const rows = list.length ? list.map(x => `<div class="dh-row" data-act="open-res" data-id="${esc(x.id)}"><div class="thumb">${x.image ? `<img src="${esc(x.image)}" alt="" loading="lazy" onerror="this.remove()">` : esc((x.title || "B")[0])}</div><div style="min-width:0"><div class="t">${esc(x.title)}</div><div class="s">${esc(x.code)} · ${esc(fmtDate(x.r.date))} · ${({reserved:"Reserved",submitted:"In review",approved:"Approved",rejected:"Needs changes"})[x.r.status] || ""}</div></div><div class="a ${x.r.status === "approved" ? "g" : ""}">${x.r.status === "approved" ? "+" : ""}${usd(x.reward)}</div></div>`).join("")
+      : `<div class="dh-empty">${certified ? "No reservations yet." : "Reservations open once you have your certificate."}<br>${certified ? `<a href="index.html#opportunities">Browse briefs</a>` : `<a href="certification.html">Pay &amp; start</a>`}</div>`;
     main.innerHTML = `
-      ${heading("Dashboard", "Welcome, " + esc(state.user.name.split(" ")[0]))}
-      ${certBanner()}
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        ${stat("Balance", money(balanceNow()), "Available to withdraw")}
-        ${stat("In review", t.n.submitted, money(t.pending) + " pending")}
-        ${stat("Reserved", t.n.reserved, "Awaiting your report")}
-        ${stat("Approved", t.n.approved, "Reports")}
+      <div class="dh-top"><div><div class="dh-hi">Welcome back</div><div class="dh-name">${first}</div></div><a href="#profile" class="dh-av" aria-label="Profile">${esc((state.user.name || "S")[0].toUpperCase())}</a></div>
+      ${state.ref && state.ref.by ? `<div class="dh-hi" style="margin-top:8px">Brought by <b style="color:var(--d-lime)">${esc(state.ref.by)}</b></div>` : ""}
+      <div class="dh-lab">Total balance</div>
+      <div class="dh-bal">${bal[0]}<small>.${bal[1]}</small></div>
+      <div class="dh-act">${chip("#payouts", "Withdraw", "M12 19V5M5 12l7-7 7 7")}${chip("#referrals", "Invite", "M16 11a4 4 0 10-8 0 4 4 0 008 0zM4 21a8 8 0 0116 0")}${chip("index.html#opportunities", "Briefs", "M4 6h16M4 12h16M4 18h10")}${chip("#earnings", "Earnings", "M3 17l6-6 4 4 8-8")}</div>
+      <div class="dh-cards">${certCard}${refCard}</div>
+      <div class="dh-tiles">
+        <div class="dh-tile"><div class="ic" style="background:rgba(183,241,91,.16);color:var(--d-lime)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg></div><div class="v">${t.n.approved}</div><div class="l">Approved reports</div></div>
+        <div class="dh-tile"><div class="ic" style="background:rgba(185,178,247,.18);color:var(--d-lav)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div class="v">${t.n.submitted}</div><div class="l">In review · ${usd(t.pending)}</div></div>
       </div>
-      ${capacityCard()}
-      ${card(`
-        <div class="flex items-center justify-between mb-4"><h2 class="font-serif text-xl text-forest">Next up</h2><a href="#reservations" class="text-xs font-semibold text-brass-dark hover:underline">All reservations →</a></div>
-        ${upcoming.length ? `<div class="space-y-3">${upcoming.map(x => `
-          <div class="flex items-center gap-3.5 border border-sand rounded-xl p-3">
-            ${x.image ? `<img src="${esc(x.image)}" alt="" class="w-12 h-12 rounded-lg object-cover shrink-0" onerror="this.style.display='none'" />` : ""}
-            <div class="flex-1 min-w-0"><div class="text-sm font-semibold text-forest truncate">${esc(x.title)}</div><div class="text-[11px] text-muted">${esc(x.code)} · ${esc(fmtDate(x.r.date))} · ${money(x.reward)}</div></div>
-            <button type="button" data-act="open-res" data-id="${esc(x.id)}" class="btn-primary px-3.5 py-2 rounded-lg text-[11px] font-semibold shrink-0">Submit report</button>
-          </div>`).join("")}</div>`
-        : `<div class="text-center py-6 space-y-2"><p class="text-sm text-muted">${isCertified() ? "You have no open reservations." : "Reservations open once you are certified."}</p>${isCertified() ? `<a href="index.html#opportunities" class="btn-primary inline-block px-5 py-2.5 rounded-lg text-xs font-semibold">Browse opportunities</a>` : ""}</div>`}
-      `)}`;
+      <div class="dh-sheet"><h2>Latest activity <a href="#reservations">See all</a></h2>${rows}</div>`;
+  }
+
+  function renderReferrals(main) {
+    const r = state.ref;
+    if (!r) { main.innerHTML = `<div class="sk" style="height:160px"></div><div class="sk" style="height:120px;margin-top:12px"></div>`; loadRef(); return; }
+    const link = r.username ? location.origin + "/?ref=" + r.username : "";
+    const rates = r.rates || [0.4, 0.15, 0.05];
+    const total = (r.levels || []).reduce((a, l) => a + Number(l.earned || 0), 0);
+    main.innerHTML = `
+      <div><div class="dh-hi">Invite &amp; earn</div><div class="dh-name">Your referral link</div></div>
+      ${r.by ? `<div class="dh-hi">Brought by <b style="color:var(--d-lime)">${esc(r.by)}</b></div>` : ""}
+      <div class="rf-link"><code id="rfLink">${esc(link)}</code><button type="button" class="dh-btn" style="background:var(--d-lime);color:var(--d-ink)" data-act="copy-ref" data-v="${esc(link)}">Copy</button></div>
+      <p class="dh-hi" style="margin-top:10px">Earn a share of the certificate fee each time someone you bring pays. Level 1 is people you invited, level 2 are theirs, level 3 are theirs.</p>
+      <div class="dh-lab">Referral earnings</div><div class="dh-bal">${usd(total)}</div>
+      <div class="rf-lv">${(r.levels || [1,2,3].map(l => ({level:l,people:0,paid:0,earned:0}))).map((l, i) => `<div class="dh-tile"><span class="pc">Level ${l.level} · ${Math.round((rates[i] || 0) * 100)}%</span><div class="v">${usd(l.earned)}</div><div class="l">${l.people} people · ${l.paid} paid</div></div>`).join("")}</div>
+      <div class="dh-sheet"><h2>Recent referrals</h2>${(r.recent || []).length ? r.recent.map(x => `<div class="dh-row"><div class="thumb">${esc(String(x.name || "?")[0].toUpperCase())}</div><div><div class="t">${esc(x.name || "New reviewer")}</div><div class="s">Level ${x.level} · ${x.paid ? "Paid" : "Joined"}</div></div><div class="a ${x.earned ? "g" : ""}">${x.earned ? "+" + usd(x.earned) : "—"}</div></div>`).join("") : `<div class="dh-empty">No referrals yet. Share your link to get started.</div>`}</div>`;
+  }
+  async function loadRef() {
+    try { const sb = window.SR.sb; try { await sb.rpc("ensure_username"); } catch (e) {} const { data } = await sb.rpc("my_referrals"); state.ref = data || { levels: [], recent: [] }; } catch (e) { state.ref = { levels: [], recent: [] }; }
+    if (state.section === "referrals" || state.section === "overview") render();
   }
 
   /* ---------- reservations + reports ---------- */
@@ -438,23 +468,43 @@
     }
   });
 
+  document.addEventListener("click", (ev) => { const b = ev.target.closest("[data-act=copy-ref]"); if (!b) return; const v = b.dataset.v; (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => toast("Link copied"), () => { toast(v); }); });
   $("logoutBtn").addEventListener("click", async () => { await Api.logout(); location.href = "index.html"; });
   window.addEventListener("hashchange", () => go(location.hash.replace("#", "")));
 
   /* ---------- init ---------- */
-  (async function init() { try {
-    state.user = await Api.me();
-    if (!state.user) {
-      $("dashMain").innerHTML = `<div class="bg-ivory border border-sand rounded-2xl p-8 text-center space-y-4"><h1 class="font-serif text-2xl text-forest">Please log in to see your dashboard</h1><p class="text-sm text-muted">The dashboard shows your own reservations and certificate, so it needs a logged-in reviewer.</p><div class="flex flex-wrap gap-3 justify-center"><a href="index.html?auth=login&next=dashboard.html" class="btn-primary px-5 py-3 rounded-xl text-xs font-semibold uppercase tracking-wider">Log in</a></div></div>`;
-      return;
-    }
-    state.data = await Api.getData(state.user.id);
-    state.tickets = await Api.listTickets(state.user.id);
-    await refreshBalance();
+  const CK = "sr_dash_v1";
+  function start() {
     $("whoami").textContent = state.user.name;
     const q = new URLSearchParams(location.search).get("support");
     if (q) state.prefillTopic = q;
     go(location.hash.replace("#", "") || "overview");
-  } catch (e) { $("dashMain").innerHTML = '<div class="bg-ivory border border-sand rounded-2xl p-6 text-sm"><b>Something went wrong loading the dashboard.</b><br><span class="text-muted">' + esc(e && e.message) + '</span></div>'; } finally { var dm = $("dashMain"); if (dm) dm.removeAttribute("data-loading"); }
-})();
+    $("dashMain").removeAttribute("data-loading");
+  }
+  (async function init() {
+    let cached = null;
+    try { cached = JSON.parse(localStorage.getItem(CK) || "null"); } catch (e) {}
+    if (cached && cached.user && cached.data) { state.user = cached.user; state.data = cached.data; state.bal = cached.bal || null; state.tickets = cached.tickets || []; try { start(); } catch (e) { cached = null; } }
+    try {
+      const me = await Api.me();
+      if (!me) {
+        try { localStorage.removeItem(CK); } catch (e) {}
+        $("dashMain").removeAttribute("data-loading");
+        $("dashMain").innerHTML = `<div class="dh-sheet" style="text-align:center;padding:28px"><h1 style="font:700 20px 'DM Sans'">Please log in</h1><p class="dh-empty">Your dashboard shows your own briefs and earnings.</p><a href="auth.html?next=dashboard.html" class="dh-btn" style="padding:12px 22px;display:inline-block">Log in</a></div>`;
+        return;
+      }
+      state.user = me;
+      const [data, tickets, bal] = await Promise.all([Api.getData(me.id), Api.listTickets(me.id).catch(() => []), Api.getBalance(me.id).catch(() => null)]);
+      state.data = data; state.tickets = tickets; state.bal = bal;
+      try { localStorage.setItem(CK, JSON.stringify({ user: me, data, bal, tickets: [] })); } catch (e) {}
+      start();
+      /* background: pick up a paid certificate, make sure the user has a referral link, attach a referrer */
+      (async () => {
+        const sb = window.SR.sb;
+        try { const ref = localStorage.getItem("sr_ref"); if (ref) { await sb.rpc("set_referrer", { p_username: ref }); localStorage.removeItem("sr_ref"); } } catch (e) {}
+        try { if (certStatus() !== "certified") { const r = await sb.rpc("claim_paid_certificate"); if (r && r.data) { state.data = await Api.getData(me.id); state.bal = await Api.getBalance(me.id).catch(() => state.bal); render(); } } } catch (e) {}
+        loadRef();
+      })();
+    } catch (e) { if (!state.data) $("dashMain").innerHTML = '<div class="dh-sheet"><b>Something went wrong loading the dashboard.</b><br><span class="dh-empty">' + esc(e && e.message) + '</span></div>'; $("dashMain").removeAttribute("data-loading"); }
+  })();
 })();

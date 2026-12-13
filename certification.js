@@ -65,8 +65,8 @@
         <h3 class="font-serif text-2xl text-forest">Log in to begin</h3>
         <p class="text-sm text-muted max-w-md mx-auto leading-relaxed">Certification is tied to your StayReview account so your progress is saved. Register or log in, and you will come straight back here.</p>
         <div class="flex flex-col sm:flex-row gap-2.5 justify-center pt-2">
-          <a href="index.html?auth=register&next=certification.html" class="btn-primary px-6 py-3.5 rounded-xl text-xs font-semibold uppercase tracking-wider">Register</a>
-          <a href="index.html?auth=login&next=certification.html" class="btn-ghost px-6 py-3.5 rounded-xl text-xs font-semibold uppercase tracking-wider">Log In</a>
+          <a href="auth.html?auth=register&next=certification.html" class="btn-primary px-6 py-3.5 rounded-xl text-xs font-semibold uppercase tracking-wider">Register</a>
+          <a href="auth.html?auth=login&next=certification.html" class="btn-ghost px-6 py-3.5 rounded-xl text-xs font-semibold uppercase tracking-wider">Log In</a>
         </div>
       </div>`;
   }
@@ -218,8 +218,8 @@
         <button type="button" id="logoutBtn" class="btn-ghost px-3.5 py-2.5 rounded-lg text-xs font-semibold">Log Out</button>`;
       $("logoutBtn").addEventListener("click", async () => { await Api.logout(); location.reload(); });
     } else {
-      area.innerHTML = `<a href="index.html?auth=login&next=certification.html" class="btn-ghost px-4 py-2.5 rounded-lg text-xs font-semibold">Log In</a>
-        <a href="index.html?auth=register&next=certification.html" class="btn-primary px-4 py-2.5 rounded-lg text-xs font-semibold">Register</a>`;
+      area.innerHTML = `<a href="auth.html?auth=login&next=certification.html" class="btn-ghost px-4 py-2.5 rounded-lg text-xs font-semibold">Log In</a>
+        <a href="auth.html?auth=register&next=certification.html" class="btn-primary px-4 py-2.5 rounded-lg text-xs font-semibold">Register</a>`;
     }
   }
 

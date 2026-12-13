@@ -76,3 +76,6 @@ body.dash .dash-nav a[aria-current="page"]{background:var(--d-lime)!important;ba
 /* skeleton */
 .sk{background:linear-gradient(90deg,#141816 25%,#1c211e 37%,#141816 63%);background-size:400% 100%;animation:sk 1.2s ease infinite;border-radius:18px}
 @keyframes sk{0%{background-position:100% 50%}100%{background-position:0 50%}}
+body.dash .dash-nav a.dash-fab{display:none!important}
+@media(max-width:767px){body.dash .dash-nav a.dash-fab{display:grid!important;place-items:center;width:56px;height:56px;margin-top:-26px;border-radius:99px;background:var(--d-lime);color:var(--d-ink)!important;box-shadow:0 8px 24px rgba(183,241,91,.35)}.dash-fab svg{width:26px;height:26px}}
+body.dash .dash-nav a.dash-fab:hover{background:var(--d-lime)}

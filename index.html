@@ -324,43 +324,6 @@
       </div>
     </section>
 
-    <!-- CERTIFICATION TEASER -->
-    <section id="certification" class="py-16 sm:py-20 border-t border-sand/80">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="bg-forest text-ivory rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-          <div class="lg:col-span-8 p-7 sm:p-10 space-y-4">
-            <div class="text-[11px] font-bold uppercase tracking-[0.18em] text-brass-light">Reviewer Certification</div>
-            <h2 class="font-serif text-3xl sm:text-4xl font-medium leading-tight">Only certified reviewers take on briefs.</h2>
-            <p class="text-sm text-parchment/80 leading-relaxed max-w-2xl">Certification keeps report quality high for every reviewer. Create your account and pay the one-time certificate fee. The fee covers the production of your personalized certificate, issued once your payment is verified.</p>
-            <a href="certification.html" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-brass hover:bg-brass-dark text-white text-xs font-semibold uppercase tracking-wider transition-colors">Why &amp; how certification works <span>→</span></a>
-          </div>
-          <div class="lg:col-span-4 bg-charcoal p-7 sm:p-10 flex flex-col justify-center">
-            <div class="text-[10px] font-bold uppercase tracking-[0.18em] text-brass-light mb-2">One-time certificate fee</div>
-            <div class="font-serif text-5xl font-semibold" data-cert-price="short">$1</div>
-            <div class="text-xs text-parchment/75 mt-1">USD · no subscription</div>
-            <p class="text-[11px] text-parchment/65 leading-relaxed mt-3">Covers the production of your personalized certificate.</p>
-          </div>
-        </div>
-
-        <div class="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          <div class="lg:col-span-4 space-y-4">
-            <div class="text-[11px] font-bold uppercase tracking-[0.18em] text-brass-dark">What you receive</div>
-            <h3 class="font-serif text-2xl sm:text-3xl text-forest leading-tight">Your Certified Reviewer certificate</h3>
-            <p class="text-sm text-muted leading-relaxed">Approved reviewers get a certificate with their name, issue date and a unique ID. View it, print it or save it as a PDF from your dashboard.</p>
-            <ul class="space-y-2 text-xs text-muted leading-relaxed">
-              <li>✓ Unlocks reservations and report submission</li>
-              <li>✓ Unique certificate ID on every certificate</li>
-              <li>✓ Issued about 10 minutes after payment is verified</li>
-            </ul>
-          </div>
-          <div class="lg:col-span-8">
-            <div id="homeCertSample" class="rounded-2xl shadow-floating border border-sand overflow-hidden bg-ivory"></div>
-            <p class="text-[11px] text-muted mt-2.5">Sample. Your name, date and ID are added when your certificate is issued.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- HELP -->
     <section id="faq" class="py-16 sm:py-24 bg-parchment/60 border-t border-sand/80">
       <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -1277,6 +1240,7 @@
   function showFormError(id, msg) { const el = $(id); el.textContent = msg; el.classList.remove("hidden"); }
 
   function openAuth(mode, reason) {
+    location.href = "auth.html?auth=" + (mode === "login" ? "login" : "register"); return;
     setAuthMode(mode || "register");
     const r = $("authReason");
     if (reason) { r.textContent = reason; r.classList.remove("hidden"); } else r.classList.add("hidden");
@@ -1486,7 +1450,7 @@
     try { const user = await Api.me(); if (user) { state.user = user; state.data = await Api.getData(user.id); } } catch (e) { /* stay logged out */ }
     if (NEXT_URL && state.user) { location.replace(NEXT_URL); return; }
     if (window.SRHelp) SRHelp.mount($("helpMount"), { tabs: ["faq", "support"], onContact: SR.contactSupport });
-    if (window.SRCertificate) SRCertificate.mount($("homeCertSample"), { sample: true });
+    if (window.SRCertificate && $("homeCertSample")) SRCertificate.mount($("homeCertSample"), { sample: true });
     state.slots = await Api.slotsTaken(); renderStats();
     if (state.user) { try { state.cap = await Api.capacity(state.user.id); } catch (e) {} }
     renderAuthUI(); renderOpportunities();
@@ -1514,7 +1478,8 @@
   } catch (e) {}
 })();
 </script>
-  <script src="country-sorter.js?v=4"></script>
+  <script>try{var __r=new URLSearchParams(location.search).get("ref");if(__r)localStorage.setItem("sr_ref",__r.toLowerCase().slice(0,40));}catch(e){}</script>
+  <script src="country-sorter.js?v=5"></script>
   <script src="festive.js?v=1" defer></script>
   <script src="guide.js?v=8" defer></script>
 </body>

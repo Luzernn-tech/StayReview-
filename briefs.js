@@ -13,7 +13,7 @@
   "use strict";
   const RULES = {
     budget: 24,
-    activeCount: 13,
+    activeCount: 24,
     dailyLimit: 5,
     minSlots: 4, maxSlots: 24,
     levels: [
