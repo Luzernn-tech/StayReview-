@@ -1,7 +1,7 @@
-/* StayReview launch banner. Counts down to 00:00 Kenya time (14 Dec 2026), then flips to "We're live". Dismiss lasts for the tab session. */
+/* StayReview launch banner. Counts down to 00:00 Kenya time (14 Dec 2026), then disappears. Dismiss lasts for the tab session. */
 (function () {
   "use strict";
-  var T = Date.parse("2026-12-14T00:00:00+03:00"), END = T + 3 * 864e5;
+  var T = Date.parse("2026-12-14T00:00:00+03:00"), END = T;
   if (Date.now() > END) return;
   try { if (sessionStorage.getItem("sr_launch_x") === "1") return; } catch (e) {}
   var css = ".srl{position:relative;z-index:70;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;padding:10px 44px 10px 16px;background:linear-gradient(90deg,#0B1F18,#12301F 50%,#0B1F18);color:#F1F4EE;font:600 13px/1.3 'DM Sans',system-ui,sans-serif;border-bottom:1px solid rgba(152,196,110,.35);text-align:center}" +
@@ -13,6 +13,7 @@
   function two(n) { return n < 10 ? "0" + n : "" + n; }
   function draw() {
     var d = T - Date.now();
+    if (d <= 0) { bar.remove(); st.remove(); clearInterval(iv); return; }
     if (d > 0) {
       var s = Math.floor(d / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), c = s % 60;
       bar.innerHTML = '<span class="srl-dot"></span><span>🚀 <b>StayReview launches at midnight</b> · 00:00 Kenya time</span><span class="srl-t"><span>' + two(h) + '<small>h</small></span><span>' + two(m) + '<small>m</small></span><span>' + two(c) + '<small>s</small></span></span><button type="button" class="srl-x" aria-label="Dismiss">×</button>';
