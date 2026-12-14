@@ -97,3 +97,19 @@ body.dk .adm-card{background:var(--d-s1)!important;background-image:none!importa
 body.dk h1,body.dk h2,body.dk h3{color:var(--d-tx)}
 body.dk .sr-hero h1{color:#F1F4EE}
 body.dk{scrollbar-color:#2a332d #0A0C0B}
+/* ---- info pages extras ---- */
+body.dk a.bg-forest,body.dk button.bg-forest{background:var(--d-g)!important;color:var(--d-ink)!important;font-weight:700}
+body.dk a.bg-forest:hover,body.dk button.bg-forest:hover,body.dk .hover\:bg-brass-dark:hover,body.dk .hover\:bg-forest:hover{background:#aed682!important;color:var(--d-ink)!important}
+body.dk .bg-parchment\/60{background:rgba(27,32,29,.6)!important}
+body.dk .bg-forest\/80{background:rgba(27,42,32,.85)!important}
+body.dk .bg-brass-light{background:var(--d-g)!important;color:var(--d-ink)!important}
+body.dk .text-sand{color:#B9C2BB!important}
+body.dk .text-ivory{color:var(--d-tx)!important}
+body.dk .text-parchment,body.dk .text-parchment\/95,body.dk .text-parchment\/90,body.dk .text-parchment\/75,body.dk .text-parchment\/50{color:#C3CCC4!important}
+body.dk .focus\:border-brass:focus,body.dk .hover\:border-brass:hover{border-color:var(--d-g)!important}
+body.dk .group:hover .group-hover\:text-brass-dark{color:var(--d-g)!important}
+body.dk .group:hover .group-hover\:bg-brass-dark{background:var(--d-g)!important}
+body.dk .text-\[\#b4483c\]{color:#E8857A!important}
+body.dk .skip-link{background:var(--d-g);color:var(--d-ink)}
+body.dk .placeholder\:text-muted\/65::placeholder,body.dk .placeholder\:text-muted\/70::placeholder{color:#6b756e!important}
+body.dk .bg-forest.rounded-2xl,body.dk .bg-forest.rounded-3xl{background:linear-gradient(135deg,#1C2A20,#141816)!important;border:1px solid rgba(152,196,110,.25)}
