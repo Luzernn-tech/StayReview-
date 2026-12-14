@@ -7,7 +7,7 @@ window.CHARIOW_LINKS = {
   UG: "https://miivclnv.mychariow.online/prd_fqviimfb",
   TZ: "https://miivclnv.mychariow.online/prd_zohxfn5f",
   KE: "https://uzaqeqhk.mychariow.shop",
-  NG: "https://miivclnv.mychariow.online/prd_aoamadzx", RW: "https://miivclnv.mychariow.online/prd_obskqgp0", ZM: "https://miivclnv.mychariow.online/prd_fn1y030r", ZA: "",
+  NG: "https://miivclnv.mychariow.online/prd_aoamadzx", RW: "https://miivclnv.mychariow.online/prd_obskqgp0", ZM: "https://miivclnv.mychariow.online/prd_fn1y030r", ZA: "https://miivclnv.mychariow.online/prd_d4e4jea8",
   GH: "https://miivclnv.mychariow.online/prd_3ywesr9j",
   DEFAULT: ""
 };
