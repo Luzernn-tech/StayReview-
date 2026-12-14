@@ -117,7 +117,7 @@
 
 
   /* ---------- ANALYTICS: charts for the overview (inline SVG, no libraries) ---------- */
-  const CC = { gold: "#C28A1A", green: "#1E8E5E", blue: "#2F6DB5" };
+  const CC = { gold: "#E0A93B", green: "#4CC38A", blue: "#6FA8E8" };
   const charts = {};
   const RANGES = { "24h": "last 24 hours", "14d": "last 14 days", "30d": "last 30 days" };
   const msOf = (iso) => { const t = iso ? new Date(iso).getTime() : NaN; return isNaN(t) ? null : t; };
@@ -148,7 +148,7 @@
     if (prev === 0 && cur > 0) { d = "New activity"; cls = "up"; }
     else if (prev > 0) { const pc = Math.round((cur - prev) / prev * 100); if (pc > 0) { d = "▲ " + pc + "% vs previous"; cls = "up"; } else if (pc < 0) { d = "▼ " + Math.abs(pc) + "% vs previous"; cls = "down"; } else d = "No change vs previous"; }
     else d = "No activity yet";
-    return `<div class="adm-stat kpi"><div class="adm-kicker" style="color:#4A5048">${esc(label)}</div><div class="n">${kind === "$" ? money(cur) : cur}</div><div class="kpi-d ${cls}">${d}</div>${spark(vals, color)}</div>`;
+    return `<div class="adm-stat kpi"><div class="adm-kicker" style="color:#9AA59D">${esc(label)}</div><div class="n">${kind === "$" ? money(cur) : cur}</div><div class="kpi-d ${cls}">${d}</div>${spark(vals, color)}</div>`;
   }
   function tableView(B, series, kind) {
     return `<details class="chart-table"><summary>View as table</summary><div class="ct-wrap"><table><thead><tr><th>${state.filter.ovrange === "24h" ? "Hour" : "Day"}</th>${series.map(x => `<th>${esc(x.name)}</th>`).join("")}</tr></thead><tbody>${B.map((b, i) => `<tr><td>${esc(b.full)}</td>${series.map(x => `<td>${esc(fmtVal(kind, x.v[i]))}</td>`).join("")}</tr>`).join("")}</tbody></table></div></details>`;
@@ -174,12 +174,12 @@
         const pts = x.v.map((v, i) => [gx(i), y(v)]), d = "M" + pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" L");
         marks += `<path d="${d} L${pts[n - 1][0]},${T + ph} L${pts[0][0]},${T + ph}Z" fill="${x.color}" fill-opacity=".1"/><path d="${d}" fill="none" stroke="${x.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
       });
-      sp.series.forEach(x => { marks += `<circle cx="${gx(n - 1)}" cy="${y(x.v[n - 1])}" r="4" fill="${x.color}" stroke="#fff" stroke-width="2"/>`; });
+      sp.series.forEach(x => { marks += `<circle cx="${gx(n - 1)}" cy="${y(x.v[n - 1])}" r="4" fill="${x.color}" stroke="#141816" stroke-width="2"/>`; });
     } else {
       const gw = pw / n, k = sp.series.length, bw = Math.max(3, Math.min(18, (gw - 6) / k - 2));
       sp.series.forEach((x, si) => x.v.forEach((v, i) => { const bh = (v / max) * ph; if (bh <= 0) return; const bx = gx(i) - (k * bw + (k - 1) * 2) / 2 + si * (bw + 2); marks += `<path d="${colPath(bx, y(v), bw, bh)}" fill="${x.color}"/>`; }));
     }
-    el.innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${g}${marks}<g class="hv" style="display:none"><line class="hl" y1="${T}" y2="${T + ph}" stroke="#9A9F96" stroke-width="1"/>${sp.series.map(() => '<circle r="5" stroke="#fff" stroke-width="2"/>').join("")}</g><rect class="hit" x="${L}" y="${T}" width="${pw}" height="${ph}" fill="transparent"/></svg><div class="tip" style="display:none"></div>`;
+    el.innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${g}${marks}<g class="hv" style="display:none"><line class="hl" y1="${T}" y2="${T + ph}" stroke="#9A9F96" stroke-width="1"/>${sp.series.map(() => '<circle r="5" stroke="#141816" stroke-width="2"/>').join("")}</g><rect class="hit" x="${L}" y="${T}" width="${pw}" height="${ph}" fill="transparent"/></svg><div class="tip" style="display:none"></div>`;
     const svg = el.querySelector("svg"), hv = svg.querySelector(".hv"), hl = svg.querySelector(".hl"), dots = hv.querySelectorAll("circle"), tip = el.querySelector(".tip");
     const move = (e) => {
       const r = svg.getBoundingClientRect(), px = e.clientX - r.left - L;
@@ -213,13 +213,13 @@
     const FN = [["Joined", N], ["Applied", stages.filter(s => s >= 1).length], ["Paid", stages.filter(s => s >= 2).length], ["Certified", stages.filter(s => s >= 3).length], ["Reserved", stages.filter(s => s >= 4).length], ["Reported", stages.filter(s => s >= 5).length], ["Approved", stages.filter(s => s >= 6).length]];
     const ramp = ["#C4E2D3", "#A5D3BC", "#83C2A3", "#5FAE88", "#3D9A71", "#2A855F", "#1B6E4E"];
     let worst = null; for (let i = 1; i < FN.length; i++) { const lost = FN[i - 1][1] - FN[i][1]; if (lost > 0 && (!worst || lost > worst.lost)) worst = { lost, a: FN[i - 1][0], b: FN[i][0] }; }
-    const funnel = `<div class="adm-card"><h2 class="adm-h2">Where people get to</h2><div class="adm-muted" style="font-size:12px;margin-top:2px">All ${N} accounts, by furthest step reached</div><div class="funnel" role="img" aria-label="Funnel: ${FN.map(f => f[0] + " " + f[1]).join(", ")}">${FN.map((f, i) => `<div class="fn-row" title="${esc(f[0])}: ${f[1]} of ${N} (${N ? Math.round(f[1] / N * 100) : 0}%)"><span class="fn-l">${f[0]}</span><span class="fn-t"><i style="width:${N ? Math.max(f[1] ? 2 : 0, f[1] / N * 100).toFixed(1) : 0}%;background:${ramp[i]}"></i></span><span class="fn-v">${f[1]}</span></div>`).join("")}</div>${worst ? `<div class="fn-note"><b>Biggest drop-off:</b> ${esc(worst.a)} → ${esc(worst.b)}, ${worst.lost} ${worst.lost === 1 ? "person" : "people"}. <a href="#activity" style="color:#7D6443;font-weight:600">See who →</a></div>` : ""}</div>`;
+    const funnel = `<div class="adm-card"><h2 class="adm-h2">Where people get to</h2><div class="adm-muted" style="font-size:12px;margin-top:2px">All ${N} accounts, by furthest step reached</div><div class="funnel" role="img" aria-label="Funnel: ${FN.map(f => f[0] + " " + f[1]).join(", ")}">${FN.map((f, i) => `<div class="fn-row" title="${esc(f[0])}: ${f[1]} of ${N} (${N ? Math.round(f[1] / N * 100) : 0}%)"><span class="fn-l">${f[0]}</span><span class="fn-t"><i style="width:${N ? Math.max(f[1] ? 2 : 0, f[1] / N * 100).toFixed(1) : 0}%;background:${ramp[i]}"></i></span><span class="fn-v">${f[1]}</span></div>`).join("")}</div>${worst ? `<div class="fn-note"><b>Biggest drop-off:</b> ${esc(worst.a)} → ${esc(worst.b)}, ${worst.lost} ${worst.lost === 1 ? "person" : "people"}. <a href="#activity" style="color:#98C46E;font-weight:600">See who →</a></div>` : ""}</div>`;
     const money3 = [["Fees collected", sumArr(V.fee)], ["Rewards approved", sumArr(V.reward)], ["Payouts waiting", L.wdPending.reduce((t, w) => t + Number(w.amount || 0), 0)]];
     return `<div class="adm-between" style="align-items:center;gap:10px"><div><div class="adm-eyebrow">Analytics</div><h2 class="adm-h2" style="margin-top:2px">Performance · ${RANGES[range]}</h2></div><div class="adm-pills" style="margin:0">${Object.keys(RANGES).map(k => `<button type="button" class="adm-pill ${range === k ? "on" : ""}" data-act="filter" data-kind="ovrange" data-val="${k}">${k === "24h" ? "24 hours" : k === "14d" ? "14 days" : "30 days"}</button>`).join("")}</div></div>
       <div class="adm-stats">${kpi("Joined", sumArr(V.joined), prevSum(T.joined), CC.gold, V.joined)}${kpi("Certified", sumArr(V.cert), prevSum(T.cert), CC.green, V.cert)}${kpi("Reservations", sumArr(V.res), prevSum(T.res), CC.blue, V.res)}${kpi("Reports submitted", sumArr(V.rep), prevSum(T.rep), CC.gold, V.rep)}</div>
       <div class="adm-split"><div style="flex:2 1 460px;min-width:0">${chartCard("growth", "Sign-ups and certifications", RANGES[range] + ", per " + (range === "24h" ? "hour" : "day"), "line", B, [{ name: "Joined", color: CC.gold, v: V.joined }, { name: "Certified", color: CC.green, v: V.cert }], "n")}</div><div style="flex:1 1 300px;min-width:0">${funnel}</div></div>
       <div class="adm-split"><div style="flex:1 1 360px;min-width:0">${chartCard("reports", "Reports", RANGES[range] + ", per " + (range === "24h" ? "hour" : "day"), "cols", B, [{ name: "Submitted", color: CC.blue, v: V.rep }, { name: "Approved", color: CC.green, v: V.appr }], "n")}</div><div style="flex:1 1 360px;min-width:0">${chartCard("fees", "Certificate fees collected", RANGES[range] + ", verified payments", "cols", B, [{ name: "Fees collected", color: CC.gold, v: V.fee }], "$")}</div></div>
-      <div class="adm-stats" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">${money3.map(m => `<div class="adm-stat"><div class="adm-kicker" style="color:#4A5048">${m[0]}</div><div class="n">${money(m[1])}</div><div class="adm-muted" style="margin-top:2px">${m[0] === "Payouts waiting" ? "Pending withdrawals" : RANGES[range]}</div></div>`).join("")}</div>`;
+      <div class="adm-stats" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">${money3.map(m => `<div class="adm-stat"><div class="adm-kicker" style="color:#9AA59D">${m[0]}</div><div class="n">${money(m[1])}</div><div class="adm-muted" style="margin-top:2px">${m[0] === "Payouts waiting" ? "Pending withdrawals" : RANGES[range]}</div></div>`).join("")}</div>`;
   }
 
   /* ---------- COUNTRIES: Chariow link + fee per country ---------- */
@@ -268,7 +268,7 @@
     const issuedToday = certified.filter(p => isToday(p.cert.issuedAt)).length;
     const rewardsDue = L.toReview.reduce((t, x) => t + rewardOf(x), 0);
     const oldT = L.openT.filter(x => mins(x.t.createdAt) > 1440).length;
-    const stat = (k, n, sub) => `<div class="adm-stat"><div class="adm-kicker" style="color:#4A5048">${k}</div><div class="n">${n}</div><div class="adm-muted" style="margin-top:2px">${sub}</div></div>`;
+    const stat = (k, n, sub) => `<div class="adm-stat"><div class="adm-kicker" style="color:#9AA59D">${k}</div><div class="n">${n}</div><div class="adm-muted" style="margin-top:2px">${sub}</div></div>`;
 
     const items = [];
     L.waiting.forEach(p => items.push({ chip: waitChip(p.cert.submittedAt), t: p.user.name, s: `Payment · ${p.cert.payment.ref} · ${money(p.cert.payment.amount)}`, btn: "Verify", go: ["payments", p.user.id] }));
@@ -294,19 +294,19 @@
       ${analytics(L)}
       <div class="adm-split">
         <div class="r adm-card" style="flex:2 1 420px">
-          <div class="adm-between" style="align-items:center"><h2 class="adm-h2">Needs attention</h2><a href="#payments" class="adm-muted" style="font-weight:600;color:#7D6443">Open payments →</a></div>
+          <div class="adm-between" style="align-items:center"><h2 class="adm-h2">Needs attention</h2><a href="#payments" class="adm-muted" style="font-weight:600;color:#98C46E">Open payments →</a></div>
           <div style="margin-top:8px">${items.length ? items.slice(0, 7).map(i => `<div class="att">${i.chip}<div class="m"><b>${esc(i.t)}</b><span>${esc(i.s)}</span></div><button type="button" class="abtn sm" data-act="go" data-view="${i.go[0]}" data-id="${esc(i.go[1])}">${i.btn}</button></div>`).join("") + (items.length > 7 ? `<div class="adm-muted" style="padding-top:10px">+ ${items.length - 7} more in the sections</div>` : "") : `<div class="adm-muted" style="padding:18px 0">Nothing is waiting. New payments, reports and tickets appear here.</div>`}</div>
         </div>
         <div class="side adm-stack" style="flex:1 1 300px">
           <div class="adm-card">
-            <div class="adm-between" style="align-items:center"><h2 class="adm-h2">Briefs filling up</h2><a href="#briefs" class="adm-muted" style="font-weight:600;color:#7D6443">Manage →</a></div>
+            <div class="adm-between" style="align-items:center"><h2 class="adm-h2">Briefs filling up</h2><a href="#briefs" class="adm-muted" style="font-weight:600;color:#98C46E">Manage →</a></div>
             <div class="adm-stack" style="margin-top:14px;gap:14px">${filling.length ? filling.map(({ b, n }) => `<div><div class="adm-between" style="flex-wrap:nowrap;font-size:12px;font-weight:600"><span style="min-width:0;overflow-wrap:anywhere">${esc(b.code)} · ${esc(b.title)}</span><span style="white-space:nowrap">${n} of ${b.slots}</span></div><div class="bar" style="margin-top:6px"><i style="width:${Math.min(100, n / b.slots * 100)}%"></i></div></div>`).join("") : `<div class="adm-muted">No reservations yet. Slots fill as reviewers reserve briefs.</div>`}</div>
             <div class="adm-muted" style="margin-top:14px">${fullCount} ${fullCount === 1 ? "brief is" : "briefs are"} full${nextIn && fullCount ? " · " + esc(nextIn.code) + " moved in from the queue" : ""}</div>
           </div>
           <div class="adm-card dark">
-            <div class="adm-kicker" style="color:#C7AE8B">Reward exposure · active briefs</div>
-            <div style="margin-top:8px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><span style="font-family:'Playfair Display',Georgia,serif;font-size:32px">${"$" + Math.round(committed)}</span><span style="font-size:12px;color:#C9CDC3">reserved of ${"$" + Math.round(maxPay)} maximum</span></div>
-            <div class="bar" style="margin-top:12px;background:#283029"><i style="width:${maxPay ? Math.min(100, committed / maxPay * 100) : 0}%;background:#C7AE8B"></i></div>
+            <div class="adm-kicker" style="color:#98C46E">Reward exposure · active briefs</div>
+            <div style="margin-top:8px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><span style="font-family:'DM Sans',sans-serif;font-size:32px">${"$" + Math.round(committed)}</span><span style="font-size:12px;color:#C9CDC3">reserved of ${"$" + Math.round(maxPay)} maximum</span></div>
+            <div class="bar" style="margin-top:12px;background:#1B201D"><i style="width:${maxPay ? Math.min(100, committed / maxPay * 100) : 0}%;background:#98C46E"></i></div>
           </div>
         </div>
       </div>`;
@@ -413,10 +413,10 @@
       const stat = r.status === "submitted" ? null : r.status === "approved" ? chip("Approved", "green") : chip("Needs changes", "amber");
       detail = `<div class="adm-card adm-stack" style="gap:18px">
         <div class="adm-between"><div style="min-width:0"><div class="adm-kicker">${esc(repCode(sel))}${b.categoryLabel ? " · " + esc(b.categoryLabel) : ""}</div><h2 class="adm-h2" style="margin-top:4px">${esc(repTitle(sel))}</h2><div class="adm-muted" style="margin-top:4px;font-size:12px">${esc(sel.p.user.name)} · Level ${sel.p.cap.level.level} · ${sel.p.cap.approved} approved ${sel.p.cap.approved === 1 ? "report" : "reports"}</div></div>
-          <div style="text-align:right"><div class="adm-kicker" style="color:#4A5048">${r.status === "approved" ? "Credited" : "Reward on approval"}</div><div style="font-family:'Playfair Display',Georgia,serif;font-size:26px">${money(rewardOf(sel))}</div>${stat ? `<div style="margin-top:4px">${stat}</div>` : ""}</div></div>
+          <div style="text-align:right"><div class="adm-kicker" style="color:#9AA59D">${r.status === "approved" ? "Credited" : "Reward on approval"}</div><div style="font-family:'DM Sans',sans-serif;font-size:26px">${money(rewardOf(sel))}</div>${stat ? `<div style="margin-top:4px">${stat}</div>` : ""}</div></div>
         ${reqs.length ? `<div><div class="adm-kicker" style="margin-bottom:8px">Rubric · tick what the review covers</div><div class="adm-stack" style="gap:8px">${reqs.map((t, i) => { const rt = r.report.ratings && r.report.ratings.items ? r.report.ratings.items[i] : 0; return `<div style="display:flex;gap:10px;align-items:flex-start;justify-content:space-between"><button type="button" class="rub ${ticked.includes(i) ? "on" : ""}" data-act="rubric" data-key="${esc(key)}" data-i="${i}" ${r.status !== "submitted" ? "disabled" : ""}><span class="bx">${ticked.includes(i) ? "✓" : ""}</span><span>${esc(t)}</span></button>${rt ? `<span style="color:#9E825C;font-size:13px;white-space:nowrap" title="Reviewer rating">${"★".repeat(rt)}${"☆".repeat(5 - rt)}</span>` : ""}</div>`; }).join("")}</div>${r.report.ratings ? `<div class="adm-muted" style="margin-top:8px">Overall rating by reviewer: <b style="color:#9E825C">${"★".repeat(r.report.ratings.overall)}${"☆".repeat(5 - r.report.ratings.overall)}</b></div>` : ""}</div>` : ""}
         <div><div class="adm-kicker" style="margin-bottom:8px">Report · ${words(r.report.text)} words · submitted ${esc(ago(r.report.submittedAt))}</div><div class="quote">${esc(r.report.text)}</div></div>
-        ${r.status === "submitted" ? `<div><label class="alabel" for="n-${esc(key)}" style="font-size:10px;letter-spacing:.08em;color:#4A5048">NOTE TO REVIEWER (SENT WITH A CHANGE REQUEST)</label><textarea id="n-${esc(key)}" class="afield" style="min-height:64px" data-note="${esc(key)}" placeholder="Add a few lines on…">${esc(state.notes[key] || "")}</textarea></div>
+        ${r.status === "submitted" ? `<div><label class="alabel" for="n-${esc(key)}" style="font-size:10px;letter-spacing:.08em;color:#9AA59D">NOTE TO REVIEWER (SENT WITH A CHANGE REQUEST)</label><textarea id="n-${esc(key)}" class="afield" style="min-height:64px" data-note="${esc(key)}" placeholder="Add a few lines on…">${esc(state.notes[key] || "")}</textarea></div>
           <div class="adm-actions"><button type="button" class="abtn pri" data-act="approve" data-uid="${esc(sel.p.user.id)}" data-job="${sel.id}" data-key="${esc(key)}">Approve &amp; credit ${money(rewardOf(sel))}</button><button type="button" class="abtn" data-act="changes" data-uid="${esc(sel.p.user.id)}" data-job="${sel.id}" data-key="${esc(key)}">Request changes</button></div>` : r.status === "rejected" ? `<div class="quote">Note sent: ${esc(r.reviewNote || "")}</div>` : `<div class="adm-muted">Approved ${esc(ago(r.reviewedAt))}. ${money(rewardOf(sel))} is in the reviewer's balance.</div>`}
       </div>`;
     }
@@ -441,7 +441,7 @@
       const person = state.all.find(p => p.user.id === sel.user_id);
       detail = `<div class="adm-card adm-stack" style="gap:16px">
         <div class="adm-between"><div style="min-width:0"><div class="adm-kicker">${esc(METHOD[a.method] || "")}</div><h2 class="adm-h2" style="margin-top:4px">${esc(sel.user.name)}</h2><div class="adm-muted" style="margin-top:4px;font-size:12px;overflow-wrap:anywhere">${esc(sel.user.email)} · requested ${esc(dayTime(sel.created_at))}</div></div>
-          <div style="text-align:right"><div class="adm-kicker" style="color:#4A5048">Amount</div><div style="font-family:'Playfair Display',Georgia,serif;font-size:26px">${money(sel.amount)}</div>${sel.status === "paid" ? `<div style="margin-top:4px">${chip("Paid", "green")}</div>` : sel.status === "rejected" ? `<div style="margin-top:4px">${chip("Not paid", "red")}</div>` : ""}</div></div>
+          <div style="text-align:right"><div class="adm-kicker" style="color:#9AA59D">Amount</div><div style="font-family:'DM Sans',sans-serif;font-size:26px">${money(sel.amount)}</div>${sel.status === "paid" ? `<div style="margin-top:4px">${chip("Paid", "green")}</div>` : sel.status === "rejected" ? `<div style="margin-top:4px">${chip("Not paid", "red")}</div>` : ""}</div></div>
         <div><div class="adm-kicker" style="margin-bottom:6px">Send to</div>${Object.keys(d).map(k => `<div class="rule"><span>${esc(DETAIL_LABELS[k] || k)}</span><span style="overflow-wrap:anywhere;user-select:all">${esc(d[k])}</span></div>`).join("")}</div>
         <div style="display:flex;flex-wrap:wrap;gap:8px">${gapH < 48 ? chip("Account added " + (gapH < 1 ? "under an hour" : Math.round(gapH) + " h") + " before this request", "amber") : ""}${person ? chip(person.cap.approved + " approved reports", "mute") + chip("Level " + person.cap.level.level, "mute") : ""}</div>
         ${sel.status === "pending" ? `<div><label class="alabel" for="r-${esc(key)}">Payment reference / transaction ID</label><input id="r-${esc(key)}" class="afield" data-note="${esc(key)}:ref" value="${esc(state.notes[key + ":ref"] || "")}" placeholder="e.g. M-Pesa code" /></div>
@@ -473,7 +473,7 @@
     const q = state.q, R = Opportunities.rules(), queue = window.SR_BRIEFS || [], st = briefStatus();
     const rows = queue.map((b, i) => ({ b, i })).filter(({ b }) => match(q, b.title, b.code, b.categoryLabel));
     const row = ({ b, i }) => { const t = state.taken[b.id] || 0, s = st[b.id]; return `<div class="tr ${state.editing === b.id ? "on" : ""}">
-      <div class="cell hide-m" style="color:#4A5048;font-weight:600">${i + 1}</div>
+      <div class="cell hide-m" style="color:#9AA59D;font-weight:600">${i + 1}</div>
       <div class="cell"><b>${esc(b.title)}</b><small>${esc(b.code)} · ${esc(b.categoryLabel)}</small></div>
       <div class="cell"><span class="lbl">Reward</span>${money(b.reward)}</div>
       <div class="cell"><span class="lbl">Slots taken</span>${t} of ${b.slots}${t ? `<div class="bar ${t >= b.slots ? "full" : ""}" style="margin-top:5px;max-width:110px"><i style="width:${Math.min(100, t / b.slots * 100)}%"></i></div>` : ""}</div>
@@ -489,7 +489,7 @@
             <div class="rule"><span>Slots</span><span>$${R.budget} ÷ reward (${R.minSlots}–${R.maxSlots})</span></div>
             <div class="rule"><span>Shown on homepage</span><span>${R.activeCount} briefs</span></div>
             <div class="rule"><span>Applications per 24 hours</span><span>${R.dailyLimit}</span></div></div>
-            <a href="#settings" class="adm-muted" style="display:inline-block;margin-top:8px;font-weight:600;color:#7D6443">Change in Settings →</a></div>
+            <a href="#settings" class="adm-muted" style="display:inline-block;margin-top:8px;font-weight:600;color:#98C46E">Change in Settings →</a></div>
           <div class="adm-card"><h2 class="adm-h2">Reviewer levels</h2><div class="adm-stack" style="margin-top:10px;gap:10px;font-size:12px">${R.levels.map(l => `<div><b>Level ${l.level} · ${esc(l.name)}</b><br><span class="adm-muted">${l.minApproved} approved · ${l.maxOpen} open · up to $${l.maxReward}</span></div>`).join("")}</div></div>
         </div>
       </div>`;
@@ -539,7 +539,7 @@
         ? `<div class="adm-stack" style="gap:8px"><label class="alabel" for="rv-${esc(id)}">Note shown to the applicant</label><textarea id="rv-${esc(id)}" class="afield" data-note="${esc(k("rv"))}" placeholder="We could not confirm your payment. Please complete the certificate fee to continue.">${v(k("rv"))}</textarea><div class="ahint">Removes the certificate and sends them back to the payment step. Unsubmitted reservations are released. Submitted and approved reports stay.</div><div class="adm-actions"><button type="button" class="abtn pri sm" data-act="acct-revoke" data-id="${esc(id)}">Revoke certification</button><button type="button" class="abtn sm" data-act="acct-cancel">Cancel</button></div></div>`
         : `<div class="rule"><span>Certification is ${certState === "certified" ? "active" : "being verified"}</span><button type="button" class="abtn sm" data-act="acct-open" data-kind="revoke" data-id="${esc(id)}">Revoke certification</button></div>`)
       : "";
-    return `<div class="adm-stack" style="gap:14px;border-top:1px solid #E4DFD3;padding-top:14px"><div class="adm-kicker">Account actions</div>${status}${level}${balance}${revoke}</div>`;
+    return `<div class="adm-stack" style="gap:14px;border-top:1px solid rgba(255,255,255,.08);padding-top:14px"><div class="adm-kicker">Account actions</div>${status}${level}${balance}${revoke}</div>`;
   }
 
 
@@ -634,7 +634,7 @@
     const counts = { all: pool.length, stuck: pool.filter(x => x.issue).length, notcert: pool.filter(x => x.s < 3).length, cert: pool.filter(x => x.s >= 3).length };
     let rows = pool.filter(x => seg === "stuck" ? x.issue : seg === "notcert" ? x.s < 3 : seg === "certified" ? x.s >= 3 : true)
       .filter(x => match(q, x.p.user.name, x.p.user.email)).sort((a, b) => new Date(b.p.user.createdAt) - new Date(a.p.user.createdAt));
-    const tile = (k, n, sub) => `<div class="adm-stat"><div class="adm-kicker" style="color:#4A5048">${k}</div><div class="n">${n}</div><div class="adm-muted" style="margin-top:2px">${sub}</div></div>`;
+    const tile = (k, n, sub) => `<div class="adm-stat"><div class="adm-kicker" style="color:#9AA59D">${k}</div><div class="n">${n}</div><div class="adm-muted" style="margin-top:2px">${sub}</div></div>`;
     const evCount = (word) => evAll.filter(e => e.text.indexOf(word) === 0).length;
     const winLabel = { "24h": "last 24 hours", "7d": "last 7 days", all: "all time" }[win];
     const sel = (state.sel.activity && state.all.find(p => p.user.id === state.sel.activity)) || (rows[0] && rows[0].p);
@@ -686,7 +686,7 @@
       detail = `<div class="adm-card adm-stack" style="gap:16px"><div class="adm-between" style="align-items:center"><div><h2 class="adm-h2">${esc(sel.user.name)}</h2><div class="adm-muted" style="margin-top:4px;font-size:12px">${esc(sel.user.email)}${sel.user.location ? " · " + esc(sel.user.location) : ""} · joined ${esc(ago(sel.user.createdAt))}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${sel.user.disabled ? chip("Deactivated", "red") : ""}${chip(l[0], l[1])}</div></div>
         <div class="kv"><div><div class="k">Level</div><div class="v">${sel.cap.level.level} · ${esc(sel.cap.level.name)}${sel.user.levelOverride != null ? " (set by admin)" : ""}</div></div><div><div class="k">Approved</div><div class="v">${sel.cap.approved}</div></div><div><div class="k">Balance</div><div class="v">${money(balance(sel))}</div></div><div><div class="k">Open reservations</div><div class="v">${sel.cap.open} of ${sel.cap.maxOpen}</div></div><div><div class="k">Applications (24 h)</div><div class="v">${sel.cap.usedToday} of ${sel.cap.dailyLimit}</div></div></div>
         ${reps.length ? `<div><div class="adm-kicker" style="margin-bottom:6px">Reports</div>${reps.map(x => `<div class="rule"><span>${esc(repCode(x))} · ${esc(repTitle(x))}</span><span>${esc({ submitted: "In review", approved: "Approved", rejected: "Needs changes" }[x.r.status] || x.r.status)}</span></div>`).join("")}</div>` : `<div class="adm-muted">No reports submitted yet.</div>`}
-        ${sel.tickets.length ? `<div class="adm-muted">${sel.tickets.length} support ${sel.tickets.length === 1 ? "request" : "requests"} · <a href="#support" style="font-weight:600;color:#7D6443">Open Support</a></div>` : ""}
+        ${sel.tickets.length ? `<div class="adm-muted">${sel.tickets.length} support ${sel.tickets.length === 1 ? "request" : "requests"} · <a href="#support" style="font-weight:600;color:#98C46E">Open Support</a></div>` : ""}
         ${accountActions(sel, balance(sel))}</div>`;
     }
     return `${head("Reviewers", "Reviewers", "Every account created on this site, with level, approved reports and balance.")}

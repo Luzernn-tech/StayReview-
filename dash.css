@@ -112,3 +112,11 @@ body.dash .tracking-\[0\.2em\],body.dash .uppercase{letter-spacing:.08em}
 body.dash .dash-wrap main > div:first-child .font-serif{font-size:30px}
 body.dash .bg-forest{background:linear-gradient(135deg,#1C2A20,#141816)!important;border:1px solid rgba(152,196,110,.25)}
 body.dash .festive,body.dash #festiveBar{display:none!important}
+/* status chips with custom reds/ambers must stay readable on dark */
+body.dash [class*="text-[#b4483c]"]{color:#FF9A8A!important}
+body.dash [class*="bg-[#b4483c]"]{background:rgba(255,120,100,.14)!important}
+body.dash .border-brass{border-color:rgba(152,196,110,.5)!important}
+body.dash .border-forest{border-color:rgba(255,255,255,.18)!important}
+body.dash .text-parchment\/70,body.dash .text-parchment\/80{color:#B9C2BB!important}
+body.dash .bg-brass *,body.dash .bg-brass-dark *{color:inherit}
+body.dash .border-white\/15{border-color:rgba(255,255,255,.12)!important}
