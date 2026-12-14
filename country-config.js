@@ -7,6 +7,7 @@ window.CHARIOW_LINKS = {
   UG: "https://miivclnv.mychariow.online/prd_fqviimfb",
   TZ: "https://miivclnv.mychariow.online/prd_zohxfn5f",
   KE: "https://uzaqeqhk.mychariow.shop",
+  NG: "", RW: "", ZM: "", ZA: "",
   GH: "https://miivclnv.mychariow.online/prd_3ywesr9j",
   DEFAULT: ""
 };
@@ -16,5 +17,9 @@ window.COUNTRY_CONFIG = {
   TZ: { name: "Tanzania", currency: "TZS", fee: 9000,  usdRate: 2500, method: "chariow" },
   KE: { name: "Kenya",    currency: "KES", fee: 450,   usdRate: 129,  method: "chariow" },
   GH: { name: "Ghana",    currency: "GHS", fee: 50,    usdRate: 11,   method: "chariow" },
+  NG: { name: "Nigeria", currency: "NGN", fee: 6500, usdRate: 1500, method: "chariow" },
+  RW: { name: "Rwanda", currency: "RWF", fee: 6000, usdRate: 1450, method: "chariow" },
+  ZM: { name: "Zambia", currency: "ZMW", fee: 120, usdRate: 27, method: "chariow" },
+  ZA: { name: "South Africa", currency: "ZAR", fee: 80, usdRate: 18, method: "chariow" },
   DEFAULT: { name: "Global", currency: "USD", fee: 1, usdRate: 1, method: "chariow" }
 };
