@@ -75,7 +75,7 @@ try{fetch("https://yunqduvpojkxcjgxadco.supabase.co/rest/v1/rpc/referrer_name",{
 <script defer src="supabase-config.js"></script>
 <script defer src="core.js?v=2"></script>
 <script defer src="backend.js"></script>
-<script defer src="country-config.js?v=15"></script>
+<script defer src="country-config.js?v=16"></script>
 <script>
 document.addEventListener("DOMContentLoaded",function(){
   var $=function(i){return document.getElementById(i)}, Api=window.SR.Api, qs=new URLSearchParams(location.search);
@@ -86,9 +86,9 @@ document.addEventListener("DOMContentLoaded",function(){
   window.addEventListener("pageshow",function(){$("rCountry").value=""});
   mode(location.hash==="#register"||qs.get("auth")==="register"||window.AUTH_MODE==="register"?"register":"login");
   /* countries */
-  var cc=window.COUNTRY_CONFIG||{}, names=Object.keys(cc).map(function(k){return [k,cc[k].name]}).filter(function(x){return x[1]}).sort(function(a,b){return a[1].localeCompare(b[1])});
+  var cc=window.COUNTRY_CONFIG||{}, names=Object.keys(cc).map(function(k){return [k,cc[k].name]}).filter(function(x){return x[1]&&x[0]!=="XX"&&x[0]!=="DEFAULT"}).sort(function(a,b){return a[1].localeCompare(b[1])});
   var saved=""; try{saved=localStorage.getItem("sr_country")||""}catch(e){}
-  $("rCountry").innerHTML='<option value="">Select your country</option>'+names.map(function(n){return '<option value="'+n[0]+'"'+""+'>'+n[1]+'</option>'}).join("")+'<option value="OTHER">Other country</option>';
+  $("rCountry").innerHTML='<option value="">Select your country</option>'+names.map(function(n){return '<option value="'+n[0]+'"'+""+'>'+n[1]+'</option>'}).join("")+'<option value="XX">Other countries</option>';
   /* referrer */
   var ref=""; try{ref=localStorage.getItem("sr_ref")||""}catch(e){}
   function show(id,msg){var e=$(id);e.textContent=msg;e.style.display=msg?"block":"none"}
@@ -114,7 +114,7 @@ document.addEventListener("DOMContentLoaded",function(){
     if(pw!==$("rPw2").value){show("rErr","The two passwords do not match.");return}
     if(!c){show("rErr","Select your country.");return}
     if(!$("rTerms").checked){show("rErr","Please accept the Terms and Privacy Policy.");return}
-    var label=(cc[c]&&cc[c].name)||"Other"; try{localStorage.setItem("sr_country",c)}catch(x){}
+    var label=c==="XX"?"Other countries":((cc[c]&&cc[c].name)||"Other"); try{localStorage.setItem("sr_country",c)}catch(x){}
     var b=$("rBtn"); b.disabled=true; b.textContent="Creating account…";
     try{ var u=await Api.register({name:name,email:em,password:pw,strength:"",location:label}); await after(u,true); }
     catch(x){ show("rErr",x.message||"Could not create the account."); b.disabled=false; b.textContent="Create Account"; }

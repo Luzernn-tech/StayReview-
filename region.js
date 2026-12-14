@@ -20,6 +20,7 @@
     });
   }
   try { merge(JSON.parse(localStorage.getItem("sr_cc") || "null")); } catch (e) {}
+  if (code && !CFG[code] && CFG.XX) code = "XX"; /* any country without its own setup uses "Other countries" */
   var c = CFG[code], active = !!c;
   var localMode = active && !usdFirst && c.currency && c.currency !== "USD";
   SR.localMode = localMode;

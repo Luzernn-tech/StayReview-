@@ -11,6 +11,7 @@ window.CHARIOW_LINKS = {
   GH: "https://miivclnv.mychariow.online/prd_3ywesr9j",
   BW: "https://miivclnv.mychariow.online/prd_ns1a0nwi",
   CM: "https://miivclnv.mychariow.online/prd_h6cf8e4e",
+  XX: "https://miivclnv.mychariow.online/prd_3i2h1ka4",
   DEFAULT: ""
 };
 window.COUNTRY_CONFIG = {
@@ -25,5 +26,5 @@ window.COUNTRY_CONFIG = {
   ZA: { name: "South Africa", currency: "ZAR", fee: 80, usdRate: 18, method: "chariow" },
   CM: { name: "Cameroon", currency: "XAF", fee: 2800, usdRate: 600, method: "chariow" },
   BW: { name: "Botswana", currency: "BWP", fee: 80, usdRate: 13.5, method: "chariow" },
-  DEFAULT: { name: "Global", currency: "USD", fee: 1, usdRate: 1, method: "chariow" }
+  XX: { name: "Other countries", currency: "USD", fee: 10, usdRate: 1, method: "chariow" }
 };
