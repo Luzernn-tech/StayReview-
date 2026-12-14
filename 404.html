@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex" />
-  <script>(function(){var m=location.pathname.match(/^\/([A-Za-z0-9_-]{3,30})\/?$/);if(m){location.replace("/auth.html?auth=register&ref="+m[1].toLowerCase());}})();</script>
+  <script>(function(){var m=location.pathname.match(/^\/([A-Za-z0-9_-]{3,30})\/?$/);if(m){location.replace("/register?ref="+m[1].toLowerCase());}})();</script>
   <title>Page not found — StayReview</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="icon" href="/favicon.ico" sizes="48x48" />
@@ -32,8 +32,8 @@
         <h1 class="font-serif text-3xl sm:text-4xl font-medium text-forest">This page couldn't be found</h1>
         <p class="text-sm text-muted leading-relaxed">The page you're looking for may have moved or no longer exists. Try one of the links below.</p>
         <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
-          <a href="index.html" class="px-6 py-3.5 rounded-xl bg-forest hover:bg-brass-dark text-white text-xs font-semibold uppercase tracking-wider transition-colors">Back to Home</a>
-          <a href="contact.html" class="px-6 py-3.5 rounded-xl border border-sand bg-ivory hover:bg-parchment text-forest text-xs font-semibold uppercase tracking-wider transition-colors">Contact Support</a>
+          <a href="/" class="px-6 py-3.5 rounded-xl bg-forest hover:bg-brass-dark text-white text-xs font-semibold uppercase tracking-wider transition-colors">Back to Home</a>
+          <a href="/contact" class="px-6 py-3.5 rounded-xl border border-sand bg-ivory hover:bg-parchment text-forest text-xs font-semibold uppercase tracking-wider transition-colors">Contact Support</a>
         </div>
       </div>
     </section>

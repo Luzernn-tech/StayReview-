@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="theme-color" content="#0A0C0B"/>
+<html lang="en"><head>
+<script>(function(){try{var p=location.pathname;if(/\.html$/.test(p)){var c=p.replace(/index\.html$/,"").replace(/\.html$/,"")||"/";history.replaceState(null,"",c+location.search+location.hash)}}catch(e){}})();</script><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="theme-color" content="#0A0C0B"/>
 <title>Malawi desk — StayReview</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet"/>
@@ -13,7 +14,7 @@
 <script>
 (async function(){
 var $=function(i){return document.getElementById(i)},SR=window.SR,sb=SR.sb,esc=MW.esc,me=null,rows=[],flt="pending",full=false,users=[],uq="";
-function hdr(){$("hdr").innerHTML='<header class="mw-top"><div class="mw-top-in"><a class="mw-logo" href="#"><b>S</b>Stay<em>Review</em> <span class="mw-flag">Malawi desk</span></a><div class="mw-right">'+(full?'<a class="mw-btn ghost sm" href="admin.html">Full admin</a>':'')+(me?'<span class="mw-note" style="margin:0">'+esc(me.name)+'</span><button class="mw-btn ghost sm" id="lo">Log out</button>':'')+'</div></div></header>';var l=$("lo");if(l)l.onclick=async function(){await SR.Api.logout();location.reload()}}
+function hdr(){$("hdr").innerHTML='<header class="mw-top"><div class="mw-top-in"><a class="mw-logo" href="#"><b>S</b>Stay<em>Review</em> <span class="mw-flag">Malawi desk</span></a><div class="mw-right">'+(full?'<a class="mw-btn ghost sm" href="/admin">Full admin</a>':'')+(me?'<span class="mw-note" style="margin:0">'+esc(me.name)+'</span><button class="mw-btn ghost sm" id="lo">Log out</button>':'')+'</div></div></header>';var l=$("lo");if(l)l.onclick=async function(){await SR.Api.logout();location.reload()}}
 function gate(msg){hdr();$("root").innerHTML='<div class="mw-card" style="max-width:420px;margin:30px auto"><div class="mw-eyebrow">Malawi desk</div><h2 style="margin:4px 0 6px">Sign in</h2><form id="f"><label class="mw-field"><span>Email</span><input id="e" type="email" required/></label><label class="mw-field"><span>Password</span><input id="p" type="password" required/></label>'+(msg?'<div class="mw-err">'+esc(msg)+'</div>':'')+'<button class="mw-btn" style="width:100%;margin-top:16px">Sign in</button></form></div>';
  $("f").onsubmit=async function(ev){ev.preventDefault();try{await SR.Api.login($("e").value,$("p").value);start()}catch(x){gate(x.message)}}}
 async function load(){var r=await sb.from("mw_payments").select("*").order("created_at",{ascending:false});if(r.error)throw new Error(r.error.message);rows=r.data||[];var u=await sb.rpc("admin_users");users=u.data||[]}

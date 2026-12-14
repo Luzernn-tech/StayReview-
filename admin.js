@@ -1,4 +1,4 @@
-/* StayReview — Admin panel (admin.html).
+/* StayReview — Admin panel (/admin).
    Sections: Overview, Payments, Certifications, Reports, Briefs & slots, Reviewers, Support, Settings.
    All data comes from SR.Admin / SR.Api in core.js. BACKEND SWAP POINT: those become server calls guarded by
    an admin role; this file does not change. */
@@ -257,7 +257,7 @@
   /* ---------- MALAWI (separate desk page) ---------- */
   function malawi() {
     return `${head("Malawi", "Malawi desk")}
-      <div class="adm-card"><p class="adm-muted" style="margin:0 0 14px">Airtel Money payments from Malawi, verified by the Certificate Issuance Officer. You can also confirm payments, change the fee and rate, and give or remove desk access there.</p><a class="btn-primary px-5 py-3 rounded-xl text-xs font-semibold" href="mw-admin.html" style="display:inline-block;text-decoration:none">Open the Malawi desk →</a></div>`;
+      <div class="adm-card"><p class="adm-muted" style="margin:0 0 14px">Airtel Money payments from Malawi, verified by the Certificate Issuance Officer. You can also confirm payments, change the fee and rate, and give or remove desk access there.</p><a class="btn-primary px-5 py-3 rounded-xl text-xs font-semibold" href="/mw-admin" style="display:inline-block;text-decoration:none">Open the Malawi desk →</a></div>`;
   }
 
   /* ---------- OVERVIEW ---------- */
@@ -916,7 +916,7 @@
 
   async function start() {
     const admin = await Admin.currentAdmin();
-    if (!admin) { try { const m = await Api.me(); if (m && m.adminScope === "mw") { location.replace("mw-admin.html"); return; } } catch (e) {} await renderGate(); return; }
+    if (!admin) { try { const m = await Api.me(); if (m && m.adminScope === "mw") { location.replace("/mw-admin"); return; } } catch (e) {} await renderGate(); return; }
     state.admin = admin; $("gate").hidden = true; $("app").hidden = false; $("meName").textContent = admin.name;
     await load(); route();
     let flash = null; try { flash = sessionStorage.getItem("sr_admin_flash"); sessionStorage.removeItem("sr_admin_flash"); } catch (e) {}

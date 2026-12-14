@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>(function(){try{var p=location.pathname;if(/\.html$/.test(p)){var c=p.replace(/index\.html$/,"").replace(/\.html$/,"")||"/";history.replaceState(null,"",c+location.search+location.hash)}}catch(e){}})();</script>
   <meta charset="UTF-8" />
   <script src="country-config.js?v=9"></script><script src="country-sorter.js?v=7"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -108,7 +109,7 @@
         <a href="#earnings" class="hover:text-forest transition-colors">Earnings</a>
         <a href="#how-it-works" class="hover:text-forest transition-colors">How It Works</a>
         <a href="#standards" class="hover:text-forest transition-colors">Reviewer Standards</a>
-        <a href="certification.html" class="hover:text-forest transition-colors">Certification</a>
+        <a href="/certification" class="hover:text-forest transition-colors">Certification</a>
         <a href="#faq" class="hover:text-forest transition-colors">Help</a>
       </nav>
 
@@ -132,7 +133,7 @@
       <a href="#opportunities" class="mobile-nav-link block py-3 px-3 rounded-lg text-sm font-medium text-forest hover:bg-parchment">Opportunities</a>
       <a href="#how-it-works" class="mobile-nav-link block py-3 px-3 rounded-lg text-sm font-medium text-forest hover:bg-parchment">How It Works</a>
       <a href="#standards" class="mobile-nav-link block py-3 px-3 rounded-lg text-sm font-medium text-forest hover:bg-parchment">Reviewer Standards</a>
-      <a href="certification.html" class="mobile-nav-link block py-3 px-3 rounded-lg text-sm font-medium text-forest hover:bg-parchment">Certification</a>
+      <a href="/certification" class="mobile-nav-link block py-3 px-3 rounded-lg text-sm font-medium text-forest hover:bg-parchment">Certification</a>
       <a href="#faq" class="mobile-nav-link block py-3 px-3 rounded-lg text-sm font-medium text-forest hover:bg-parchment">Help</a>
       <div id="mobileAuthArea" class="pt-2 grid grid-cols-2 gap-2"></div>
     </div>
@@ -360,7 +361,7 @@
       <div class="sr-cta max-w-7xl mx-auto text-center flex flex-col items-center gap-5">
         <h2 class="font-serif text-3xl sm:text-5xl font-medium leading-[1.08] tracking-[-0.015em] max-w-2xl">Ready to review your first hotel?</h2>
         <p class="text-base leading-relaxed max-w-lg" style="color:#C9D2C8">Create your account and pay a one-time fee that covers the production of your personalized certificate.</p>
-        <a href="certification.html" class="sr-gold-btn">Start certification</a>
+        <a href="/certification" class="sr-gold-btn">Start certification</a>
       </div>
     </section>
   </main>
@@ -376,7 +377,7 @@
       </div>
       <ul class="flex flex-wrap gap-x-6 gap-y-3 items-start text-muted">
         <li><a href="#opportunities" class="hover:text-forest">Briefs</a></li>
-        <li><a href="certification.html" class="hover:text-forest">Certification</a></li>
+        <li><a href="/certification" class="hover:text-forest">Certification</a></li>
         <li><a href="#faq" class="hover:text-forest">Help</a></li>
         <li><button type="button" data-open-auth="register" class="hover:text-forest">Register</button></li>
         <li><button type="button" data-open-auth="login" class="hover:text-forest">Log In</button></li>
@@ -899,8 +900,12 @@
     const job = jobById(id); if (!job) return;
     const wasSaved = isSaved(id);
     if (isLoggedIn()) {
-      state.data.saved = wasSaved ? state.data.saved.filter(x => x !== id) : [...state.data.saved, id];
-      await Api.setSaved(state.user.id, state.data.saved);
+      const prevSaved = state.data.saved;
+      state.data.saved = wasSaved ? prevSaved.filter(x => x !== id) : [...prevSaved, id];
+      refreshAll();
+      try { await Api.setSaved(state.user.id, state.data.saved); }
+      catch (e) { state.data.saved = prevSaved; refreshAll(); showToast("Could not save. Check your connection and try again."); return; }
+      try { localStorage.removeItem("sr_dash_v1"); } catch (e) {}
     } else {
       if (wasSaved) state.guestSaved.delete(id); else state.guestSaved.add(id);
       LS.set("sr_guest_saved", Array.from(state.guestSaved));
@@ -1131,7 +1136,7 @@
     else if (act === "close") closeOverlay(modal);
     else if (act === "cert") openCert();
     else if (act === "back") goToStep("brief");
-    else if (act === "dashboard") { location.href = "dashboard.html"; }
+    else if (act === "dashboard") { location.href = "/dashboard"; }
     else if (act === "cancel") {
       if (!confirm("Cancel this reservation? You can reserve the brief again later.")) return;
       try { await Api.cancelReservation(state.user.id, job.id); delete state.data.reservations[job.id]; refreshAll(); closeOverlay(modal); showToast("Reservation cancelled"); }
@@ -1155,7 +1160,7 @@
   }
   function openCert() {
     if (!isLoggedIn()) { requireAuth(openCert, "Register or log in to start your Reviewer Certification."); return; }
-    location.href = "certification.html";
+    location.href = "/certification";
   }
   const drawer = $("drawerBackdrop");
 
@@ -1259,7 +1264,7 @@
   function showFormError(id, msg) { const el = $(id); el.textContent = msg; el.classList.remove("hidden"); }
 
   function openAuth(mode, reason) {
-    location.href = "auth.html?auth=" + (mode === "login" ? "login" : "register"); return;
+    location.href = mode === "login" ? "/login" : "/register"; return;
     setAuthMode(mode || "register");
     const r = $("authReason");
     if (reason) { r.textContent = reason; r.classList.remove("hidden"); } else r.classList.add("hidden");
@@ -1281,7 +1286,7 @@
     refreshAll();
     if (NEXT_URL) { location.href = NEXT_URL; return; }
     const pending = state.pendingAction; state.pendingAction = null;
-    if (!pending) { location.href = isNew ? "certification.html" : "dashboard.html"; return; }
+    if (!pending) { location.href = isNew ? "/certification" : "/dashboard"; return; }
     closeOverlay(authModal);
     showToast(isNew ? `Welcome to StayReview, ${user.name.split(" ")[0]}!` : `Welcome back, ${user.name.split(" ")[0]}`);
     if (pending) pending();
@@ -1414,7 +1419,7 @@
     const authBtn = e.target.closest("[data-open-auth]");
     if (authBtn) { closeOverlay(drawer); closeOverlay(legalModal); $("mobileNavDrawer").classList.add("hidden"); openAuth(authBtn.dataset.openAuth); return; }
     const acct = e.target.closest("[data-open-account]");
-    if (acct) { location.href = "dashboard.html"; return; }
+    if (acct) { location.href = "/dashboard"; return; }
     const certBtn = e.target.closest("[data-open-cert]");
     if (certBtn) { $("mobileNavDrawer").classList.add("hidden"); openCert(); return; }
     const legalBtn = e.target.closest("[data-open-legal]");
@@ -1459,7 +1464,7 @@
     for (const el of [legalModal, authModal, modal, drawer]) { if (el.classList.contains("is-open")) { if (el === authModal) closeAuth(); else closeOverlay(el); break; } }
   });
 
-  const NEXT_URL = (() => { const n = new URLSearchParams(location.search).get("next"); return /^[a-z0-9_-]+\.html$/i.test(n || "") ? n : null; })();
+  const NEXT_URL = (() => { let n = new URLSearchParams(location.search).get("next"); n = String(n || "").replace(/\.html$/, ""); return /^[a-z0-9_-]+$/i.test(n) ? "/" + n : null; })();
 
   /* =====================================================================
      INIT
@@ -1497,7 +1502,7 @@
   } catch (e) {}
 })();
 </script>
-  <script>try{var __r=new URLSearchParams(location.search).get("ref");if(__r){localStorage.setItem("sr_ref",__r.toLowerCase().slice(0,40));location.replace("auth.html?auth=register&ref="+encodeURIComponent(__r));}}catch(e){}</script>
+  <script>try{var __r=new URLSearchParams(location.search).get("ref");if(__r){localStorage.setItem("sr_ref",__r.toLowerCase().slice(0,40));location.replace("/register?ref="+encodeURIComponent(__r));}}catch(e){}</script>
   
   <script src="festive.js?v=1" defer></script>
   <script src="guide.js?v=8" defer></script>

@@ -5,7 +5,7 @@
   "use strict";
   var NAPKEY = "sr_guide_nap", LKEY = "sr_guide_lang";
   function napping() { try { var t = Number(localStorage.getItem(NAPKEY)); return !!t && Date.now() < t; } catch (e) { return false; } }
-  var path = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+  var path = (location.pathname.split("/").pop() || "index").toLowerCase(); if (!/\.html$/.test(path)) path += ".html";
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var lang = "en"; try { lang = localStorage.getItem(LKEY) || "en"; } catch (e) {}
 
@@ -242,8 +242,8 @@
 
   /* ---- flows ---- */
   function ctas() {
-    var o = [{ l: S("briefs"), cls: "pri", f: function () { go("#opportunities", "index.html#opportunities"); } }];
-    if (!(path === "dashboard.html")) o.push({ l: S("cert"), f: function () { location.href = "certification.html"; } });
+    var o = [{ l: S("briefs"), cls: "pri", f: function () { go("#opportunities", "/#opportunities"); } }];
+    if (!(path === "dashboard.html")) o.push({ l: S("cert"), f: function () { location.href = "/certification"; } });
     return o;
   }
   function go(hash, url) { close(); if (path === "index.html" || path === "") { var el = document.querySelector(hash); if (el) el.scrollIntoView({ behavior: "smooth" }); } else location.href = url; }
@@ -255,11 +255,11 @@
   }
   var QA_KEYS = ["start", "fee", "refer", "paid", "help"];
   var QA = {
-    start: ["How do I start earning?", "Create an account, pay the one-time certificate fee, and your certificate is issued automatically. Then reserve a brief, write your report, and earn when it's approved. 💰", function () { go("#opportunities", "index.html#opportunities"); }, "See briefs"],
+    start: ["How do I start earning?", "Create an account, pay the one-time certificate fee, and your certificate is issued automatically. Then reserve a brief, write your report, and earn when it's approved. 💰", function () { go("#opportunities", "/#opportunities"); }, "See briefs"],
     fee: ["What does the fee cover?", "It covers the production of your personalized certificate, with your name and a unique ID. It's paid once.", null],
-    refer: ["How do referrals work?", "Everyone gets a personal link in their dashboard. You earn 40% of the certificate fee when someone you invite pays, 15% for their invites, and 5% for the next level. 🤝", function () { location.href = "dashboard.html#referrals"; }, "Open my link"],
+    refer: ["How do referrals work?", "Everyone gets a personal link in their dashboard. You earn 50% of the certificate fee when someone you invite pays, 20% for their invites, and 10% for the next level. 🤝", function () { location.href = "dashboard.html#referrals"; }, "Open my link"],
     paid: ["When do I get paid?", "Rewards are credited to your balance once your report is approved. Withdraw from the Payouts page when you reach the minimum.", function () { location.href = "dashboard.html#payouts"; }, "Go to payouts"],
-    help: ["I need help", "Tell our team what's wrong and we'll reply by email.", function () { location.href = "dashboard.html#support"; }, "Contact support"]
+    help: ["I need help", "Tell our team what's wrong and we'll reply by email.", function () { location.href = "/dashboard#support"; }, "Contact support"]
   };
   function ask(k) {
     var q = QA[k], o = []; if (q[2]) o.push({ l: q[3], cls: "pri", f: q[2] });

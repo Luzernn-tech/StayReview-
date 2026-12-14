@@ -9,7 +9,7 @@
   var d = new Date(), m = d.getMonth();
   var on = m === 11 || (m === 0 && d.getDate() <= 6) || /[?&]noel=1/.test(location.search);
   if (!on) return;
-  var path = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+  var path = (location.pathname.split("/").pop() || "index").toLowerCase(); if (!/\.html$/.test(path)) path += ".html";
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   var css = ".srf-strip{position:relative;z-index:46;background:linear-gradient(90deg,#7C1722 0%,#13261D 38%,#13261D 62%,#7C1722 100%);color:#F7EFD9;font-family:'DM Sans',system-ui,sans-serif;font-size:12.5px;line-height:1.4;text-align:center;padding:8px 40px;border-bottom:1px solid rgba(217,185,130,.55)}" +
@@ -71,7 +71,7 @@
   function go() {
     var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
     strip();
-    if (path === "index.html" || path === "") {
+    if (path === "/" || path === "") {
       var hero = document.getElementById("home"), cta = document.querySelector("#cta .sr-cta");
       if (hero) { hero.style.position = hero.style.position || "relative"; lights(hero); snow(hero); }
       if (cta) ornaments(cta);

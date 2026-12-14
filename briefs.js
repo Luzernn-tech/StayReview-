@@ -494,7 +494,7 @@
     ]
   }
 ];
-  /* Admin changes (admin.html) are saved under "sr_admin_config" and applied here.
+  /* Admin changes (/admin) are saved under "sr_admin_config" and applied here.
      BACKEND: these become rows in the briefs and settings tables. */
   (function applyAdminConfig() {
     let cfg = null;

@@ -12,11 +12,11 @@ var STEPS = function (n, a) { var l = a || ["Pay", "Confirm", "Certificate"]; re
   function auth() {
     var a = $("authArea");
     if (user) { a.innerHTML = '<button type="button" id="lo" class="text-xs font-semibold text-muted">Log out</button>'; $("lo").onclick = async function () { await Api.logout(); location.reload(); }; }
-    else a.innerHTML = '<a href="auth.html?auth=login&next=certification.html" class="text-xs font-semibold text-forest">Log in</a>';
+    else a.innerHTML = '<a href="/login?next=certification" class="text-xs font-semibold text-forest">Log in</a>';
   }
   function loggedOut() {
     body.innerHTML = '<div class="pc">' + badge() + '<h1>Create your account to continue</h1><p class="pc-sub">Register, pay the one-time fee, and your certificate is issued as soon as payment is confirmed.</p>' + STEPS(0) +
-      '<a class="pc-btn" href="auth.html?auth=register&next=certification.html">Create account</a><p class="pc-hint" style="text-align:center">Already have one? <a class="pc-link" href="auth.html?auth=login&next=certification.html">Log in</a></p></div>';
+      '<a class="pc-btn" href="/register?next=certification">Create account</a><p class="pc-hint" style="text-align:center">Already have one? <a class="pc-link" href="/login?next=certification">Log in</a></p></div>';
   }
   function card() {
     var live = !!SR.Payments.isLive, price = SR.priceText(true);
@@ -31,7 +31,7 @@ var STEPS = function (n, a) { var l = a || ["Pay", "Confirm", "Certificate"]; re
     $("refGo").onclick = async function () { var v = $("refIn").value.trim(); if (v.length < 4) { $("refMsg").textContent = "Enter the order ID from your receipt."; return; } $("refMsg").textContent = "Checking…"; var ok = await claim(v); $("refMsg").textContent = ok ? "" : "We could not find that payment yet."; };
   }
   async function claim(ref) {
-    try { var r = await SR.sb.rpc("claim_paid_certificate", { p_ref: ref || null }); if (r.error) throw r.error; if (r.data && r.data.certified) { clearInterval(timer); location.href = "dashboard.html"; return true; } } catch (e) {}
+    try { var r = await SR.sb.rpc("claim_paid_certificate", { p_ref: ref || null }); if (r.error) throw r.error; if (r.data && r.data.certified) { clearInterval(timer); location.href = "/dashboard"; return true; } } catch (e) {}
     return false;
   }
   function start() { if (waiting) return; waiting = true; var n = 0; timer = setInterval(async function () { n++; if (await claim()) return; if (n > 180) { clearInterval(timer); waiting = false; } }, 4000); }

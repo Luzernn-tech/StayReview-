@@ -18,7 +18,7 @@
       var s = Math.floor(d / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), c = s % 60;
       bar.innerHTML = '<span class="srl-dot"></span><span>🚀 <b>StayReview launches at midnight</b> · 00:00 Kenya time</span><span class="srl-t"><span>' + two(h) + '<small>h</small></span><span>' + two(m) + '<small>m</small></span><span>' + two(c) + '<small>s</small></span></span><button type="button" class="srl-x" aria-label="Dismiss">×</button>';
     } else {
-      bar.innerHTML = '<span class="srl-dot"></span><span>🎉 <b>StayReview is live!</b> Create your account and start earning from 5-star hotel reviews.</span><a class="srl-b" href="auth.html?auth=register">Get started</a><button type="button" class="srl-x" aria-label="Dismiss">×</button>';
+      bar.innerHTML = '<span class="srl-dot"></span><span>🎉 <b>StayReview is live!</b> Create your account and start earning from 5-star hotel reviews.</span><a class="srl-b" href="/register">Get started</a><button type="button" class="srl-x" aria-label="Dismiss">×</button>';
     }
     bar.querySelector(".srl-x").onclick = function () { bar.remove(); clearInterval(iv); try { sessionStorage.setItem("sr_launch_x", "1"); } catch (e) {} };
   }

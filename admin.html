@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>(function(){try{var p=location.pathname;if(/\.html$/.test(p)){var c=p.replace(/index\.html$/,"").replace(/\.html$/,"")||"/";history.replaceState(null,"",c+location.search+location.hash)}}catch(e){}})();</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#1D231E" />
@@ -22,7 +23,7 @@
   <link rel="stylesheet" href="admin.css?v=20261209d" />
   <link rel="stylesheet" href="premium.css?v=20261209" />
   <link rel="stylesheet" href="panel.css?v=20261206" />
-  <link rel="stylesheet" href="admin-dark.css?v=3" />
+  <link rel="stylesheet" href="admin-dark.css?v=4" />
 </head>
 <body class="selection:bg-brass/20 selection:text-forest">
   <noscript><div style="padding:24px;text-align:center;font-family:sans-serif;background:#EFECE4;">The admin panel needs JavaScript. Please enable it and reload the page.</div></noscript>
@@ -34,7 +35,7 @@
   <div id="app" class="adm-shell" hidden>
     <div id="scrim" class="adm-scrim" data-act="menu-close"></div>
     <aside id="side" class="adm-side" aria-label="Admin navigation">
-      <a href="admin.html#overview" class="adm-brand">
+      <a href="/admin#overview" class="adm-brand">
         <span class="adm-mark">S</span>
         <span class="adm-word">Stay<span>Review</span></span>
       </a>
@@ -44,7 +45,7 @@
       <div class="adm-me">
         <div id="meName" class="font-bold text-white"></div>
         <div>Admin · signed in</div>
-        <div class="adm-me-links"><a href="index.html">View site</a><button type="button" data-act="logout">Log out</button></div>
+        <div class="adm-me-links"><a href="/">View site</a><button type="button" data-act="logout">Log out</button></div>
       </div>
     </aside>
     <script>

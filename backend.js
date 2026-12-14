@@ -109,7 +109,7 @@
       return true;
     },
     async requestPasswordReset(email) {
-      const res = await sb.auth.resetPasswordForEmail(String(email || "").trim(), { redirectTo: new URL("reset.html", location.href).href });
+      const res = await sb.auth.resetPasswordForEmail(String(email || "").trim(), { redirectTo: new URL("/reset", location.href).href });
       if (res.error && /rate limit|too many|security/i.test(res.error.message)) return { sent: false, reason: "Please wait a minute before asking for another link." };
       return { sent: true };   // same answer whether or not the account exists
     },

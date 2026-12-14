@@ -10,11 +10,11 @@
   var S = window.SITE || {};
 
   var NAV = [
-    { href: "index.html#opportunities", label: "Opportunities" },
-    { href: "index.html#how-it-works", label: "How It Works" },
-    { href: "about.html", label: "About" },
-    { href: "index.html#faq", label: "FAQ" },
-    { href: "contact.html", label: "Contact" }
+    { href: "/#opportunities", label: "Opportunities" },
+    { href: "/#how-it-works", label: "How It Works" },
+    { href: "/about", label: "About" },
+    { href: "/#faq", label: "FAQ" },
+    { href: "/contact", label: "Contact" }
   ];
 
   function headerHtml() {
@@ -28,18 +28,18 @@
     return (
       '<header class="sticky top-0 z-40 bg-alabaster/92 backdrop-blur-md border-b border-sand/80">' +
       '<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">' +
-      '<a href="index.html" class="flex items-center gap-2.5 group focus:outline-none">' +
+      '<a href="/" class="flex items-center gap-2.5 group focus:outline-none">' +
       '<span class="w-8 h-8 rounded-full bg-forest text-brass-light flex items-center justify-center font-serif text-lg font-semibold group-hover:bg-brass-dark group-hover:text-white transition-colors">S</span>' +
       '<span class="font-serif text-2xl sm:text-[26px] font-semibold tracking-tight text-forest">Stay<span class="text-brass">Review</span></span>' +
       "</a>" +
       '<nav class="hidden lg:flex items-center gap-8 text-[13px] font-medium text-muted" aria-label="Primary Navigation">' + desktop + "</nav>" +
       '<div class="flex items-center gap-2.5 sm:gap-3">' +
-      '<a href="contact.html" class="hidden sm:inline-flex items-center px-5 py-2.5 rounded-lg bg-forest hover:bg-brass-dark text-white text-xs font-semibold tracking-wide transition-all shadow-sm">Contact Support</a>' +
+      '<a href="/contact" class="hidden sm:inline-flex items-center px-5 py-2.5 rounded-lg bg-forest hover:bg-brass-dark text-white text-xs font-semibold tracking-wide transition-all shadow-sm">Contact Support</a>' +
       '<button type="button" id="innerMenuBtn" class="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg border border-sand bg-ivory text-forest hover:bg-parchment transition-colors" aria-expanded="false" aria-controls="innerMobileNav" aria-label="Toggle navigation menu">' +
       '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" /></svg>' +
       "</button></div></div>" +
       '<div id="innerMobileNav" class="hidden lg:hidden bg-alabaster border-b border-sand px-4 pt-3 pb-6 space-y-1">' + mobile +
-      '<div class="pt-2"><a href="contact.html" class="block text-center w-full py-3.5 px-4 rounded-lg bg-forest text-white text-xs font-semibold uppercase tracking-wider">Contact Support</a></div>' +
+      '<div class="pt-2"><a href="/contact" class="block text-center w-full py-3.5 px-4 rounded-lg bg-forest text-white text-xs font-semibold uppercase tracking-wider">Contact Support</a></div>' +
       "</div></header>"
     );
   }
@@ -52,7 +52,7 @@
       '<div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/10">' +
       // Brand + support
       '<div class="md:col-span-5 space-y-4">' +
-      '<a href="index.html" class="font-serif text-2xl font-semibold tracking-tight text-white">Stay<span class="text-brass-light">Review</span></a>' +
+      '<a href="/" class="font-serif text-2xl font-semibold tracking-tight text-white">Stay<span class="text-brass-light">Review</span></a>' +
       '<p class="text-xs text-parchment/70 leading-relaxed max-w-sm">An editorial hospitality evaluation and hotel interior assessment catalogue. Built for discerning observers and independent reviewers worldwide.</p>' +
       '<div class="pt-2 space-y-1.5 text-xs text-parchment/80">' +
       '<div class="text-[11px] font-bold uppercase tracking-wider text-brass-light">Support</div>' +
@@ -62,28 +62,28 @@
       // Explore
       '<div class="md:col-span-2 space-y-3"><h4 class="text-xs font-bold uppercase tracking-wider text-brass-light">Explore</h4>' +
       '<ul class="space-y-2 text-xs text-parchment/75">' +
-      '<li><a href="index.html#opportunities" class="' + link + '">Opportunities</a></li>' +
-      '<li><a href="index.html#how-it-works" class="' + link + '">How It Works</a></li>' +
-      '<li><a href="index.html#standards" class="' + link + '">Reviewer Standards</a></li>' +
-      '<li><a href="index.html#faq" class="' + link + '">FAQ &amp; Payouts</a></li></ul></div>' +
+      '<li><a href="/#opportunities" class="' + link + '">Opportunities</a></li>' +
+      '<li><a href="/#how-it-works" class="' + link + '">How It Works</a></li>' +
+      '<li><a href="/#standards" class="' + link + '">Reviewer Standards</a></li>' +
+      '<li><a href="/#faq" class="' + link + '">FAQ &amp; Payouts</a></li></ul></div>' +
       // Company
       '<div class="md:col-span-2 space-y-3"><h4 class="text-xs font-bold uppercase tracking-wider text-brass-light">Company</h4>' +
       '<ul class="space-y-2 text-xs text-parchment/75">' +
-      '<li><a href="about.html" class="' + link + '">About Us</a></li>' +
-      '<li><a href="contact.html" class="' + link + '">Contact</a></li></ul></div>' +
+      '<li><a href="/about" class="' + link + '">About Us</a></li>' +
+      '<li><a href="/contact" class="' + link + '">Contact</a></li></ul></div>' +
       // Legal
       '<div class="md:col-span-3 space-y-3"><h4 class="text-xs font-bold uppercase tracking-wider text-brass-light">Legal</h4>' +
       '<ul class="space-y-2 text-xs text-parchment/75">' +
-      '<li><a href="terms.html" class="' + link + '">Terms &amp; Conditions</a></li>' +
-      '<li><a href="privacy.html" class="' + link + '">Privacy Policy</a></li>' +
-      '<li><a href="cookies.html" class="' + link + '">Cookie Policy</a></li></ul></div>' +
+      '<li><a href="/terms" class="' + link + '">Terms &amp; Conditions</a></li>' +
+      '<li><a href="/privacy" class="' + link + '">Privacy Policy</a></li>' +
+      '<li><a href="/cookies" class="' + link + '">Cookie Policy</a></li></ul></div>' +
       "</div>" +
       '<div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-parchment/60">' +
       '<span>© <span id="currentYear">' + new Date().getFullYear() + '</span> StayReview Hospitality Assessments. All rights reserved.</span>' +
       '<span class="flex items-center gap-4">' +
-      '<a href="terms.html" class="' + link + '">Terms</a>' +
-      '<a href="privacy.html" class="' + link + '">Privacy</a>' +
-      '<a href="cookies.html" class="' + link + '">Cookies</a></span>' +
+      '<a href="/terms" class="' + link + '">Terms</a>' +
+      '<a href="/privacy" class="' + link + '">Privacy</a>' +
+      '<a href="/cookies" class="' + link + '">Cookies</a></span>' +
       "</div></div></footer>"
     );
   }
@@ -127,8 +127,8 @@
     el.className = "fixed bottom-4 left-4 right-4 sm:right-auto sm:max-w-md z-50 bg-ivory border border-sand rounded-2xl shadow-floating p-5";
     el.innerHTML =
       '<p class="text-xs text-muted leading-relaxed">We don\'t use advertising or tracking cookies. This site loads fonts, styles and images from third-party services, which can see your IP address. See our ' +
-      '<a href="privacy.html" class="underline text-brass-dark font-semibold">Privacy Policy</a> and ' +
-      '<a href="cookies.html" class="underline text-brass-dark font-semibold">Cookie Policy</a>.</p>' +
+      '<a href="/privacy" class="underline text-brass-dark font-semibold">Privacy Policy</a> and ' +
+      '<a href="/cookies" class="underline text-brass-dark font-semibold">Cookie Policy</a>.</p>' +
       '<button type="button" class="mt-3 px-4 py-2 rounded-lg bg-forest hover:bg-brass-dark text-white text-xs font-semibold transition-colors">Got it</button>';
     el.querySelector("button").addEventListener("click", function () {
       try { localStorage.setItem("sr_notice_ack", "1"); } catch (e) {}

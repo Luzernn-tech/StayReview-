@@ -42,7 +42,7 @@
     document.body.appendChild(o); document.documentElement.style.overflow = "hidden";
     var logo = '<div style="display:flex;align-items:center;gap:10px;margin-bottom:18px"><span style="width:34px;height:34px;border-radius:99px;background:#98C46E;color:#0F1A06;display:grid;place-items:center;font:600 19px \'Playfair Display\',serif">S</span><span style="font:600 24px \'Playfair Display\',Georgia,serif">Stay<span style="color:#98C46E">Review</span></span></div>';
     var btnCss = "margin-top:14px;width:100%;padding:15px;border:0;border-radius:14px;font:700 14px 'DM Sans',sans-serif;letter-spacing:.04em;cursor:pointer;background:#98C46E;color:#0F1A06";
-    var login = '<div style="text-align:center;margin-top:16px;font-size:13px;color:#D9D4C6">Already have an account? <a href="auth.html?auth=login" style="color:#98C46E;font-weight:700;text-decoration:underline">Log in</a></div>';
+    var login = '<div style="text-align:center;margin-top:16px;font-size:13px;color:#D9D4C6">Already have an account? <a href="/login" style="color:#98C46E;font-weight:700;text-decoration:underline">Log in</a></div>';
     function finish() { try { sessionStorage.setItem("sr_gate_ok", "1"); } catch (e) {} document.documentElement.style.overflow = ""; location.reload(); }
 
     function stepCountry() {

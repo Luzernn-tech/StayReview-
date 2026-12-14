@@ -42,6 +42,10 @@ const ICONS = {"overview": "M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-
       return { id, r, title: r.title || b.title || "Brief " + id, code: r.code || b.code || "", reward: r.reward != null ? r.reward : (b.reward || 0), image: b.image, mode: b.mode, brief: b };
     }).sort((a, b) => new Date(b.r.createdAt) - new Date(a.r.createdAt));
   }
+  function savedBriefs() {
+    const res = state.data.reservations || {};
+    return (state.data.saved || []).map(id => ({ id, b: brief(id) })).filter(x => x.b).map(x => ({ id: String(x.id), b: x.b, reserved: !!res[x.id] || !!res[String(x.id)] }));
+  }
   function totals() {
     const list = reservations(), sum = (st) => list.filter(x => x.r.status === st).reduce((t, x) => t + x.reward, 0);
     return { balance: sum("approved"), pending: sum("submitted"), reservedValue: sum("reserved"), n: { reserved: list.filter(x => x.r.status === "reserved").length, submitted: list.filter(x => x.r.status === "submitted").length, approved: list.filter(x => x.r.status === "approved").length }, list };
@@ -56,7 +60,7 @@ const ICONS = {"overview": "M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-
   function renderNav() {
     const tab = ([id, label]) => `<a href="#${id}" class="${MOBILE_TABS.includes(id) ? "" : "m-hide"}" ${state.section === id ? 'aria-current="page"' : ""}>${svg(id)}<span>${id === "reservations" ? "Briefs" : id === "overview" ? "Home" : label}</span></a>`;
     const all = SECTIONS.map(tab);
-    const fab = `<a href="index.html#opportunities" class="dash-fab" aria-label="Browse briefs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></a>`;
+    const fab = `<a href="/#opportunities" class="dash-fab" aria-label="Browse briefs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></a>`;
     all.splice(2, 0, fab);
     $("dashNav").innerHTML = all.join("");
   }
@@ -76,10 +80,10 @@ const ICONS = {"overview": "M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-
   function certBanner() {
     const st = certStatus(), c = state.data.cert;
     const m = {
-      none: ["Complete Reviewer Certification", "Certification unlocks reservations and reports. Pay the one-time " + priceText(true) + " certificate fee, which covers your personalized certificate.", "Start Certification", "certification.html"],
-      in_progress: ["Continue your certification", "Your progress is saved. Pick up where you left off.", "Continue", "certification.html"],
-      pending_review: ["Verifying your payment", "We are verifying your payment, usually in about 10 minutes. This updates by itself.", "View status", "certification.html"],
-      rejected: ["Your application needs changes", (c && c.decisionNote) || "Your application needs a few changes. You can start a new application whenever you are ready.", "View details", "certification.html"],
+      none: ["Complete Reviewer Certification", "Certification unlocks reservations and reports. Pay the one-time " + priceText(true) + " certificate fee, which covers your personalized certificate.", "Start Certification", "/certification"],
+      in_progress: ["Continue your certification", "Your progress is saved. Pick up where you left off.", "Continue", "/certification"],
+      pending_review: ["Verifying your payment", "We are verifying your payment, usually in about 10 minutes. This updates by itself.", "View status", "/certification"],
+      rejected: ["Your application needs changes", (c && c.decisionNote) || "Your application needs a few changes. You can start a new application whenever you are ready.", "View details", "/certification"],
       certified: ["You are a Certified Reviewer", "Certificate ID " + ((c && c.certificateId) || "—") + ". You can reserve briefs and submit reports.", "View certificate", "#certificate"]
     }[st];
     const dark = st === "certified";
@@ -94,7 +98,7 @@ const ICONS = {"overview": "M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-
     return card(`
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div><div class="text-[10px] font-bold uppercase tracking-wider text-muted">Your level</div><h2 class="font-serif text-xl text-forest">Level ${c.level.level} · ${esc(c.level.name)}</h2></div>
-        <a href="index.html#opportunities" class="btn-ghost px-4 py-2 rounded-lg text-xs font-semibold">Browse opportunities</a>
+        <a href="/#opportunities" class="btn-ghost px-4 py-2 rounded-lg text-xs font-semibold">Browse opportunities</a>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         ${bar("Open reservations", c.open, c.maxOpen)}
@@ -110,32 +114,33 @@ const ICONS = {"overview": "M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-
     const st = certStatus(), cert = state.data.cert, certified = st === "certified";
     const list = reservations().slice(0, 6);
     const ref = state.ref;
-    const refLink = ref && ref.username ? location.origin + "/" + ref.username : "";
+    const refLink = ref && ref.username ? location.origin + "/register?ref=" + ref.username : "";
     const earnedRef = ref ? (ref.levels || []).reduce((a, l) => a + Number(l.earned || 0), 0) : 0;
     const certCard = certified
       ? `<div class="dh-card lime"><div class="row"><h3>Certified Reviewer</h3><span class="dh-btn" style="background:rgba(15,26,6,.12);color:#0F1A06">Active</span></div><div class="big">${esc((cert && cert.certificateId) || "—")}</div><div class="row"><div><div class="sm">Level ${window.SR.Opportunities.capacity(state.data).level.level}</div><b>${esc(state.user.name)}</b></div><a class="dh-btn" href="#certificate">Certificate</a></div></div>`
-      : `<div class="dh-card lime"><div class="row"><h3>Get started</h3></div><div class="big" style="font:700 20px/1.25 'DM Sans',sans-serif;letter-spacing:0;word-break:normal">Pay the one-time fee and your certificate is issued.</div><div class="row"><div><div class="sm">One-time fee</div><b>${priceText(true)}</b></div><a class="dh-btn" href="certification.html">Pay &amp; start</a></div></div>`;
+      : `<div class="dh-card lime"><div class="row"><h3>Get started</h3></div><div class="big" style="font:700 20px/1.25 'DM Sans',sans-serif;letter-spacing:0;word-break:normal">Pay the one-time fee and your certificate is issued.</div><div class="row"><div><div class="sm">One-time fee</div><b>${priceText(true)}</b></div><a class="dh-btn" href="/certification">Pay &amp; start</a></div></div>`;
     const refCard = `<div class="dh-card lav"><div class="row"><h3>Invite &amp; earn</h3></div><div class="big" style="font:700 20px/1.25 'DM Sans',sans-serif;letter-spacing:0;word-break:normal">Earn from every reviewer you bring, 3 levels deep.</div><div class="row"><div><div class="sm">Referral earnings</div><b>${usd(earnedRef)}</b></div><a class="dh-btn" href="#referrals">Invite</a></div></div>`;
     const chip = (href, label, p) => `<a class="dh-chip" href="${href}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg>${label}</a>`;
     const rows = list.length ? list.map(x => `<div class="dh-row" data-act="open-res" data-id="${esc(x.id)}"><div class="thumb">${x.image ? `<img src="${esc(x.image)}" alt="" loading="lazy" onerror="this.remove()">` : esc((x.title || "B")[0])}</div><div style="min-width:0"><div class="t">${esc(x.title)}</div><div class="s">${esc(x.code)} · ${esc(fmtDate(x.r.date))} · ${({reserved:"Reserved",submitted:"In review",approved:"Approved",rejected:"Needs changes"})[x.r.status] || ""}</div></div><div class="a ${x.r.status === "approved" ? "g" : ""}">${x.r.status === "approved" ? "+" : ""}${usd(x.reward)}</div></div>`).join("")
-      : `<div class="dh-empty">${certified ? "No reservations yet." : "Reservations open once you have your certificate."}<br>${certified ? `<a href="index.html#opportunities">Browse briefs</a>` : `<a href="certification.html">Pay &amp; start</a>`}</div>`;
+      : `<div class="dh-empty">${certified ? "No reservations yet." : "Reservations open once you have your certificate."}<br>${certified ? `<a href="/#opportunities">Browse briefs</a>` : `<a href="/certification">Pay &amp; start</a>`}</div>`;
     main.innerHTML = `
       <div class="dh-top"><div><div class="dh-hi">Welcome back</div><div class="dh-name">${first}</div></div><a href="#profile" class="dh-av" aria-label="Profile">${esc((state.user.name || "S")[0].toUpperCase())}</a></div>
       <div class="dh-lab">Total balance</div>
       <div class="dh-bal">${bal[0]}${bal[1] ? `<small>.${bal[1]}</small>` : ""}</div>
-      <div class="dh-act">${chip("#payouts", "Withdraw", "M12 19V5M5 12l7-7 7 7")}${chip("#referrals", "Invite", "M16 11a4 4 0 10-8 0 4 4 0 008 0zM4 21a8 8 0 0116 0")}${chip("index.html#opportunities", "Briefs", "M4 6h16M4 12h16M4 18h10")}${chip("#earnings", "Earnings", "M3 17l6-6 4 4 8-8")}</div>
+      <div class="dh-act">${chip("#payouts", "Withdraw", "M12 19V5M5 12l7-7 7 7")}${chip("#referrals", "Invite", "M16 11a4 4 0 10-8 0 4 4 0 008 0zM4 21a8 8 0 0116 0")}${chip("/#opportunities", "Briefs", "M4 6h16M4 12h16M4 18h10")}${chip("#earnings", "Earnings", "M3 17l6-6 4 4 8-8")}</div>
       <div class="dh-cards">${certCard}${refCard}</div>
       <div class="dh-tiles">
         <div class="dh-tile"><div class="ic" style="background:rgba(183,241,91,.16);color:var(--d-lime)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg></div><div class="v">${t.n.approved}</div><div class="l">Approved reports</div></div>
         <div class="dh-tile"><div class="ic" style="background:rgba(185,178,247,.18);color:var(--d-lav)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div class="v">${t.n.submitted}</div><div class="l">In review · ${usd(t.pending)}</div></div>
       </div>
+      ${savedBriefs().length ? `<div class="dh-sheet"><h2>Saved briefs <a href="#reservations" data-act="show-saved">${savedBriefs().length} saved</a></h2>${savedBriefs().slice(0, 3).map(x => `<div class="dh-row" data-act="show-saved"><div class="thumb">${x.b.image ? `<img src="${esc(x.b.image)}" alt="" loading="lazy" onerror="this.remove()">` : esc((x.b.title || "B")[0])}</div><div style="min-width:0"><div class="t">${esc(x.b.title || "Brief")}</div><div class="s">${esc(x.b.code || "")}</div></div><div class="amt">${money(x.b.reward || 0)}</div></div>`).join("")}</div>` : ""}
       <div class="dh-sheet"><h2>Latest activity <a href="#reservations">See all</a></h2>${rows}</div>`;
   }
 
   function renderReferrals(main) {
     const r = state.ref;
     if (!r) { main.innerHTML = `<div class="sk" style="height:160px"></div><div class="sk" style="height:120px;margin-top:12px"></div>`; loadRef(); return; }
-    const link = r.username ? location.origin + "/" + r.username : "";
+    const link = r.username ? location.origin + "/register?ref=" + r.username : "";
     const lv = state.rfLevel || 1, tab = state.rfTab || "active";
     const total = (r.levels || []).reduce((a, l) => a + Number(l.earned || 0), 0);
     const all = (r.recent || []).filter(x => x.level === lv);
@@ -161,13 +166,22 @@ const ICONS = {"overview": "M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-
   /* ---------- reservations + reports ---------- */
   function renderReservations(main) {
     const t = totals();
-    const filters = [["all", "All"], ["reserved", "Reserved"], ["submitted", "In review"], ["approved", "Approved"]];
-    const list = t.list.filter(x => state.filter === "all" || x.r.status === state.filter);
+    const sv = savedBriefs();
+    const filters = [["all", "All"], ["saved", "Saved" + (sv.length ? " (" + sv.length + ")" : "")], ["reserved", "Reserved"], ["submitted", "In review"], ["approved", "Approved"]];
+    const list = state.filter === "saved" ? [] : t.list.filter(x => state.filter === "all" || x.r.status === state.filter);
     main.innerHTML = `
       ${heading("Work", "Reservations & reports", "Reserve briefs on the main site, then submit your report here.")}
       <div class="flex gap-2 overflow-x-auto no-scrollbar">${filters.map(([id, label]) => `<button type="button" data-act="filter" data-id="${id}" class="shrink-0 px-3.5 py-1.5 rounded-full border text-[11px] font-semibold ${state.filter === id ? "bg-forest text-white border-forest" : "bg-ivory text-forest border-sand hover:border-brass"}">${label}</button>`).join("")}</div>
-      ${list.length ? list.map(resCard).join("") : card(`<div class="text-center py-8 space-y-2"><p class="font-serif text-lg text-forest">Nothing here yet</p><p class="text-xs text-muted max-w-sm mx-auto leading-relaxed">${isCertified() ? "Reserve a brief to see it here." : "You need to be a Certified Reviewer before you can reserve briefs."}</p>
-        <a href="${isCertified() ? "index.html#opportunities" : "certification.html"}" class="btn-primary inline-block px-5 py-2.5 rounded-lg text-xs font-semibold mt-2">${isCertified() ? "Browse opportunities" : "Get certified"}</a></div>`)}`;
+      ${state.filter === "saved" ? savedList(sv) : list.length ? list.map(resCard).join("") : card(`<div class="text-center py-8 space-y-2"><p class="font-serif text-lg text-forest">Nothing here yet</p><p class="text-xs text-muted max-w-sm mx-auto leading-relaxed">${isCertified() ? "Reserve a brief to see it here." : "You need to be a Certified Reviewer before you can reserve briefs."}</p>
+        <a href="${isCertified() ? "/#opportunities" : "/certification"}" class="btn-primary inline-block px-5 py-2.5 rounded-lg text-xs font-semibold mt-2">${isCertified() ? "Browse opportunities" : "Get certified"}</a></div>`)}`;
+  }
+
+  function savedList(sv) {
+    if (!sv.length) return card(`<div class="text-center py-8 space-y-2"><p class="font-serif text-lg text-forest">No saved briefs</p><p class="text-xs text-muted max-w-sm mx-auto leading-relaxed">Tap the bookmark on any brief to keep it here.</p><a href="/#opportunities" class="btn-primary inline-block px-5 py-2.5 rounded-lg text-xs font-semibold mt-2">Browse briefs</a></div>`);
+    return sv.map(x => card(`<div class="flex items-center gap-3.5">
+        ${x.b.image ? `<img src="${esc(x.b.image)}" alt="" class="w-14 h-14 rounded-lg object-cover shrink-0" onerror="this.style.display='none'" />` : ""}
+        <div class="flex-1 min-w-0"><div class="text-[10px] font-mono text-muted">${esc(x.b.code || "")}</div><h3 class="font-serif text-base text-forest leading-snug truncate">${esc(x.b.title || "Brief " + x.id)}</h3><div class="text-[11px] text-muted mt-0.5">Reward ${money(x.b.reward || 0)}${x.reserved ? " · Reserved" : ""}</div></div>
+        <div class="flex flex-col gap-1.5 shrink-0">${x.reserved ? "" : `<a href="/#opportunities" class="btn-primary px-3 py-2 rounded-lg text-[11px] font-semibold text-center">Reserve</a>`}<button type="button" data-act="unsave" data-id="${esc(x.id)}" class="btn-ghost px-3 py-2 rounded-lg text-[11px] font-semibold">Remove</button></div></div>`)).join("");
   }
 
   function resCard(x) {
@@ -308,7 +322,7 @@ const ICONS = {"overview": "M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-
       ${certified ? `<div class="flex flex-col sm:flex-row gap-2.5">
         <button type="button" data-act="print-cert" class="btn-primary px-6 py-3 rounded-xl text-xs font-semibold uppercase tracking-wider">Print / Save as PDF</button>
         <button type="button" data-act="download-cert" class="btn-ghost px-6 py-3 rounded-xl text-xs font-semibold uppercase tracking-wider">Download image (SVG)</button>
-      </div>` : card(`<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3"><p class="text-xs text-muted leading-relaxed">Status: <strong class="text-forest">${{ none: "Not started", in_progress: "In progress", pending_review: "Verifying", rejected: "Needs changes" }[certStatus()]}</strong></p><a href="certification.html" class="btn-primary text-center px-5 py-2.5 rounded-lg text-xs font-semibold">${certStatus() === "none" ? "Start certification" : "Open certification"}</a></div>`)}`;
+      </div>` : card(`<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3"><p class="text-xs text-muted leading-relaxed">Status: <strong class="text-forest">${{ none: "Not started", in_progress: "In progress", pending_review: "Verifying", rejected: "Needs changes" }[certStatus()]}</strong></p><a href="/certification" class="btn-primary text-center px-5 py-2.5 rounded-lg text-xs font-semibold">${certStatus() === "none" ? "Start certification" : "Open certification"}</a></div>`)}`;
     const opts = certified ? { name: state.user.name, id: c.certificateId, date: fmtDate(c.issuedAt || c.decidedAt) } : { sample: true };
     const area = $("certPrintArea");
     const draw = () => { try { SRCertificate.mount(area, opts); } catch (e) { area.innerHTML = `<p class="p-5 text-xs text-muted leading-relaxed">The certificate could not be drawn on this page (${esc(e.message)}). Please reload, or contact support and we will send it to you.</p>`; } };
@@ -371,6 +385,13 @@ const ICONS = {"overview": "M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-
     const b = e.target.closest("[data-act]"); if (!b) return;
     const act = b.dataset.act, id = b.dataset.id;
     if (act === "filter") { state.filter = id; render(); }
+    else if (act === "show-saved") { state.filter = "saved"; go("reservations"); }
+    else if (act === "unsave") {
+      const prev = state.data.saved || [];
+      state.data.saved = prev.filter(x => String(x) !== String(id)); render();
+      try { await Api.setSaved(state.user.id, state.data.saved); persist(); toast("Removed from saved"); }
+      catch (err) { state.data.saved = prev; render(); toast("Could not update. Try again."); }
+    }
     else if (act === "toggle-res") { state.open = String(state.open) === String(id) ? null : id; render(); }
     else if (act === "open-res") { state.open = id; state.filter = "all"; go("reservations"); }
     else if (act === "cancel-res") {
@@ -393,7 +414,7 @@ const ICONS = {"overview": "M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-
     }
     else if (act === "delete-account") {
       if (!confirm("Delete your account, certification, reservations and reports? This cannot be undone.")) return;
-      await Api.deleteAccount(state.user.id); location.href = "index.html";
+      await Api.deleteAccount(state.user.id); location.href = "/";
     }
   });
 
@@ -476,11 +497,21 @@ const ICONS = {"overview": "M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-
 
   document.addEventListener("click", (ev) => { const b = ev.target.closest("[data-act=copy-ref]"); if (!b) return; const v = b.dataset.v; (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => toast("Link copied"), () => { toast(v); }); });
   document.addEventListener("click", (ev) => { const l = ev.target.closest("[data-rf-level]"), t = ev.target.closest("[data-rf-tab]"); if (!l && !t) return; if (l) state.rfLevel = +l.dataset.rfLevel; if (t) state.rfTab = t.dataset.rfTab; render(); });
-  $("logoutBtn").addEventListener("click", async () => { await Api.logout(); location.href = "index.html"; });
+  $("logoutBtn").addEventListener("click", async () => { await Api.logout(); location.href = "/"; });
   window.addEventListener("hashchange", () => go(location.hash.replace("#", "")));
 
   /* ---------- init ---------- */
   const CK = "sr_dash_v1";
+  function persist() { try { localStorage.setItem(CK, JSON.stringify({ user: state.user, data: state.data, bal: state.bal, tickets: [] })); } catch (e) {} }
+  /* pick up changes made on the main site (saves, reservations) when the tab is shown again */
+  let lastSync = Date.now();
+  async function resync() {
+    if (!state.user || Date.now() - lastSync < 4000) return; lastSync = Date.now();
+    const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+    try { const d = await Api.getData(state.user.id); state.data = d; persist(); render(); } catch (e) {}
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) resync(); });
+  window.addEventListener("focus", resync); window.addEventListener("pageshow", resync);
   function start() {
     $("whoami").textContent = state.user.name;
     const q = new URLSearchParams(location.search).get("support");
@@ -497,13 +528,13 @@ const ICONS = {"overview": "M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-
       if (!me) {
         try { localStorage.removeItem(CK); } catch (e) {}
         $("dashMain").removeAttribute("data-loading");
-        $("dashMain").innerHTML = `<div class="dh-sheet" style="text-align:center;padding:28px"><h1 style="font:700 20px 'DM Sans'">Please log in</h1><p class="dh-empty">Your dashboard shows your own briefs and earnings.</p><a href="auth.html?next=dashboard.html" class="dh-btn" style="padding:12px 22px;display:inline-block">Log in</a></div>`;
+        $("dashMain").innerHTML = `<div class="dh-sheet" style="text-align:center;padding:28px"><h1 style="font:700 20px 'DM Sans'">Please log in</h1><p class="dh-empty">Your dashboard shows your own briefs and earnings.</p><a href="auth.html?next=/dashboard" class="dh-btn" style="padding:12px 22px;display:inline-block">Log in</a></div>`;
         return;
       }
       state.user = me;
       const [data, tickets, bal] = await Promise.all([Api.getData(me.id), Api.listTickets(me.id).catch(() => []), Api.getBalance(me.id).catch(() => null)]);
       state.data = data; state.tickets = tickets; state.bal = bal;
-      try { localStorage.setItem(CK, JSON.stringify({ user: me, data, bal, tickets: [] })); } catch (e) {}
+      persist();
       start();
       /* background: pick up a paid certificate, make sure the user has a referral link, attach a referrer */
       (async () => {

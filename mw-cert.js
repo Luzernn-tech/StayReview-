@@ -31,7 +31,7 @@ var STEPS = function (n, a) { var l = a || ["Pay", "Confirm", "Certificate"]; re
       body.innerHTML = '<div class="pc"><div class="pc-badge">Malawi</div><h1>Payment verified</h1><p class="pc-sub">Issuing your certificate…</p>' + STEPS(3) + '</div>';
       var cl = await SR.sb.rpc("mw_claim", { p_token: t });
       if (cl.error) { busy = false; body.innerHTML = '<div class="pc"><div class="pc-err">' + MW.esc(cl.error.message) + '</div></div>'; return true; }
-      MW.token.clear(); location.href = "dashboard.html"; return true;
+      MW.token.clear(); location.href = "/dashboard"; return true;
     }
     if (s === "rejected") { clearInterval(T); note = (r.data && r.data.note) || "We could not confirm this payment."; MW.token.clear(); draw(); return true; }
     if (s === "pending") {

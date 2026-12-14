@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>(function(){try{var p=location.pathname;if(/\.html$/.test(p)){var c=p.replace(/index\.html$/,"").replace(/\.html$/,"")||"/";history.replaceState(null,"",c+location.search+location.hash)}}catch(e){}})();</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#0B1F18" />
@@ -34,7 +35,7 @@ input:focus,select:focus{border-color:#00A36C;box-shadow:0 0 0 3px rgba(0,163,10
 </head>
 <body>
 <div class="hero">
-  <a class="logo" href="index.html"><i>S</i>StayReview</a>
+  <a class="logo" href="/"><i>S</i>StayReview</a>
   <h1>Review top hotels.<br>Earn <b>real money.</b></h1>
   <p>Paid straight to your mobile money or bank.</p>
 </div>
@@ -63,7 +64,7 @@ try{fetch("https://yunqduvpojkxcjgxadco.supabase.co/rest/v1/rpc/referrer_name",{
     <div class="pw"><input id="rPw" type="password" autocomplete="new-password" placeholder="******" /><button type="button" data-eye>Show</button></div><div class="hint">Minimum 6 characters</div>
     <label for="rPw2">Confirm password <i>*</i></label><input id="rPw2" type="password" autocomplete="new-password" placeholder="******" />
     <label for="rCountry">Country <i>*</i></label><select id="rCountry" autocomplete="off"></select>
-    <label class="chk"><input id="rTerms" type="checkbox" /><span>By creating an account you agree to our <a href="index.html#terms">Terms &amp; Conditions</a> and <a href="index.html#privacy">Privacy Policy</a></span></label>
+    <label class="chk"><input id="rTerms" type="checkbox" /><span>By creating an account you agree to our <a href="/#terms">Terms &amp; Conditions</a> and <a href="/#privacy">Privacy Policy</a></span></label>
     <div id="rErr" class="err"></div>
     <button class="btn" id="rBtn" type="submit">Create Account</button>
     <div class="alt">Already have an account? <a href="#login" data-go="login">Sign In</a></div>
@@ -79,11 +80,11 @@ try{fetch("https://yunqduvpojkxcjgxadco.supabase.co/rest/v1/rpc/referrer_name",{
 document.addEventListener("DOMContentLoaded",function(){
   var $=function(i){return document.getElementById(i)}, Api=window.SR.Api, qs=new URLSearchParams(location.search);
   var qref=(qs.get("ref")||"").toLowerCase().replace(/[^a-z0-9_-]/g,"").slice(0,40); if(qref){try{localStorage.setItem("sr_ref",qref)}catch(e){}}
-  var next=qs.get("next")||""; if(!/^[a-z0-9_\-]+\.html(#[\w-]*)?$/i.test(next)) next="";
-  function mode(m){ $("loginForm").classList.toggle("hide",m!=="login"); $("regForm").classList.toggle("hide",m!=="register"); document.title=(m==="login"?"Sign in":"Sign up")+" — StayReview"; try{history.replaceState(null,"","#"+m)}catch(e){} window.scrollTo(0,0); }
+  var next=(qs.get("next")||"").replace(/\.html/,""); if(!/^[a-z0-9_\-]+(#[\w-]*)?$/i.test(next)) next=""; else next="/"+next;
+  function mode(m){ $("loginForm").classList.toggle("hide",m!=="login"); $("regForm").classList.toggle("hide",m!=="register"); document.title=(m==="login"?"Sign in":"Sign up")+" — StayReview"; try{history.replaceState(null,"",(window.AUTH_MODE?(m==="login"?"/login":"/register"):location.pathname)+location.search)}catch(e){} window.scrollTo(0,0); }
   document.addEventListener("click",function(e){var g=e.target.closest("[data-go]"); if(g){e.preventDefault();mode(g.dataset.go)} var b=e.target.closest("[data-eye]"); if(b){var i=b.previousElementSibling;i.type=i.type==="password"?"text":"password";b.textContent=i.type==="password"?"Show":"Hide"}});
   window.addEventListener("pageshow",function(){$("rCountry").value=""});
-  mode(location.hash==="#register"||qs.get("auth")==="register"?"register":"login");
+  mode(location.hash==="#register"||qs.get("auth")==="register"||window.AUTH_MODE==="register"?"register":"login");
   /* countries */
   var cc=window.COUNTRY_CONFIG||{}, names=Object.keys(cc).map(function(k){return [k,cc[k].name]}).filter(function(x){return x[1]}).sort(function(a,b){return a[1].localeCompare(b[1])});
   var saved=""; try{saved=localStorage.getItem("sr_country")||""}catch(e){}
@@ -94,9 +95,9 @@ document.addEventListener("DOMContentLoaded",function(){
   async function after(user,isNew){
     try{ var r=localStorage.getItem("sr_ref"); if(r){ await window.SR.sb.rpc("set_referrer",{p_username:r}); localStorage.removeItem("sr_ref"); } }catch(e){}
     try{ sessionStorage.setItem("sr_gate_ok","1") }catch(e){}
-    if(user&&user.isAdmin&&!isNew){ location.href="admin.html"; return; }
-    if(user&&user.adminScope==="mw"){ location.href="mw-admin.html"; return; }
-    location.href = isNew ? "certification.html" : (next||"dashboard.html");
+    if(user&&user.isAdmin&&!isNew){ location.href="/admin"; return; }
+    if(user&&user.adminScope==="mw"){ location.href="/mw-admin"; return; }
+    location.href = isNew ? "/certification" : (next||"/dashboard");
   }
   $("loginForm").addEventListener("submit",async function(e){
     e.preventDefault(); show("lErr",""); var em=$("lEmail").value.trim(), pw=$("lPw").value;
@@ -105,7 +106,7 @@ document.addEventListener("DOMContentLoaded",function(){
     try{ var u=await Api.login(em,pw); await after(u,false); }catch(x){ show("lErr",x.message||"Could not sign in."); b.disabled=false; b.textContent="Sign in"; }
   });
   $("forgot").addEventListener("click",async function(e){ e.preventDefault(); show("lErr",""); var em=$("lEmail").value.trim(); if(!em){show("lErr","Type your email above first, then tap Forgot password.");return}
-    try{ await window.SR.sb.auth.resetPasswordForEmail(em,{redirectTo:new URL("reset.html",location.href).href}); $("lOk").textContent="If that email has an account, a reset link is on its way."; $("lOk").style.display="block"; }catch(x){ show("lErr",x.message||"Could not send the link."); } });
+    try{ await window.SR.sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+"/reset"}); $("lOk").textContent="If that email has an account, a reset link is on its way."; $("lOk").style.display="block"; }catch(x){ show("lErr",x.message||"Could not send the link."); } });
   $("regForm").addEventListener("submit",async function(e){
     e.preventDefault(); show("rErr","");
     var name=$("rName").value.trim(), em=$("rEmail").value.trim(), pw=$("rPw").value, c=$("rCountry").value;

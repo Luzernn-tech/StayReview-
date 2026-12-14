@@ -42,3 +42,16 @@ label,.adm-card a{color:inherit}
 .btn-primary{background:#98C46E!important;background-image:none!important;color:#0F1A06!important;box-shadow:none!important;border-radius:14px!important;font-weight:700}
 #gate .font-serif,.font-serif{font-family:"DM Sans",sans-serif!important}
 label,.alabel,.field-label{color:#B9C2BB!important}
+/* slim reviewer list on phones */
+@media (max-width:899px){
+.tbl-rev{max-height:68vh;overflow-y:auto}
+.tbl-rev .tr:not(.head){grid-template-columns:minmax(0,1fr) auto!important;gap:1px 10px!important;padding:9px 14px!important;align-items:center}
+.tbl-rev .tr .lbl{display:none!important}
+.tbl-rev .tr .full{grid-column:1!important;grid-row:1 / span 2}
+.tbl-rev .tr .full b{font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbl-rev .tr .full small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
+.tbl-rev .tr .cell:nth-child(2){grid-column:2;grid-row:1;justify-self:end}
+.tbl-rev .tr .cell:nth-child(2) .chip,.tbl-rev .tr .cell:nth-child(2) span:not(.lbl){font-size:10px;padding:2px 8px}
+.tbl-rev .tr .cell:nth-child(5){grid-column:2;grid-row:2;justify-self:end;font-size:12px;color:#8E9891}
+.tbl-rev .tr .cell:nth-child(3),.tbl-rev .tr .cell:nth-child(4){display:none}
+}

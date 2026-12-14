@@ -369,14 +369,14 @@
   /* Where "Contact support" goes from a public page (the ticket form lives on the dashboard). */
   function contactSupport(topic) {
     const uid = (LS.get("sr_session", null) || {}).userId;
-    if (uid) { location.href = "dashboard.html?support=" + encodeURIComponent(topic || "") + "#support"; return; }
+    if (uid) { location.href = "/dashboard?support=" + encodeURIComponent(topic || "") + "#support"; return; }
     if (CERT_CONFIG.supportEmail) { location.href = "mailto:" + CERT_CONFIG.supportEmail + "?subject=" + encodeURIComponent("StayReview support: " + (topic || "")); return; }
-    location.href = "auth.html?auth=login&next=dashboard.html";
+    location.href = "/login?next=dashboard";
   }
 
 
   /* =======================================================================
-     ADMIN — cross-user actions for the admin panel (admin.html).
+     ADMIN — cross-user actions for the admin panel (/admin).
      Everything here runs in the browser against localStorage, so it only sees accounts created in
      THIS browser, and the admin check is a placeholder, not real security.
      BACKEND SWAP POINT: each method becomes a server call guarded by an admin role (Row Level Security /

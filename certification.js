@@ -65,8 +65,8 @@
         <h3 class="font-serif text-2xl text-forest">Log in to begin</h3>
         <p class="text-sm text-muted max-w-md mx-auto leading-relaxed">Certification is tied to your StayReview account so your progress is saved. Register or log in, and you will come straight back here.</p>
         <div class="flex flex-col sm:flex-row gap-2.5 justify-center pt-2">
-          <a href="auth.html?auth=register&next=certification.html" class="btn-primary px-6 py-3.5 rounded-xl text-xs font-semibold uppercase tracking-wider">Register</a>
-          <a href="auth.html?auth=login&next=certification.html" class="btn-ghost px-6 py-3.5 rounded-xl text-xs font-semibold uppercase tracking-wider">Log In</a>
+          <a href="/register?next=certification" class="btn-primary px-6 py-3.5 rounded-xl text-xs font-semibold uppercase tracking-wider">Register</a>
+          <a href="/login?next=certification" class="btn-ghost px-6 py-3.5 rounded-xl text-xs font-semibold uppercase tracking-wider">Log In</a>
         </div>
       </div>`;
   }
@@ -137,7 +137,7 @@
         <li class="flex items-center gap-3">${dot("active", 2)}<div><div class="text-xs font-semibold text-forest">Payment being verified</div><div class="text-[11px] text-muted">${p ? "Reference " + esc(p.ref) : "Checking your payment"}</div></div></li>
         <li class="flex items-center gap-3">${dot("todo", 3)}<div><div class="text-xs font-semibold text-muted">Certificate issued</div><div class="text-[11px] text-muted">Reserve briefs as soon as it appears</div></div></li>
       </ol>
-      <a href="dashboard.html" class="btn-ghost block text-center w-full py-3.5 rounded-xl text-xs font-semibold uppercase tracking-wider">Go to Dashboard</a>`;
+      <a href="/dashboard" class="btn-ghost block text-center w-full py-3.5 rounded-xl text-xs font-semibold uppercase tracking-wider">Go to Dashboard</a>`;
     stopVerifyTimers();
     verifyTimer = setInterval(() => { const bar = $("verifyBar"); if (!bar) return stopVerifyTimers(); const q = verifyProgress(); bar.style.width = q.pct + "%"; $("verifyLabel").textContent = q.label; }, 1000);
     pollTimer = setInterval(async () => {
@@ -153,8 +153,8 @@
         <p class="text-sm text-muted max-w-md mx-auto leading-relaxed">Your certificate is ready. You can now reserve briefs, submit reports and earn rewards for approved work.</p>
       </div>
       <div class="flex flex-col sm:flex-row gap-2.5">
-        <a href="dashboard.html#certificate" class="btn-ghost text-center flex-1 py-3.5 rounded-xl text-xs font-semibold uppercase tracking-wider">View Certificate</a>
-        <a href="dashboard.html" class="btn-primary text-center flex-1 py-3.5 rounded-xl text-xs font-semibold uppercase tracking-wider">Open My Dashboard →</a>
+        <a href="/dashboard#certificate" class="btn-ghost text-center flex-1 py-3.5 rounded-xl text-xs font-semibold uppercase tracking-wider">View Certificate</a>
+        <a href="/dashboard" class="btn-primary text-center flex-1 py-3.5 rounded-xl text-xs font-semibold uppercase tracking-wider">Open My Dashboard →</a>
       </div>`;
   }
 
@@ -218,8 +218,8 @@
         <button type="button" id="logoutBtn" class="btn-ghost px-3.5 py-2.5 rounded-lg text-xs font-semibold">Log Out</button>`;
       $("logoutBtn").addEventListener("click", async () => { await Api.logout(); location.reload(); });
     } else {
-      area.innerHTML = `<a href="auth.html?auth=login&next=certification.html" class="btn-ghost px-4 py-2.5 rounded-lg text-xs font-semibold">Log In</a>
-        <a href="auth.html?auth=register&next=certification.html" class="btn-primary px-4 py-2.5 rounded-lg text-xs font-semibold">Register</a>`;
+      area.innerHTML = `<a href="/login?next=certification" class="btn-ghost px-4 py-2.5 rounded-lg text-xs font-semibold">Log In</a>
+        <a href="/register?next=certification" class="btn-primary px-4 py-2.5 rounded-lg text-xs font-semibold">Register</a>`;
     }
   }
 
