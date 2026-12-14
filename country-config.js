@@ -19,7 +19,7 @@ window.COUNTRY_CONFIG = {
   GH: { name: "Ghana",    currency: "GHS", fee: 50,    usdRate: 11,   method: "chariow" },
   NG: { name: "Nigeria", currency: "NGN", fee: 6500, usdRate: 1500, method: "chariow" },
   RW: { name: "Rwanda", currency: "RWF", fee: 6000, usdRate: 1450, method: "chariow" },
-  ZM: { name: "Zambia", currency: "ZMW", fee: 120, usdRate: 27, method: "chariow" },
+  ZM: { name: "Zambia", currency: "ZMW", fee: 100, usdRate: 27, method: "chariow" },
   ZA: { name: "South Africa", currency: "ZAR", fee: 80, usdRate: 18, method: "chariow" },
   DEFAULT: { name: "Global", currency: "USD", fee: 1, usdRate: 1, method: "chariow" }
 };
