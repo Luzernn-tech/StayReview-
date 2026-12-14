@@ -53,6 +53,10 @@ input:focus,select:focus{border-color:#00A36C;box-shadow:0 0 0 3px rgba(0,163,10
   <form id="regForm" class="hide" novalidate>
     <h2>Sign Up</h2><p class="sub">Create your free account, pay the certificate fee once, then start earning.</p>
     <div id="refNote" class="ref hide"></div>
+<script>(function(){var n=document.getElementById("refNote"),r="";try{var q=new URLSearchParams(location.search).get("ref");r=(q||localStorage.getItem("sr_ref")||"").toLowerCase().replace(/[^a-z0-9_-]/g,"").slice(0,40);if(q&&r)localStorage.setItem("sr_ref",r)}catch(e){}
+if(!r)return;var c="";try{c=localStorage.getItem("sr_rn_"+r)||""}catch(e){}
+n.textContent="Invited by "+(c||r.charAt(0).toUpperCase()+r.slice(1));n.classList.remove("hide");
+try{fetch("https://yunqduvpojkxcjgxadco.supabase.co/rest/v1/rpc/referrer_name",{method:"POST",headers:{"Content-Type":"application/json",apikey:"sb_publishable_x9_jdinrOvaKbAJbT4wb0g_qc0bjGsV"},body:JSON.stringify({p_username:r})}).then(function(x){return x.json()}).then(function(d){if(typeof d==="string"&&d){n.textContent="Invited by "+d;try{localStorage.setItem("sr_rn_"+r,d)}catch(e){}}}).catch(function(){})}catch(e){}})();</script>
     <label for="rName">Full name <i>*</i></label><input id="rName" autocomplete="name" placeholder="Your full name" />
     <label for="rEmail">Email <i>*</i></label><input id="rEmail" type="email" autocomplete="email" placeholder="Enter email address" />
     <label for="rPw">Password <i>*</i></label>
@@ -86,7 +90,6 @@ document.addEventListener("DOMContentLoaded",function(){
   $("rCountry").innerHTML='<option value="">Select your country</option>'+names.map(function(n){return '<option value="'+n[0]+'"'+""+'>'+n[1]+'</option>'}).join("")+'<option value="OTHER">Other country</option>';
   /* referrer */
   var ref=""; try{ref=localStorage.getItem("sr_ref")||""}catch(e){}
-  if(ref&&window.SR.sb){ window.SR.sb.rpc("referrer_name",{p_username:ref}).then(function(r){ if(r&&r.data){$("refNote").textContent="Invited by "+r.data;$("refNote").classList.remove("hide")} }).catch(function(){}); }
   function show(id,msg){var e=$(id);e.textContent=msg;e.style.display=msg?"block":"none"}
   async function after(user,isNew){
     try{ var r=localStorage.getItem("sr_ref"); if(r){ await window.SR.sb.rpc("set_referrer",{p_username:r}); localStorage.removeItem("sr_ref"); } }catch(e){}
