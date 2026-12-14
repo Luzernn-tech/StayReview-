@@ -508,7 +508,7 @@ const ICONS = {"overview": "M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-
   async function resync() {
     if (!state.user || Date.now() - lastSync < 4000) return; lastSync = Date.now();
     const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
-    try { const d = await Api.getData(state.user.id); state.data = d; persist(); render(); } catch (e) {}
+    try { const d = await Api.getData(state.user.id); state.data = d; await refreshBalance(); persist(); render(); } catch (e) {} try { await loadRef(); } catch (e) {}
   }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) resync(); });
   window.addEventListener("focus", resync); window.addEventListener("pageshow", resync);
