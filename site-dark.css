@@ -1,0 +1,74 @@
+/* StayReview dark fintech skin for homepage + info pages (matches dashboard / auth) */
+body.dk{--d-bg:#0A0C0B;--d-s1:#141816;--d-s2:#1B201D;--d-line:rgba(255,255,255,.08);--d-tx:#F1F4EE;--d-mu:#8E9891;--d-g:#98C46E;--d-ink:#0F1A06;
+background:#0A0C0B!important;color:#F1F4EE!important;font-family:'DM Sans',sans-serif}
+body.dk .font-serif{font-family:'DM Sans',sans-serif!important;letter-spacing:-.02em}
+body.dk .text-forest,body.dk .text-charcoal{color:var(--d-tx)!important}
+body.dk .text-muted,body.dk .text-sage{color:var(--d-mu)!important}
+body.dk .text-brass-dark,body.dk .text-brass,body.dk .text-brass-light{color:var(--d-g)!important}
+body.dk .border-sand,body.dk .border-sand\/80,body.dk .divide-sand>*{border-color:var(--d-line)!important}
+body.dk .bg-ivory,body.dk .bg-white{background:var(--d-s1)!important;color:var(--d-tx)}
+body.dk .bg-ivory\/80{background:rgba(20,24,22,.8)!important}
+body.dk .bg-alabaster,body.dk .bg-alabaster\/95{background:rgba(10,12,11,.92)!important}
+body.dk .bg-parchment,body.dk .bg-sand,body.dk .hover\:bg-parchment:hover,body.dk .hover\:bg-ivory:hover{background:var(--d-s2)!important}
+body.dk section.bg-parchment,body.dk section.bg-ivory,body.dk section.bg-alabaster{background:var(--d-bg)!important}
+body.dk .bg-forest,body.dk .bg-forest\/75{background:#1B2A20!important}
+body.dk .bg-charcoal\/90{background:var(--d-s2)!important}
+body.dk .bg-brass,body.dk .bg-brass-dark,body.dk .bg-brass\/90{background:var(--d-g)!important;background-image:none!important;color:var(--d-ink)!important}
+body.dk .bg-brass *,body.dk .bg-brass-dark *{color:inherit!important}
+body.dk .bg-brass\/15,body.dk .bg-brass\/10{background:rgba(152,196,110,.14)!important}
+body.dk .border-brass,body.dk .border-brass\/40{border-color:rgba(152,196,110,.5)!important}
+body.dk .border-white\/15{border-color:rgba(255,255,255,.12)!important}
+body.dk .text-parchment\/70,body.dk .text-parchment\/80{color:#B9C2BB!important}
+body.dk .hover\:text-forest:hover{color:#fff!important}
+body.dk .btn-primary{background:var(--d-g)!important;color:var(--d-ink)!important;border:0!important;font-weight:700}
+body.dk .btn-primary:hover:not(:disabled){background:#aed682!important}
+body.dk .field{background:var(--d-s2);border-color:var(--d-line);color:var(--d-tx)}
+body.dk .field:focus{border-color:var(--d-g)}
+body.dk .field-label{color:var(--d-tx)}
+body.dk input,body.dk select,body.dk textarea{background:var(--d-s2);color:var(--d-tx);border-color:var(--d-line)}
+body.dk ::placeholder{color:#6b756e}
+body.dk .selection\:bg-brass\/20 ::selection{background:rgba(152,196,110,.3)}
+/* header */
+body.dk header.sticky{background:rgba(10,12,11,.9)!important;border-color:var(--d-line)!important;backdrop-filter:blur(14px)}
+body.dk .sr-logo{background:var(--d-g)!important;color:var(--d-ink)!important}
+body.dk #mobileNavDrawer{background:#0F1210!important;border-color:var(--d-line)!important}
+/* hero */
+body.dk .sr-hero{background:radial-gradient(800px 460px at 85% -10%,rgba(152,196,110,.16),transparent 60%),radial-gradient(600px 420px at 0% 100%,rgba(169,165,217,.10),transparent 60%),#0A0C0B!important}
+body.dk .sr-hero h1{color:#F1F4EE}
+body.dk [style*="#E6CB98"]{color:var(--d-g)!important}
+body.dk .sr-hero #heroCtas>:first-child{background:var(--d-g)!important;background-image:none!important;color:var(--d-ink)!important;border:0}
+body.dk .sr-hero #heroCtas>:not(:first-child){border-color:rgba(255,255,255,.25)}
+body.dk .sr-badge{background:rgba(152,196,110,.12)!important;color:var(--d-g)!important;border:1px solid rgba(152,196,110,.3)!important}
+body.dk .sr-hero [style*="linear-gradient(145deg,rgba(217,185,130"]{background:linear-gradient(145deg,rgba(152,196,110,.35),rgba(152,196,110,.04))!important}
+/* dark bands: how it works / earnings */
+body.dk #how-it-works.bg-forest,body.dk #how-it-works{background:#0F1210!important;background-image:radial-gradient(700px 420px at 100% 0%,rgba(152,196,110,.10),transparent 62%)!important}
+body.dk #how-it-works .bg-charcoal\/90{background:var(--d-s1)!important;background-image:none!important;border-color:var(--d-line)!important}
+body.dk .sr-earn{background:linear-gradient(160deg,#17201A,#101412)!important;box-shadow:0 0 0 1px rgba(152,196,110,.22)!important}
+body.dk .sr-chip{border-color:rgba(255,255,255,.2);color:#D6DDD6}
+body.dk .sr-chip.is-on{background:var(--d-g)!important;color:var(--d-ink)!important}
+body.dk .sr-chip:hover{border-color:var(--d-g)}
+/* cards */
+body.dk #opportunityGrid>article{background:var(--d-s1)!important;border:1px solid var(--d-line)!important;border-radius:22px;box-shadow:none!important}
+body.dk #opportunityGrid>article:hover{border-color:rgba(152,196,110,.4)!important}
+body.dk details,body.dk .rounded-2xl.bg-ivory,body.dk .rounded-xl.bg-ivory{border-color:var(--d-line)}
+/* sample card in hero (inline light colours) */
+body.dk [style*="background:#FBF8F1"]{background:var(--d-s1)!important;color:var(--d-tx)!important}
+body.dk [style*="background:#F0EADB"]{background:var(--d-s2)!important}
+body.dk [style*="background:#E6DFCC"]{background:rgba(255,255,255,.1)!important}
+body.dk [style*="color:#5E665F"]{color:var(--d-mu)!important}
+body.dk [style*="color:#7D6443"]{color:var(--d-g)!important}
+body.dk [style*="color:#1D231E"]{color:var(--d-tx)!important}
+body.dk [style*="background:#fff"]{background:var(--d-s1)!important}
+body.dk .img-fallback{background:linear-gradient(135deg,#1B201D,#2a3a2c 60%,#98C46E)}
+/* footer */
+body.dk .sr-footer{background:#070908!important;border-top:1px solid var(--d-line)!important;color:var(--d-mu)}
+body.dk .sr-footer a{color:#B9C2BB}
+body.dk .sr-footer a:hover{color:var(--d-g)}
+body.dk .sr-footer h3,body.dk .sr-footer h4{color:var(--d-tx)!important}
+/* modals / prose pages */
+body.dk .modal-panel,body.dk .drawer-panel{background:var(--d-s1)!important;color:var(--d-tx)}
+body.dk .prose,body.dk .prose p,body.dk .prose li{color:#C3CCC4}
+body.dk .prose h1,body.dk .prose h2,body.dk .prose h3,body.dk .prose strong{color:var(--d-tx)}
+body.dk a.underline{color:var(--d-g)}
+body.dk .shadow-editorial,body.dk .shadow-sm,body.dk .shadow-md,body.dk .shadow-lg{box-shadow:none!important}
+body.dk .bg-red-50,body.dk .bg-amber-50,body.dk .bg-green-50{background:var(--d-s2)!important}
