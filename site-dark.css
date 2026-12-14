@@ -72,3 +72,28 @@ body.dk .prose h1,body.dk .prose h2,body.dk .prose h3,body.dk .prose strong{colo
 body.dk a.underline{color:var(--d-g)}
 body.dk .shadow-editorial,body.dk .shadow-sm,body.dk .shadow-md,body.dk .shadow-lg{box-shadow:none!important}
 body.dk .bg-red-50,body.dk .bg-amber-50,body.dk .bg-green-50{background:var(--d-s2)!important}
+/* ---- overrides for homepage light components (beat home.css / premium.css) ---- */
+html body.dk{background-color:#0A0C0B!important;background-image:none!important}
+body.dk::before,body.dk::after{display:none!important}
+body.dk .bg-ivory,body.dk .bg-white{background-image:none!important;background-color:var(--d-s1)!important;border-color:var(--d-line)!important;box-shadow:none!important}
+body.dk .sr-trust{background:#0F1210!important;border-bottom:1px solid var(--d-line)!important;color:var(--d-mu)!important}
+body.dk .sr-kicker,body.dk .text-brass-dark.uppercase{color:var(--d-g)!important}
+body.dk .sr-step{background:var(--d-s1)!important;border:1px solid var(--d-line)!important;box-shadow:none!important}
+body.dk .sr-step:hover{border-color:rgba(152,196,110,.4)!important}
+body.dk .sr-step-ic{background:rgba(152,196,110,.14)!important;color:var(--d-g)!important}
+body.dk .sr-step-n{color:rgba(255,255,255,.12)!important}
+body.dk .sr-step h3,body.dk .sr-step .text-forest{color:var(--d-tx)!important}
+body.dk .sr-step p{color:var(--d-mu)!important}
+body.dk #howCta a,body.dk #howCta button,body.dk .sr-gold-btn,body.dk #certification a.bg-brass,body.dk header .btn-primary{background:var(--d-g)!important;background-image:none!important;color:var(--d-ink)!important;box-shadow:none!important;border:0!important}
+body.dk #opportunityGrid article{background:var(--d-s1)!important;border:1px solid var(--d-line)!important;box-shadow:none!important}
+body.dk #opportunityGrid article button[data-view-id]{background:var(--d-g)!important;background-image:none!important;color:var(--d-ink)!important;font-weight:700}
+body.dk #opportunityGrid article button[data-view-id].bg-parchment{background:var(--d-s2)!important;color:var(--d-tx)!important}
+body.dk #opportunityGrid article .bg-brass{background:var(--d-g)!important;background-image:none!important}
+body.dk .sr-cta{background:radial-gradient(600px 300px at 50% 0%,rgba(152,196,110,.18),transparent 70%),#101512!important;border:1px solid rgba(152,196,110,.28)!important;color:var(--d-tx)}
+body.dk #certification .bg-forest{background:#101512!important;background-image:none!important}
+body.dk .sr-footer{background:#070908!important;border-top:1px solid var(--d-line)!important}
+body.dk .btn-ghost{background:transparent!important;color:var(--d-tx)!important;border-color:var(--d-line)!important}
+body.dk .adm-card{background:var(--d-s1)!important;background-image:none!important}
+body.dk h1,body.dk h2,body.dk h3{color:var(--d-tx)}
+body.dk .sr-hero h1{color:#F1F4EE}
+body.dk{scrollbar-color:#2a332d #0A0C0B}
