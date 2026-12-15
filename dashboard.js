@@ -68,8 +68,10 @@ const ICONS = {"overview": "M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-
     all.splice(2, 0, fab);
     $("dashNav").innerHTML = all.join("");
   }
-  function go(section) {
+  function go(section, fromHash) {
     state.section = SECTIONS.some(s => s[0] === section) ? section : "overview";
+    /* keep the address in step with the screen, so tapping the same tab again (or Home after an in-page jump) always works */
+    if (!fromHash && location.hash !== "#" + state.section) { try { history.pushState(null, "", "#" + state.section); } catch (e) {} }
     renderNav(); render();
     window.scrollTo({ top: 0 });
   }
@@ -513,7 +515,14 @@ const ICONS = {"overview": "M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-
   document.addEventListener("click", (ev) => { const b = ev.target.closest("[data-act=copy-ref]"); if (!b) return; const v = b.dataset.v; (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => toast("Link copied"), () => { toast(v); }); });
   document.addEventListener("click", (ev) => { const l = ev.target.closest("[data-rf-level]"), t = ev.target.closest("[data-rf-tab]"); if (!l && !t) return; if (l) state.rfLevel = +l.dataset.rfLevel; if (t) state.rfTab = t.dataset.rfTab; render(); });
   $("logoutBtn").addEventListener("click", async () => { await Api.logout(); location.href = "/"; });
-  window.addEventListener("hashchange", () => go(location.hash.replace("#", "")));
+  window.addEventListener("hashchange", () => go(location.hash.replace("#", ""), true));
+  window.addEventListener("popstate", () => go(location.hash.replace("#", "") || "overview", true));
+  /* in-page tabs: handle the tap ourselves instead of relying on the hash changing */
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
+    const id = a.getAttribute("href").slice(1); if (!SECTIONS.some(x => x[0] === id)) return;
+    e.preventDefault(); go(id);
+  });
 
   /* ---------- init ---------- */
   const CK = "sr_dash_v1";

@@ -18,9 +18,9 @@
 <script>
 (async function(){
 var $=function(i){return document.getElementById(i)},SR=window.SR;$("hdr").innerHTML=MW.header("");
-await MW.loadCfg();var me=await SR.Api.me();if(!me){location.href="mw-join.html?login=1";return}
+await MW.loadCfg();var me=await SR.Api.me();if(!me){location.href="/login?next=mw-certificate";return}
 var d=await SR.Api.getData(me.id),c=d.cert;
-if(!c||c.status!=="certified"||!c.mw){$("cert").innerHTML='<p style="padding:20px">No Malawi certificate on this account. <a href="mw.html">Get certified</a>.</p>';return}
+if(!c||c.status!=="certified"||!c.mw){$("cert").innerHTML='<p style="padding:20px">No Malawi certificate on this account. <a href="/certification">Get certified</a>.</p>';return}
 var dt=new Date(c.issuedAt||c.decidedAt).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
 var svg=MW.certSvg({name:me.name,id:c.certificateId,date:dt,officer:c.mw.officer,role:c.mw.role});
 $("cert").innerHTML=svg;
