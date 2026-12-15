@@ -6,6 +6,10 @@
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  /* withdrawal helpers: balances are stored in USD; in local mode the user types local currency */
+  const wdRate = () => (window.SR && SR.localMode && window.SR_REGION && SR_REGION.cfg && SR_REGION.cfg.usdRate) ? Number(SR_REGION.cfg.usdRate) : 1;
+  const wdCur = () => (wdRate() !== 1 && window.SR_REGION) ? SR_REGION.cfg.currency : "USD";
+  const feeUsd = (amt, b) => { const r = Number(b.feeRate || 129), kes = Math.round(Number(amt) * r); let f = 0; (b.tiers || []).forEach(t => { if (kes >= Number(t[0])) f = Number(t[1]); }); return Math.round(f / r * 10000) / 10000; };
   const money = (n) => (window.SR && SR.fmt) ? SR.fmt(n) : "$" + Number(n || 0).toFixed(2);
   const fmtDate = (iso) => { try { return new Date(iso && iso.length === 10 ? iso + "T00:00:00" : iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }); } catch (e) { return iso || "—"; } };
   const brief = (id) => BRIEFS.find(b => String(b.id) === String(id));
@@ -282,7 +286,9 @@ const ICONS = {"overview": "M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-
   function renderPayouts(main) {
     if (!state.pay) { main.innerHTML = `${heading("Money", "Payouts", "Save a payout account and withdraw your approved earnings.")}<div class="flex items-center gap-3 text-sm text-muted py-10 justify-center"><span class="w-4 h-4 rounded-full border-2 border-sand border-t-brass animate-spin"></span>Loading payouts…</div>`; loadPay(); return; }
     const { accounts, withdrawals, error } = state.pay, b = state.bal || { available: 0, pending: 0, paid: 0, minimum: LIM.minPayout };
-    const min = Number(b.minimum || LIM.minPayout), can = Number(b.available) >= min;
+    const min = Number(b.minimum || LIM.minPayout), can = Number(b.maxWithdraw === undefined ? b.available : b.maxWithdraw) >= min;
+    const tiers = b.tiers || [], fr = Number(b.feeRate || 129);
+    const feeNote = tiers.length ? "Withdrawal fee: " + tiers.map((t, i) => money(Number(t[1]) / fr) + (tiers[i + 1] ? " up to " + money(Number(tiers[i + 1][0]) / fr - 0.01) : " above")).join(", ") + ". The fee is charged on top of what you withdraw." : "";
     const WSTAT = { pending: ["Processing", "bg-brass/15 text-brass-dark"], paid: ["Paid", "bg-forest text-white"], rejected: ["Not paid", "bg-[#b4483c]/15 text-[#b4483c]"] };
     main.innerHTML = `
       ${heading("Money", "Payouts", "Save a payout account, then withdraw your approved earnings.")}
@@ -296,10 +302,12 @@ const ICONS = {"overview": "M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-
         ${!accounts.length ? `<p class="text-xs text-muted leading-relaxed">Add a payout account below to request your first withdrawal.</p>`
         : `<form data-form="withdraw" class="space-y-3" novalidate>
             <div><label class="field-label" for="wdAcc">Payout account</label><select id="wdAcc" class="field">${accounts.map(a => `<option value="${esc(a.id)}">${esc(METHODS[a.method])} · ${accountLine(a).replace(/<[^>]*>/g, "")}</option>`).join("")}</select></div>
-            <div><label class="field-label" for="wdAmt">Amount (USD)</label><div class="flex gap-2"><input id="wdAmt" class="field" inputmode="decimal" placeholder="${min.toFixed(2)}" /><button type="button" data-act="wd-all" class="btn-ghost px-4 rounded-xl text-xs font-semibold shrink-0">All</button></div></div>
+            <div><label class="field-label" for="wdAmt">Amount (${wdCur()})</label><div class="flex gap-2"><input id="wdAmt" class="field" inputmode="decimal" placeholder="${(min * wdRate()).toFixed(wdRate() > 20 ? 0 : 2)}" /><button type="button" data-act="wd-all" class="btn-ghost px-4 rounded-xl text-xs font-semibold shrink-0">All</button></div></div>
+            <div id="wdPrev" class="text-xs text-muted min-h-[1.25rem]"></div>
             <div class="field-error" id="wdErr"></div>
             <button type="submit" class="btn-primary w-full sm:w-auto px-6 py-3 rounded-xl text-xs font-semibold uppercase tracking-wider" ${can ? "" : "disabled"}>Request withdrawal</button>
-            ${can ? "" : `<p class="text-[11px] text-muted">You can withdraw once your available balance reaches ${money(min)}.</p>`}
+            ${feeNote ? `<p class="text-[11px] text-muted leading-relaxed">${esc(feeNote)}</p>` : ""}
+            ${can ? "" : `<p class="text-[11px] text-muted">You can withdraw once your available balance covers ${money(min)} plus the fee.</p>`}
           </form>`}`)}
       ${card(`<div class="flex items-center justify-between gap-3 mb-3"><h2 class="font-serif text-xl text-forest">Payout accounts</h2><button type="button" data-act="acc-toggle" class="btn-ghost px-3.5 py-2 rounded-lg text-xs font-semibold">${state.addAcc ? "Close" : "Add account"}</button></div>
         ${accounts.length ? `<div class="divide-y divide-sand">${accounts.map(a => `<div class="py-3"><div class="flex items-center justify-between gap-3"><div class="min-w-0"><div class="text-sm font-semibold text-forest">${esc(METHODS[a.method])}</div><div class="text-[11px] text-muted truncate">${accountLine(a)}</div></div><button type="button" data-act="acc-remove" data-id="${esc(a.id)}" class="text-[11px] font-semibold text-[#b4483c] shrink-0">Remove</button></div>
@@ -311,7 +319,7 @@ const ICONS = {"overview": "M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-
           <div class="field-error" id="paErr"></div>
           <button type="submit" class="btn-primary w-full sm:w-auto px-6 py-3 rounded-xl text-xs font-semibold uppercase tracking-wider">Save account</button></form>` : ""}`)}
       ${card(`<h2 class="font-serif text-xl text-forest mb-3">Withdrawal history</h2>
-        ${withdrawals.length ? `<div class="divide-y divide-sand">${withdrawals.map(w => { const st = WSTAT[w.status] || WSTAT.pending, a = w.account || {}; return `<div class="py-3 flex items-center justify-between gap-3"><div class="min-w-0"><div class="text-sm font-semibold text-forest">${money(w.amount)} · ${esc(METHODS[a.method] || "")}</div><div class="text-[11px] text-muted truncate">${esc(fmtDate(w.created_at))}${w.reference ? " · Ref " + esc(w.reference) : ""}${w.status === "rejected" && w.note ? " · " + esc(w.note) : ""}</div></div><span class="badge ${st[1]} shrink-0">${st[0]}</span></div>`; }).join("")}</div>` : `<p class="text-xs text-muted">No withdrawals yet.</p>`}`)}`;
+        ${withdrawals.length ? `<div class="divide-y divide-sand">${withdrawals.map(w => { const st = WSTAT[w.status] || WSTAT.pending, a = w.account || {}; return `<div class="py-3 flex items-center justify-between gap-3"><div class="min-w-0"><div class="text-sm font-semibold text-forest">${money(w.amount)} · ${esc(METHODS[a.method] || "")}${Number(w.fee) > 0 ? ` <span class="text-muted font-normal">+ ${money(w.fee)} fee</span>` : ""}</div><div class="text-[11px] text-muted truncate">${esc(fmtDate(w.created_at))}${w.reference ? " · Ref " + esc(w.reference) : ""}${w.status === "rejected" && w.note ? " · " + esc(w.note) : ""}</div></div><span class="badge ${st[1]} shrink-0">${st[0]}</span></div>`; }).join("")}</div>` : `<p class="text-xs text-muted">No withdrawals yet.</p>`}`)}`;
   }
 
   /* ---------- certificate ---------- */
@@ -406,7 +414,7 @@ const ICONS = {"overview": "M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-
     }
     else if (act === "acc-toggle") { state.addAcc = !state.addAcc; render(); }
     else if (act === "acc-remove") { state.removing = state.removing === id ? null : id; render(); }
-    else if (act === "wd-all") { const el = $("wdAmt"); if (el && state.bal) el.value = Number(state.bal.available).toFixed(2); }
+    else if (act === "wd-all") { const el = $("wdAmt"); if (el && state.bal) { const m = Number(state.bal.maxWithdraw === undefined ? state.bal.available : state.bal.maxWithdraw); el.value = (m * wdRate()).toFixed(wdRate() > 20 ? 0 : 2); wdPreview(); } }
     else if (act === "print-cert") { if (!window.SRCertificate) return toast("The certificate is still loading. Try again in a moment."); window.print(); }
     else if (act === "download-cert") {
       if (!window.SRCertificate || !state.data.cert) return toast("The certificate is still loading. Try again in a moment.");
@@ -419,7 +427,13 @@ const ICONS = {"overview": "M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-
     }
   });
 
-  document.addEventListener("input", (e) => {
+  function wdPreview() {
+    const el = $("wdAmt"), p = $("wdPrev"); if (!el || !p || !state.bal) return;
+    const v = Number(String(el.value).replace(",", ".")); if (!(v > 0)) { p.textContent = ""; return; }
+    const usdAmt = Math.round(v / wdRate() * 100) / 100, fee = feeUsd(usdAmt, state.bal);
+    p.innerHTML = "You receive <b>" + esc(money(usdAmt)) + "</b> · Fee <b>" + esc(money(fee)) + "</b> · Taken from your balance <b>" + esc(money(usdAmt + fee)) + "</b>";
+  }
+  document.addEventListener("input", (e) => { if (e.target && e.target.id === "wdAmt") wdPreview();
     if (e.target.name === "text" && e.target.closest('[data-form="report"]')) {
       const w = SR.wordCount(e.target.value), c = e.target.closest("form").querySelector("[data-count]");
       c.textContent = `${w} words · ${LIM.minWords}–${LIM.maxWords} required`;
@@ -468,7 +482,7 @@ const ICONS = {"overview": "M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-
     }
     else if (kind === "withdraw") {
       const err = $("wdErr"); err.textContent = "";
-      const amt = Number(String($("wdAmt").value).replace(",", "."));
+      const amt = Math.round(Number(String($("wdAmt").value).replace(",", ".")) / wdRate() * 100) / 100;
       if (!(amt > 0)) { err.textContent = "Enter an amount."; return; }
       const btn = f.querySelector('button[type="submit"]'); btn.disabled = true;
       try { await Api.requestWithdrawal(state.user.id, $("wdAcc").value, amt); state.pay = null; render(); toast("Withdrawal requested"); }
