@@ -115,7 +115,7 @@ const ICONS = {"overview": "M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-
     const list = reservations().slice(0, 6);
     const ref = state.ref;
     const refLink = ref && ref.username ? location.origin + "/register?ref=" + ref.username : "";
-    const earnedRef = ref ? (ref.levels || []).reduce((a, l) => a + Number(l.earned || 0), 0) : 0;
+    const earnedRef = ref ? (ref.levels || []).reduce((a, l) => a + Number(l.earned || 0), 0) + (ref.bonus && ref.bonus.received ? Number(ref.bonus.received_usd || 0) : 0) : 0;
     const certCard = certified
       ? `<div class="dh-card lime"><div class="row"><h3>Certified Reviewer</h3><span class="dh-btn" style="background:rgba(15,26,6,.12);color:#0F1A06">Active</span></div><div class="big">${esc((cert && cert.certificateId) || "—")}</div><div class="row"><div><div class="sm">Level ${window.SR.Opportunities.capacity(state.data).level.level}</div><b>${esc(state.user.name)}</b></div><a class="dh-btn" href="#certificate">Certificate</a></div></div>`
       : `<div class="dh-card lime"><div class="row"><h3>Get started</h3></div><div class="big" style="font:700 20px/1.25 'DM Sans',sans-serif;letter-spacing:0;word-break:normal">Pay the one-time fee and your certificate is issued.</div><div class="row"><div><div class="sm">One-time fee</div><b>${priceText(true)}</b></div><a class="dh-btn" href="/certification">Pay &amp; start</a></div></div>`;
@@ -141,7 +141,7 @@ const ICONS = {"overview": "M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-
     const r = state.ref;
     if (!r) { main.innerHTML = `<div class="sk" style="height:160px"></div><div class="sk" style="height:120px;margin-top:12px"></div>`; loadRef(); return; }
     const link = r.username ? location.origin + "/register?ref=" + r.username : "";
-    const lv = state.rfLevel || 1, tab = state.rfTab || "active";
+    const lv = state.rfLevel || 1, tab = state.rfTab || "active", bn = r.bonus || {};
     const total = (r.levels || []).reduce((a, l) => a + Number(l.earned || 0), 0);
     const all = (r.recent || []).filter(x => x.level === lv);
     const act = all.filter(x => x.paid), dor = all.filter(x => !x.paid), shown = tab === "active" ? act : dor;
@@ -150,12 +150,13 @@ const ICONS = {"overview": "M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-
       <div><div class="dh-hi">Invite &amp; earn</div><div class="dh-name">Your referral link</div></div>
       ${r.by ? `<div class="dh-hi">Brought by <b style="color:var(--d-lime)">${esc(r.by)}</b></div>` : ""}
       <div class="rf-link"><code id="rfLink">${esc(link.replace(/^https?:\/\//, ""))}</code><button type="button" class="dh-btn" style="background:var(--d-lime);color:var(--d-ink)" data-act="copy-ref" data-v="${esc(link)}">Copy</button></div>
-      <div class="dh-lab">Referral earnings</div><div class="dh-bal">${usd(total)}</div>
+      <div class="dh-lab">Referral earnings</div><div class="dh-bal">${usd(total + (bn.received ? Number(bn.received_usd || 0) : 0))}</div>
+      ${bn.target ? `<div class="dh-sheet" style="margin-top:12px"><h2>Welcome bonus <span style="font-weight:600;color:var(--d-lime)">${bn.received ? "Received" : usd(bn.amountUsd || 0)}</span></h2><div class="s" style="color:var(--d-mu);font-size:12px;margin-bottom:8px">${bn.received ? "You reached " + bn.target + " paid direct referrals. The bonus is in your balance." : "Reach " + bn.target + " direct referrals who pay and get certified to unlock it."}</div><div style="height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden"><div style="height:100%;width:${Math.min(100, Math.round((bn.count || 0) / bn.target * 100))}%;background:var(--d-lime);border-radius:99px"></div></div><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--d-mu);margin-top:6px"><span>${Math.min(bn.count || 0, bn.target)} of ${bn.target}</span><span>${Math.max(0, bn.target - (bn.count || 0))} to go</span></div></div>` : ""}
       <div class="rf-seg">${[1, 2, 3].map(n => `<button type="button" data-rf-level="${n}" class="${n === lv ? "on" : ""}">Level ${n}<small>${cnt(n).people}</small></button>`).join("")}</div>
       <div class="dh-sheet">
         <h2>Level ${lv} <span style="font-weight:600;color:#1E8E5E">${usd(cnt(lv).earned)} earned</span></h2>
         <div class="rf-tog"><button type="button" data-rf-tab="active" class="${tab === "active" ? "on" : ""}">Active <b>${act.length}</b></button><button type="button" data-rf-tab="dormant" class="${tab === "dormant" ? "on" : ""}">Dormant <b>${dor.length}</b></button></div>
-        ${shown.length ? shown.map(x => `<div class="dh-row"><div class="thumb">${esc(String(x.name || "?")[0].toUpperCase())}</div><div><div class="t">${esc(x.name || "New reviewer")}</div><div class="s">${x.paid ? "Active" : "Dormant"}</div></div><div class="a ${x.earned ? "g" : ""}">${x.earned ? "+" + usd(x.earned) : ""}</div></div>`).join("") : `<div class="dh-empty">${tab === "active" ? "No active members at this level yet." : "No dormant members at this level."}</div>`}
+        ${shown.length ? shown.map(x => `<div class="dh-row"><div class="thumb">${esc(String(x.name || "?")[0].toUpperCase())}</div><div style="min-width:0"><div class="t">${esc(x.name || "New reviewer")}${x.username ? ` <span style="color:var(--d-mu);font-weight:500">@${esc(x.username)}</span>` : ""}</div><div class="s">${[x.paid ? "Active" : "Dormant", x.country ? esc(x.country) : "", x.joined ? "Joined " + esc(new Date(x.joined).toLocaleDateString("en-GB", { day: "numeric", month: "short" })) : ""].filter(Boolean).join(" · ")}</div></div><div class="a ${x.earned ? "g" : ""}">${x.earned ? "+" + usd(x.earned) : ""}</div></div>`).join("") : `<div class="dh-empty">${tab === "active" ? "No active members at this level yet." : "No dormant members at this level."}</div>`}
       </div>`;
   }
   async function loadRef() {
