@@ -514,6 +514,19 @@ const ICONS = {"overview": "M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-
 
   document.addEventListener("click", (ev) => { const b = ev.target.closest("[data-act=copy-ref]"); if (!b) return; const v = b.dataset.v; (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => toast("Link copied"), () => { toast(v); }); });
   document.addEventListener("click", (ev) => { const l = ev.target.closest("[data-rf-level]"), t = ev.target.closest("[data-rf-tab]"); if (!l && !t) return; if (l) state.rfLevel = +l.dataset.rfLevel; if (t) state.rfTab = t.dataset.rfTab; render(); });
+    /* theme toggle */
+  (function(){
+    var b=$("themeBtn"); if(!b) return;
+    function cur(){return document.documentElement.getAttribute("data-theme")==="light"?"light":"dark"}
+    function paint(){var l=cur()==="light";b.setAttribute("aria-label",l?"Switch to dark theme":"Switch to light theme");b.title=l?"Dark theme":"Light theme";var m=document.querySelector('meta[name=theme-color]');if(m)m.content=l?"#F4F6F1":"#0A0C0B"}
+    b.addEventListener("click",function(){
+      var n=cur()==="light"?"dark":"light";
+      if(n==="light")document.documentElement.setAttribute("data-theme","light");else document.documentElement.removeAttribute("data-theme");
+      try{localStorage.setItem("sr_theme",n)}catch(e){}
+      paint();
+    });
+    paint();
+  })();
   $("logoutBtn").addEventListener("click", async () => { await Api.logout(); location.href = "/"; });
   window.addEventListener("hashchange", () => go(location.hash.replace("#", ""), true));
   window.addEventListener("popstate", () => go(location.hash.replace("#", "") || "overview", true));
