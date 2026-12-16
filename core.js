@@ -14,7 +14,7 @@
     passMark: 8,         // correct answers needed in the knowledge test
     cooldownHours: 30 / 3600,   // wait before retaking a failed test (30 seconds)
     // Hosted checkout for the certificate fee. Paste the FULL link from your payment provider.
-    checkoutUrl: "https://uzaqeqhk.mychariow.shop",
+    checkoutUrl: "https://uzaqeqhk.mychariow.shop/priority-onboarding",
     supportEmail: ""     // optional: shown as a fallback for people who cannot log in
   };
   try {   // settings saved from the admin panel
