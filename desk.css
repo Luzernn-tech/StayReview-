@@ -30,3 +30,24 @@ body.mw .mw-search{width:100%;padding:12px 14px;margin:10px 0;box-sizing:border-
 body.mw .mw-logo{color:#F1F4EE!important}body.mw .mw-logo em{color:#98C46E!important}
 body.mw .mw-btn:disabled{opacity:.4}body.mw .mw-top-in,body.mw .mw-right{color:#B9C2BB}
 body.mw .mw-logo{font-size:20px;gap:8px}
+
+/* payments as cards: no sideways scrolling on phones */
+.mw-plist{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.mw-pay{background:#1B201D;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px}
+.mw-pay-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.mw-pay-amt{font:700 20px "DM Sans",sans-serif;color:#F1F4EE;letter-spacing:-.01em}
+.mw-pay-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0;border-top:1px solid rgba(255,255,255,.06);font-size:13px;color:#F1F4EE}
+.mw-pay-row i{font-style:normal;color:#8E9891;font-size:11px;letter-spacing:.06em;text-transform:uppercase;flex:none}
+.mw-pay-row span,.mw-pay-row code{text-align:right;min-width:0;overflow-wrap:anywhere}
+.mw-pay-row code{font-family:"DM Mono",monospace;font-size:12.5px;color:#F1F4EE}
+.mw-pay-act{display:flex;gap:8px;margin-top:10px}.mw-pay-act .mw-btn{flex:1;padding:11px 14px}
+.mw-empty{padding:26px 6px;text-align:center;color:#8E9891;font-size:13px}
+body.mw .mw-chip.pending{background:rgba(240,190,80,.16);color:#F0C060}body.mw .mw-chip.verified{background:rgba(152,196,110,.16);color:#98C46E}
+body.mw .mw-chip.used{background:rgba(140,170,230,.16);color:#9DB8EE}body.mw .mw-chip.rejected{background:rgba(255,120,100,.15);color:#FF9A8A}
+body.mw #csv{color:#F1F4EE;border-color:rgba(255,255,255,.3)}
+body.mw .mw-toggle{max-width:100%;overflow-x:auto}
+body.mw .mw-btn.ghost,body.mw .mw-btn.ghost.sm{color:#F1F4EE!important;border-color:rgba(255,255,255,.3)!important;background:transparent!important}
+body.mw .mw-btn.ghost:hover{border-color:#98C46E!important}
+body.mw .mw-toggle{display:flex;flex-wrap:wrap;gap:2px;overflow:visible;border-radius:20px}
+body.mw .mw-toggle button{padding:7px 11px}
+.mw-pay-row.tx{flex-direction:column;align-items:flex-start;gap:2px}.mw-pay-row.tx code{text-align:left;font-size:13px}
