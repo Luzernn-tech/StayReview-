@@ -166,8 +166,8 @@
       if (check.error) throw new Error("Your password is not correct.");
       ok(await sb.rpc("remove_payout_account", { p_id: id }));
     },
-    async requestWithdrawal(userId, accountId, amount) { return ok(await sb.rpc("request_withdrawal", { p_account: accountId, p_amount: amount })); },
-    async listWithdrawals(userId) { return ok(await sb.from("withdrawals").select("id,amount,fee,status,account,reference,note,created_at,processed_at").eq("user_id", userId).order("created_at", { ascending: false })) || []; },
+    async requestWithdrawal(userId, accountId, amount, wallet) { return ok(await sb.rpc("request_withdrawal", { p_account: accountId, p_amount: amount, p_wallet: wallet || "referral" })); },
+    async listWithdrawals(userId) { return ok(await sb.from("withdrawals").select("id,amount,fee,wallet,status,account,reference,note,created_at,processed_at").eq("user_id", userId).order("created_at", { ascending: false })) || []; },
 
     async createTicket(userId, { topic, message }) {
       const t = { id: "T-" + randomHex(3).toUpperCase(), topic, message: String(message).trim(), status: "open", createdAt: iso(), replies: [] };
