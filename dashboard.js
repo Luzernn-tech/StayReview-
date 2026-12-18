@@ -58,6 +58,34 @@ const ICONS = {"overview": "M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-
   const WN = { referral: "Referrals & bonus", reviews: "Hotel reviews" };
   const wal = (n) => (state.bal && state.bal.wallets && state.bal.wallets[n]) || null;
   const curWal = () => { const n = state.wallet || "referral"; return wal(n) ? n : "referral"; };
+  /* ---------- currency converter (live rate, falls back to the site rate) ---------- */
+  const fxCur = () => (window.SR_REGION && SR_REGION.cfg && SR_REGION.cfg.currency) || "USD";
+  const fxBase = () => (window.SR_REGION && SR_REGION.cfg && Number(SR_REGION.cfg.usdRate)) || 1;
+  function fxStored() { try { const c = JSON.parse(localStorage.getItem("sr_fx") || "null"); if (c && c.cur === fxCur() && c.rate > 0) return c; } catch (e) {} return null; }
+  const fxRate = () => { const c = fxStored(); return c ? c.rate : fxBase(); };
+  function fxAge(t) { const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 2 ? "just now" : m < 60 ? m + " min ago" : Math.round(m / 60) + " h ago"; }
+  function fxLine() { const c = fxStored(), r = fxRate(), dec = r < 20 ? 2 : 2; return "1 USD = " + fxCur() + " " + r.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + (c ? " · live rate, updated " + fxAge(c.t) : " · reference rate"); }
+  async function fxRefresh() {
+    const cur = fxCur(); if (cur === "USD") return;
+    const c = fxStored(); if (c && Date.now() - c.t < 6 * 3600e3) return;
+    try {
+      const r = await fetch("https://open.er-api.com/v6/latest/USD"); const j = await r.json(), v = j && j.rates && Number(j.rates[cur]);
+      if (v > 0) { try { localStorage.setItem("sr_fx", JSON.stringify({ cur, rate: v, t: Date.now() })); } catch (e) {} const el = $("fxLine"); if (el) el.textContent = fxLine(); fxSync("fxL"); }
+    } catch (e) {}
+  }
+  function fxCard() {
+    const cur = fxCur(); if (cur === "USD") return "";
+    setTimeout(fxRefresh, 0);
+    return card(`<h2 class="font-serif text-xl text-forest mb-1">Currency converter</h2><p id="fxLine" class="text-[11px] text-muted mb-3">${esc(fxLine())}</p>
+      <div class="grid grid-cols-2 gap-2"><div><label class="field-label" for="fxL">${esc(cur)}</label><input id="fxL" class="field" inputmode="decimal" placeholder="0" /></div><div><label class="field-label" for="fxU">USD</label><input id="fxU" class="field" inputmode="decimal" placeholder="0" /></div></div>
+      <p class="text-[11px] text-muted mt-3 leading-relaxed">For reference only. Certificate fees and withdrawals use the StayReview rate shown at checkout.</p>`);
+  }
+  function fxSync(from) {
+    const L = $("fxL"), U = $("fxU"); if (!L || !U) return; const r = fxRate(), num = (v) => Number(String(v).replace(/,/g, "."));
+    if (from === "fxL") { const v = num(L.value); U.value = v > 0 ? (v / r).toFixed(2) : ""; }
+    else { const v = num(U.value); L.value = v > 0 ? (v * r).toFixed(r < 20 ? 2 : 0) : ""; }
+  }
+  document.addEventListener("input", (e) => { if (e.target && (e.target.id === "fxL" || e.target.id === "fxU")) fxSync(e.target.id); });
   const balanceNow = () => state.bal ? Number(state.bal.available) : totals().balance;
   async function refreshBalance() { try { state.bal = await Api.getBalance(state.user.id); } catch (e) { state.bal = null; } }
   const stars = (n) => "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n);
@@ -246,6 +274,7 @@ const ICONS = {"overview": "M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-
         ${approved.length ? `<div class="divide-y divide-sand">${approved.map(x => `<div class="py-3 flex items-center justify-between gap-3"><div class="min-w-0"><div class="text-sm font-semibold text-forest truncate">${esc(x.title)}</div><div class="text-[11px] text-muted">${esc(x.code)} · ${esc(fmtDate(x.r.reviewedAt || x.r.report && x.r.report.submittedAt))}</div></div><div class="font-serif text-lg text-forest shrink-0">+${money(x.reward)}</div></div>`).join("")}</div>`
         : `<p class="text-sm text-muted py-4">No approved rewards yet. Your balance grows when a submitted report is approved.</p>`}`)}
       ${state.bal && Number(state.bal.adjustments) ? card(`<div class="flex items-center justify-between gap-3"><div><h2 class="font-serif text-xl text-forest">Adjustments</h2><p class="text-xs text-muted mt-1 leading-relaxed">Credits or corrections added by the StayReview team. They are included in your balance.</p></div><div class="font-serif text-lg text-forest shrink-0">${Number(state.bal.adjustments) > 0 ? "+" : "−"}${money(Math.abs(Number(state.bal.adjustments)))}</div></div>`) : ""}
+      ${fxCard()}
       ${card(`<h2 class="font-serif text-xl text-forest mb-1.5">Withdraw your earnings</h2><p class="text-xs text-muted leading-relaxed mb-3">Add a payout account and request a withdrawal from the Payouts section.</p><a href="#payouts" class="btn-primary inline-block px-5 py-3 rounded-xl text-xs font-semibold uppercase tracking-wider">Go to Payouts</a>`)}`;
   }
 
@@ -325,6 +354,7 @@ const ICONS = {"overview": "M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-
           <div><label class="field-label" for="paPw">Your password</label><input id="paPw" type="password" class="field" autocomplete="current-password" placeholder="Confirm it is you" /></div>
           <div class="field-error" id="paErr"></div>
           <button type="submit" class="btn-primary w-full sm:w-auto px-6 py-3 rounded-xl text-xs font-semibold uppercase tracking-wider">Save account</button></form>` : ""}`)}
+      ${fxCard()}
       ${card(`<h2 class="font-serif text-xl text-forest mb-3">Withdrawal history</h2>
         ${withdrawals.length ? `<div class="divide-y divide-sand">${withdrawals.map(w => { const st = WSTAT[w.status] || WSTAT.pending, a = w.account || {}; return `<div class="py-3 flex items-center justify-between gap-3"><div class="min-w-0"><div class="text-sm font-semibold text-forest">${money(w.amount)} · ${esc(METHODS[a.method] || "")}${Number(w.fee) > 0 ? ` <span class="text-muted font-normal">+ ${money(w.fee)} fee</span>` : ""}</div><div class="text-[11px] text-muted truncate">${esc(fmtDate(w.created_at))}${w.wallet ? " · " + esc(WN[w.wallet] || "") : ""}${w.reference ? " · Ref " + esc(w.reference) : ""}${w.status === "rejected" && w.note ? " · " + esc(w.note) : ""}</div></div><span class="badge ${st[1]} shrink-0">${st[0]}</span></div>`; }).join("")}</div>` : `<p class="text-xs text-muted">No withdrawals yet.</p>`}`)}`;
   }
