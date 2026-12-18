@@ -51,3 +51,4 @@ body.mw .mw-btn.ghost:hover{border-color:#98C46E!important}
 body.mw .mw-toggle{display:flex;flex-wrap:wrap;gap:2px;overflow:visible;border-radius:20px}
 body.mw .mw-toggle button{padding:7px 11px}
 .mw-pay-row.tx{flex-direction:column;align-items:flex-start;gap:2px}.mw-pay-row.tx code{text-align:left;font-size:13px}
+.mw-dup{margin:8px 0 2px;padding:9px 11px;border-radius:12px;background:rgba(240,190,80,.14);color:#F0C060;font-size:12.5px;line-height:1.4}
